@@ -1,0 +1,27 @@
+name: Fast Track 2.0 candidate Python engine
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "reference_engines/fast_track/**"
+      - ".github/workflows/fast-track-v2.yml"
+  push:
+    branches: [main]
+    paths:
+      - "reference_engines/fast_track/**"
+      - ".github/workflows/fast-track-v2.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  fasttrack-worker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Syntax
+        run: python3 -m py_compile reference_engines/fast_track/fast_track_v2.py
+      - name: Batching, concurrent worker, cache, HOLD tests
+        run: python3 -m unittest discover -s reference_engines/fast_track -p 'test_fast_track_v2.py' -v
