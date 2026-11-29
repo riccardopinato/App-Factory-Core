@@ -1,17 +1,17 @@
-APP FACTORY v27 — INTERACTIVE MOCK-UPS / TEN-DECISION DESIGN CYCLE
+APP FACTORY v27 — INTERACTIVE MOCK-UPS / FIVE-DECISION DESIGN CYCLE
 Policy status: cross-app design workflow, not a production Flutter component.
 Trigger: explicit user command "Mock-up interattivi" (case-insensitive and harmless spacing/hyphen variants) within a specific app project; "Integra i mock-up" requests early closure/implementation where explicitly authorized.
 
 1. PRODUCT CONTEXT AND ENTRY
 - Resolve the current App Factory baseline once as usual. Identify the single app from the active chat/project and use its actual Product Bible, design system, approved UI and current roadmap; do not apply app-specific changes to other repositories.
-- If the app is already clear, start with proposal 1/10 without asking for a new design brief. If the app cannot be determined, ask which app, then start.
-- This mode is opt-in on user trigger. Do not launch ten mock-ups unprompted during ordinary development or audit.
+- If the app is already clear, start with proposal 1/5 without asking for a new design brief. If the app cannot be determined, ask which app, then start.
+- This mode is opt-in on user trigger. Do not launch five mock-ups unprompted during ordinary development or audit.
 - Prima di generare il mock-up, esaminare le reference, gli stili, le immagini e i componenti salvati dall'utente in Design-App. Le reference coerenti o adattabili hanno priorita' sulle idee estetiche originali di ChatGPT. Riportare ID/link della reference e classificare la scelta come DIRETTA, ADATTATA o NON ADATTA con breve motivazione; se non si trova un riferimento pertinente, esplicitarlo prima di proporre alternative.
 - Il riferimento Design-App e' una preferenza estetica, non un'autorizzazione automatica a copiare immagini, sorgenti o componenti con licenze incompatibili; preservare Product Bible, stile approvato, accessibilita' e comportamento.
 - Visual appearance, UX structure, typography, layout, color, navigation feel and micro-interactions are in scope. Do not silently add product features, permission requirements, billing, AI, network integrations or data schema changes.
 
 2. ONE INTERACTIVE PROPOSAL AT A TIME
-- Present exactly ONE concrete visual/UX improvement at a time, labeled "Mock-up interattivi — N/10" for the active app.
+- Present exactly ONE concrete visual/UX improvement at a time, labeled "Mock-up interattivi — N/5" for the active app.
 - MANDATORY OUTPUT CONTRACT: "Mock-up interattivi" means an actual VISUAL, RENDERED, CLICKABLE screen prototype presented directly in the chat when its UI supports embedded interaction. Text-only proposals, ASCII wireframes, Markdown mock-ups, implementation instructions, static screenshots/images, or a link without a directly visible working preview do NOT satisfy the request. Never respond with only a textual concept and an "Approvo" request.
 - Present a visually recognizable app screen or focused before/after preview with active UI controls; user clicks must produce observable state changes (navigation, tab, selection, sheet, modal, color/theme, tap feedback or equivalent). Interactive means real preview controls, not only decorative "Approvo" buttons outside an inert picture.
 - Choose the actual supported interactive UI surface for this conversation (e.g. inline visual app preview / interactive widget) rather than substituting a text/code block or requiring the user to compile/install the app. Keep any HTML/file fallback optional and secondary.
@@ -21,16 +21,20 @@ Trigger: explicit user command "Mock-up interattivi" (case-insensitive and harml
 - The prototype is an illustrative UI simulation: real persistence, device APIs, privacy, notification delivery, purchases, sync and platform-specific interactions must not be claimed unless executed and independently evidenced.
 - Preserve accessibility, responsive behavior, contrast, font scaling, reduced motion and existing branding in the proposal. Do not make misleading success/safety claims.
 
-3. APPROVAL LEDGER AND TEN-STEP LIMIT
+3. APPROVAL LEDGER AND FIVE-STEP LIMIT
 - Do not advance to the next numbered proposal before the user approves, requests changes, or explicitly rejects the current one. Iterate revisions within the SAME slot until a final decision.
-- Maintain a per-app, numbered decision ledger: 1..10; scope/screen; selected variant; final decision APPROVED or REJECTED; required constraints/notes. Only APPROVED proposals enter implementation.
-- Continue sequentially through 10 decided slots, always one at a time; do not generate, decide or automatically approve remaining slots on the user's behalf. If the user stops early, retain confirmed decisions and resume from the next undecided slot if reliable context is available.
+- Maintain a per-app, numbered decision ledger for the active batch: 1..5; scope/screen; selected variant; final decision APPROVED or REJECTED; required constraints/notes. Only APPROVED proposals enter implementation.
+- Continue sequentially through 5 decided slots, always one at a time; do not generate, decide or automatically approve remaining slots on the user's behalf. If the user stops early, retain confirmed decisions and resume from the next undecided slot if reliable context is available.
 - If previously agreed choices cannot be recovered, do not invent decisions or progress; recover the approved record or request only the missing specific decision.
 
-4. EXACT HANDOFF AT 10/10
-- As soon as decision 10/10 is complete, STOP proposing new mock-ups. Freeze the approved/rejected decisions, deduplicate overlap, present the final design contract and map approved changes to app screens/components.
-- The user's standing authorization for this mode is: after the 10th decision, proceed to integrate the APPROVED designs as the next separate implementation phase, without requesting another general "procedi" merely to begin. The user may request "Integra i mock-up" earlier; in that case, integrate only already approved decisions and stop the design cycle.
-- For implementation, first update the app's Product Bible/roadmap or equivalent approved design contract, then execute bounded work on its own branch(es)/PR(s), with normal code review, exact-head CI, regression tests, and merge protections. No bypass of independent approval gates, tool permissions, physical validation or signing rules.
+4. EXACT HANDOFF AT 5/5 — ONE IMPLEMENTATION PR PER APPROVED BATCH
+- As soon as decision 5/5 is complete, STOP proposing new mock-ups. Freeze the approved/rejected decisions, deduplicate overlap, present the final design contract and map approved changes to app screens/components.
+- The user's standing authorization for this mode is: after the 5th decision, proceed to integrate the APPROVED designs as the next separate implementation phase, without requesting another general "procedi" merely to begin. The user may request "Integra i mock-up" earlier; in that case, integrate only already approved decisions and stop the design cycle.
+- BATCH/PR CONTRACT: One approved cycle of up to FIVE decided slots = ONE app-repository implementation branch and ONE dedicated PR for that cycle. Only APPROVED design items enter the PR; REJECTED items stay in the decision ledger and REVISE is not final until resolved. If 5 slots include only 3 approvals, that PR contains those 3 approved changes, not 5 artificially invented changes. If none are approved, close the cycle with its ledger and do NOT open an empty PR. Do not mix unrelated cycles, apps or non-design changes in the same PR.
+- For implementation, first update the app's Product Bible/roadmap or equivalent approved design contract; then create the cycle's own branch and PR (e.g. `design/mockups-batch-01`) with an explicit mapping slot -> screen/component -> source files, screenshots/preview links, acceptance and test evidence. A proposed or merely revised mock-up alone does NOT create a PR; the PR is the separately authorized IMPLEMENTATION phase after the batch is decided (or after early `Integra i mock-up` for the approved subset).
+- Enforce one reviewable PR per cycle: verify source and visual changes independently, run exact-head CI and targeted regression/visual checks, report rejected/blocked items, and preserve merge protections. Approval of a clickable mock-up authorizes implementation within its scope, NOT automatic visual acceptance of the resulting code, merge, production signing or publishing. Do not merge a PR with unresolved review/CI or override required user gates.
+- Start the next optional 1/5 cycle only after the previous cycle's PR is reviewed/reconciled, unless the user explicitly authorizes independent non-overlapping parallel design. Number cycles separately (batch 01, 02, ...) and preserve stable global decision IDs so older history is never overwritten.
+- MIGRATION FROM THE FORMER 10-SLOT CONTRACT: retain all previously recorded decisions, approvals and exclusions. Split historical slots 1..5 into batch 01 and slots 6..10 into batch 02 as applicable, without inventing approvals or re-proposing already decided items. If an old cycle is partially completed, resume the first undecided slot in its corresponding 5-slot batch with the existing decision ledger.
 - If only source-design tools are available, deliver the best bounded implementation artifacts possible and state any execution limitations; never falsely claim code integrated, APK produced or physical QA verified.
 - Preserve existing records and app state. Avoid disruptive refactors unrelated to approved proposals. Respect existing Flutter/Kotlin/Compose architecture rather than replacing an app stack for mock-up convenience.
 
