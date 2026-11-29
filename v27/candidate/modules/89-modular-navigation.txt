@@ -14,7 +14,7 @@ Update modular sources plus regenerated fallback, manifest seals and stable Core
 Retire stale copies of current rules only when confirmed unreferenced. No automatic deletion of history, compatibility migrations, registered Golden, evidence or consumer documentation.
 
 4. INTERACTIVE VISUAL DECISIONS
-The existing "Mock-up interattivi" 1/10–10/10 contract remains canonical. Preserve a lightweight decision register: app, screen, proposed revision, APPROVED / REVISE / REJECTED, screenshot or prototype reference, date and user approval. No premature code integration; final implementation uses only explicitly approved selections and visual regression baselines when practical.
+The canonical "Mock-up interattivi" workflow is 1/5–5/5 per cycle, ONE visual clickable decision at a time. Preserve a lightweight per-app/per-batch register: app, batch, stable decision ID, screen, proposed revision, APPROVED / REVISE / REJECTED, screenshot or prototype reference, date and user approval. Each concluded batch with approved designs gets exactly ONE scoped implementation PR; rejected proposals never enter implementation, and batches with zero approvals create no empty PR. Carry old 10-slot history into 5-slot batches without losing decisions. Run normal PR/CI, visual review and merge gates; no premature code integration or implicit merge.
 
 5. ACTIVATION / PERFORMANCE PROOF
 Route selection and source hashes can be statically validated; effective model adherence, actual user-task speedup and token-cost savings cannot be claimed without a comparable real evaluation. Keep negative tests for cross-command privilege expansion, stale fallback, missing policy and unsafe module routing.

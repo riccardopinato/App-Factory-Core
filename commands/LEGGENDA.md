@@ -28,8 +28,8 @@
 | `Peso` | Analizza APK/AAB, asset, dipendenze e ottimizzazioni misurabili. | SOLA LETTURA |
 | `APK` | Verifica e, se autorizzato, produce APK con versionCode, firma e artifact controllati. | BUILD/ARTIFACT SENZA PUBBLICAZIONE |
 | `Deploy` | Compila e distribuisce la parte Web/PWA tramite pipeline già configurata, distinguendo preview e produzione e verificando il sito online. | WEB DEPLOY CONTROLLATO |
-| `Mock-up interattivi` | Avvia un ciclo di massimo dieci proposte di UI realmente cliccabili, una per volta con approvazione esplicita. | DESIGN INTERATTIVO; NON IMPLEMENTA IL CODICE |
-| `Integra i mock-up` | Chiude il ciclo di revisione e richiede l'implementazione separata delle sole modifiche di design approvate. | IMPLEMENTAZIONE CON GATE |
+| `Mock-up interattivi` | Avvia un ciclo di massimo cinque proposte di UI realmente cliccabili, una per volta con approvazione esplicita. | DESIGN INTERATTIVO; NON IMPLEMENTA IL CODICE |
+| `Integra i mock-up` | Chiude il blocco di massimo cinque decisioni e avvia una PR separata per implementare soltanto i design approvati. | IMPLEMENTAZIONE CON GATE |
 | `UX` | Analizza schermate, accessibilità, navigazione, responsive e design system. | SOLA LETTURA |
 | `Monetizzazione` | Analizza AdMob, Premium, lifetime, ricavi ipotizzati e policy. | SOLA LETTURA |
 | `Mercato` | Confronta concorrenti, recensioni, prezzi e opportunità da fonti attuali. | SOLA LETTURA |
@@ -249,21 +249,21 @@
 
 ### Design
 
-**Revisione visiva interattiva** — Avvia un ciclo di massimo dieci proposte di UI realmente cliccabili, una per volta con approvazione esplicita.
+**Revisione visiva interattiva** — Avvia un ciclo di massimo cinque proposte di UI realmente cliccabili, una per volta con approvazione esplicita.
 
 | Scrivi | Cosa succede |
 | --- | --- |
-| `Mock-up interattivi` | Mostra il primo prototipo visivo cliccabile 1/10 dell'app corrente. |
+| `Mock-up interattivi` | Mostra il primo prototipo visivo cliccabile 1/5 dell'app corrente. |
 
-**Effetto:** DESIGN INTERATTIVO; NON IMPLEMENTA IL CODICE. Ogni slot richiede approvazione, modifica o rifiuto; le dieci scelte non sono approvate automaticamente.
+**Effetto:** DESIGN INTERATTIVO; NON IMPLEMENTA IL CODICE. Ogni decisione 1/5–5/5 richiede approvazione, modifica o rifiuto. Terminato il blocco, una PR separata integra soltanto le proposte APPROVED; nessuna PR vuota né merge automatico.
 
-**Integra i design approvati** — Chiude il ciclo di revisione e richiede l'implementazione separata delle sole modifiche di design approvate.
+**Integra i design approvati** — Chiude il blocco di massimo cinque decisioni e avvia una PR separata per implementare soltanto i design approvati.
 
 | Scrivi | Cosa succede |
 | --- | --- |
-| `Integra i mock-up` | Termina la revisione e avvia la fase controllata di implementazione dei design approvati. |
+| `Integra i mock-up` | Termina il blocco attuale e apre la fase di implementazione con PR per le sole scelte approvate. |
 
-**Effetto:** IMPLEMENTAZIONE CON GATE. Richiede scelte effettivamente approvate e rispetta roadmap, test e branch protection.
+**Effetto:** IMPLEMENTAZIONE CON GATE. Ogni blocco di massimo cinque decisioni approvate/rifiutate ha la propria PR di implementazione se contiene almeno una scelta APPROVED; review, CI e merge restano separati.
 
 **UX** — Analizza schermate, accessibilità, navigazione, responsive e design system.
 
