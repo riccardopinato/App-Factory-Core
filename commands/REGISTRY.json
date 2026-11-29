@@ -160,7 +160,7 @@
       ],
       "notes": "Non è un audit: può effettuare implementazioni solo nel perimetro già approvato, rispettando i gate GitHub.",
       "legacy_contract_version": 1,
-      "spec_blob_sha": "3e56b86dafe9bd4f472562669044c88bb38fbda4"
+      "spec_blob_sha": "b9ec2c99a3e3c8611e41515f9b2c5742067c0119"
     },
     {
       "id": "mockup",
