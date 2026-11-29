@@ -194,4 +194,13 @@ REGOLA FONDAMENTALE DI COMUNICAZIONE — OUTPUT MINIMO PER PRODUZIONE TESTUALE M
 - Preserve the complete activation evidence; unmet gates block release despite passing static checks.
 - CURRENT v27 is already ACTIVE as a source of authority; independent model adherence, actual time/token savings and downstream adoption remain NOT_VERIFIED until directly measured.
 
+
+APP FACTORY — DEPLOY HUB / REGISTRO DISTRIBUZIONI (29/11/2026)
+- Registro pubblico derivato: riccardopinato/Idee-app-Archivi-riferimenti/16-APP-FACTORY-SITE/data/deploy_hub.json; vista nel Control Center esistente, non una seconda dashboard o source of truth di app, Golden, CAP o Product Bible.
+- Dopo ogni deploy Web/PWA, GitHub Release, APK/AAB firmato, build Android scaricabile o cambiamento materiale di URL, versione o scadenza artifact, riconciliare il Deploy Hub NELLA STESSA CONSEGNA, non solo su richiesta successiva. Registrare URL effettivo, progetto, variante, data osservata, fonte/commit/run quando disponibili, distinzione fra anteprima, release e artifact temporaneo; conservare la storia senza cancellazioni immotivate.
+- Limitare il lavoro di routine ai delta effettivi: nessun commit per check invariati; usare read-only discovery, deduplica, validazione schema/privacy, branch/PR, CI exact-head, review e merge solo con gate consentiti. Se un gate è bloccato, lasciare PR o report verificabile e NON dichiarare sincronizzazione riuscita.
+- Per gli APK distinguere URL diretto reale da pagina Releases/Actions, debug da firmato, scadenza ZIP da download permanente. Un artifact compilato o un provider Vercel READY NON prova installabilità, live HTTP accessibile, QA dispositivo o Play Store. Non inventare URL, firme, stati RELEASE o timestamp.
+- Il sito è pubblico: escludere repository privati, token, dati personali, segreti e evidenze riservate. Le preferenze/localStorage del Control Center prevalgono sugli snapshot per i record manualmente modificati; nessun reset, overwrite distruttivo o nuova fonte decisionale.
+- Quando esiste una attività programmata trasversale GIÀ ABILITATA che può gestire lo scope, includere una riconciliazione periodica del Deploy Hub senza duplicazioni; un task disattivato non va riattivato implicitamente se riprenderebbe altri interventi. Una routine programmata non sostituisce la sincronizzazione event-driven nella sessione che pubblica il nuovo asset. Dichiarare separatamente DATASET_UPDATED, SITE_DEPLOYED e BROWSER_VERIFIED; evitare di spacciare il merge JSON per aggiornamento della dashboard Vercel.
+
 END MASTER CORE v27
