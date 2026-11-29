@@ -41,3 +41,9 @@ certification. Domain adapters must review primary sources, cooking safety,
 copyright/licensing and any actual visual output before their own
 idempotent catalog import. This separates heavy release tests from source
 validation; a successful source gate is not Play, APK or hardware approval.
+
+Hardening 2026-11-29: the worker inherits only a minimal safe execution
+environment (no implicit API keys/secrets); the fingerprint also includes
+the content hash of readable local worker script/executable inputs. Any
+worker source change automatically invalidates cached generated text, even
+if the caller forgets to increment `--worker-version`.

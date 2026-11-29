@@ -62,6 +62,25 @@ class EngineTest(unittest.TestCase):
             self.assertEqual(third["workerCalls"], 1)
             self.assertEqual(third["cacheHits"], 119)
 
+    def test_worker_bytes_invalidate_cache_even_without_version_bump(self):
+        with tempfile.TemporaryDirectory() as d:
+            worker = Path(d) / "worker.py"
+            source = (
+                "import json,sys\n"
+                "d=json.load(sys.stdin)\n"
+                "json.dump({'records':[{'id':x['id'],'locales':{l:l+' '+x['id']*15 "
+                "for l in d['locales']}} for x in d['records']]},sys.stdout)\n"
+            )
+            worker.write_text(source, encoding="utf-8")
+            cmd = [sys.executable, str(worker)]
+            report, cache, _ = run(corpus(2), {}, cmd, "stable-version")
+            self.assertEqual(report["workerCalls"], 1)
+            worker.write_text(source + "# changed worker implementation\n",
+                              encoding="utf-8")
+            rerun, _, _ = run(corpus(2), cache, cmd, "stable-version")
+            self.assertEqual(rerun["cacheHits"], 0)
+            self.assertEqual(rerun["newlyGenerated"], 2)
+
     def test_failed_worker_item_is_individual_hold(self):
         with tempfile.TemporaryDirectory() as d:
             worker = Path(d) / "worker.py"

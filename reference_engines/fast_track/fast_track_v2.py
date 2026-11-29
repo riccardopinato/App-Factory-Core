@@ -84,7 +84,13 @@ def invoke_worker(batch: list[dict], locales: list[str], command: list[str],
                "locales": locales, "records": batch}
     proc = subprocess.run(command, input=json.dumps(request, ensure_ascii=False),
                           text=True, capture_output=True, timeout=timeout,
-                          check=False, env=os.environ.copy())
+                          check=False, env={
+                              k: os.environ[k] for k in (
+                                  "PATH", "HOME", "LANG", "LC_ALL", "LC_CTYPE",
+                                  "TMPDIR", "TEMP", "TMP", "SYSTEMROOT", "WINDIR",
+                                  "PYTHONPATH",
+                              ) if k in os.environ
+                          })
     if proc.returncode:
         raise ValueError("worker exited " + str(proc.returncode))
     try:
@@ -117,6 +123,18 @@ def work_with_isolation(batch: list[dict], locales: list[str], command: list[str
         return {**a, **b}, {**ha, **hb}, 1 + ca + cb
 
 
+def worker_identity(command: list[str] | None) -> str:
+    """Fingerprint exact executable args and local script bytes where readable."""
+    rows = []
+    for arg in command or []:
+        source = Path(arg)
+        if source.is_file() and source.stat().st_size <= 10_000_000:
+            rows.append([arg, hashlib.sha256(source.read_bytes()).hexdigest()])
+        else:
+            rows.append([arg, None])
+    return fingerprint(rows)
+
+
 def run(data: dict, cache: dict, command: list[str] | None,
         worker_version: str, batch_size: int = 100, workers: int = 4,
         timeout: int = 120) -> tuple[dict, dict, list[dict]]:
@@ -130,8 +148,9 @@ def run(data: dict, cache: dict, command: list[str] | None,
     holds = {}
     to_generate = []
     hits = 0
+    actual_worker = worker_identity(command)
     for rec in inputs:
-        key = fingerprint([VERSION, worker_version, locales, rec])
+        key = fingerprint([VERSION, worker_version, actual_worker, locales, rec])
         current = cache.get(rec["id"])
         if (isinstance(current, dict) and current.get("fingerprint") == key
                 and current.get("status") == READY):
