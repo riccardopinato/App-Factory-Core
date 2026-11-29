@@ -44,7 +44,7 @@ class EngineTest(unittest.TestCase):
                 "d=json.load(sys.stdin)\n"
                 "out=[]\n"
                 "for x in d['records']:\n"
-                " out.append({'id':x['id'],'locales':{l:(l+' text about '+x['id']+' '*15) "
+                " out.append({'id':x['id'],'locales':{l:(l+' text about '+(x['id']+' ')*15) "
                 "for l in d['locales']}})\n"
                 "json.dump({'records':out},sys.stdout)\n", encoding="utf-8")
             cmd = [sys.executable, str(worker)]
