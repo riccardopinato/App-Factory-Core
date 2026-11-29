@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-11-29 — Deploy Hub: reconciliation after Web/APK delivery
+- Master Core v27: added an explicit post-delivery contract to reconcile the public Deploy Hub after material Web/PWA, GitHub Release, APK/AAB or artifact changes, with source evidence and separate DATASET / SITE / BROWSER statuses.
+- Canonical derived dataset: [Idee-app-Archivi-riferimenti/16-APP-FACTORY-SITE/data/deploy_hub.json](https://github.com/riccardopinato/Idee-app-Archivi-riferimenti/blob/main/16-APP-FACTORY-SITE/data/deploy_hub.json), Site [PR #191](https://github.com/riccardopinato/Idee-app-Archivi-riferimenti/pull/191), merged after exact-head CI.
+- Preserve private metadata boundaries, local browser overlays and temporary artifact expiry. No new Golden or automatic certification; no silent reactivation of disabled scheduled jobs.
+- Synchronized the generated v27 full fallback and Core integrity pins in MODULE_MAP.json; CURRENT.yaml and the historic v26.8 source remain unchanged.
+
 ## 2026-11-27 — OpenSpec Shadow audit P1/P2 hardening (source only)
 
 - Core #144 and #145: escape untrusted GitHub Markdown/runner stdout; include full SHA/blob Git-mode receipts; final post-tree PR inventory recheck; handle rename-origin aliases; request budget and Spec Lite fixtures.

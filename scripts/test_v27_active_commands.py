@@ -78,6 +78,31 @@ class ActiveCommandTests(unittest.TestCase):
             self.assertEqual(result["selection"],"BLOCKED_COMMAND_SPEC_UNAVAILABLE",result)
             self.assertNotEqual(result["selection"],"FALLBACK_BASELINE_USED")
 
+    def test_five_slot_mockup_one_pr_contract(self):
+        """The two public commands must share the sealed five-slot policy."""
+        policy=(ROOT/"v27/candidate/modules/81-interactive-mockup-review.txt").read_text(
+            encoding="utf-8"
+        )
+        master=(ROOT/"v27/candidate/MASTER_CORE_v27_CANDIDATE.txt").read_text(
+            encoding="utf-8"
+        )
+        registry=json.loads((ROOT/"commands/REGISTRY.json").read_text(encoding="utf-8"))
+        self.assertIn("FIVE-DECISION DESIGN CYCLE",policy)
+        self.assertIn('Mock-up interattivi — N/5',policy)
+        self.assertIn("ONE IMPLEMENTATION PR PER APPROVED BATCH",policy)
+        self.assertIn("If none are approved",policy)
+        self.assertIn("PR for that batch",master)
+        self.assertNotIn("N/10",policy)
+        self.assertNotIn("EXACT HANDOFF AT 10/10",policy)
+        by_id={x["id"]:x for x in registry["commands"]}
+        self.assertIn("cinque",by_id["mockup"]["description"])
+        self.assertIn("PR",by_id["integra_mockup"]["description"])
+        for task in ("Mock-up interattivi","Integra i mock-up"):
+            resolved=router.resolve(task)
+            self.assertEqual(resolved["selection"],"MODULES")
+            self.assertIn("v27/candidate/modules/81-interactive-mockup-review.txt",
+                          resolved["document_paths"])
+
     def test_integration_never_inherits_readonly_mockup_lane(self):
         r=router.resolve("Integra i mock-up","APPROVED designs")
         self.assertEqual(r["route_rules"],["mockup_integration"])
