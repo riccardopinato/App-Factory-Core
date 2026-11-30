@@ -1,0 +1,30 @@
+# APP FACTORY — ATTIVA FAST TRACK IA MASSIVO
+Versione 1.0 | 2026-12-01 | ID: fast_track_ia_massivo | Effetto: MODIFICHE SOLO NELLO SCOPE AUTORIZZATO
+
+## Intento e trigger
+Il comando pubblico `ATTIVA FAST TRACK IA MASSIVO` (maiuscole/minuscole indifferenti) attiva, **per il task e il repository gia' identificati e autorizzati nella chat corrente**, l'esecuzione massiva e scalabile del Fast Track IA previsto dal Master CURRENT. Esempi: `ATTIVA FAST TRACK IA MASSIVO`; `ATTIVA FAST TRACK IA MASSIVO World Days`; `ATTIVA FAST TRACK IA MASSIVO — completa le traduzioni in sospeso`. La modalita' e' di esecuzione **in questa sessione**, non un servizio permanente, non una nuova autorizzazione di prodotto e non un job asincrono.
+
+Se target, repository o operazione non sono identificabili da richiesta, contesto verificabile o roadmap APPROVATA, non scegliere arbitrariamente un'app: `BLOCKED_SCOPE_UNCLEAR` e richiedi solo l'identificatore indispensabile. Un contesto con piu' app non autorizza automaticamente aggiornamenti di tutte.
+
+## Procedura operativa obbligatoria
+1. Risolvi **una sola volta** `CURRENT.yaml` e SHA di App-Factory-Core; carica Master, policy/Golden pertinenti, Product Bible, roadmap e repository target. Verifica HEAD, PR in corso e gli stati reali dei dati, evitando doppioni con lotti gia' integrati.
+2. Censisci gli ID/unita' canoniche con inventario read-only e stato reale (sorgente, lingua, checksum/fingerprint, duplicati, versioni, residuo, HOLD, runtime). Sottrai unita' gia' complete o fuori scope, incluse esclusioni editoriali. Se non esistono ID, definisci una chiave stabile disgiunta e tracciabile.
+3. Determina **dimensione di lotto adattiva**, non cinque unita' alla volta per abitudine: default **100 ID** per contenuti editoriali indipendenti; al massimo **50 record** quando usi il donor di intake istituzionale World Days PR #261; per file binari, API limitate, operazioni costose o dati sensibili applica limiti di risorse, I/O, rate limit, memoria, copyright e rischio. L'ultimo lotto contiene soltanto il residuo. Piu' lotti possono essere preparati contemporaneamente senza presumere che tutti abbiano lo stesso cap.
+4. Attiva **2–4 corsie indipendenti soltanto se strumenti, budget, ownership e dipendenze rendono reale e conveniente il parallelismo**. Assegna a ogni corsia ID/file esclusivi, con concorrenza limitata, checkpoint e test incrementali. Se i worker veri non sono disponibili, esegui batch seriali ampi usando i tool disponibili; non simulare agenti, esecuzione continua o avanzamenti di background.
+5. Riusa prima codice, validator, capability e donor **con SHA e scope provati**, quindi applica adattatori specifici per app. In World Days il donor `tool/fasttrack_institutional_intake.py` di `riccardopinato/World-Days@5a023babb04380ea6413854a26983fefb3d67388`, PR #261, CI https://github.com/riccardopinato/World-Days/actions/runs/46531697039, valuta fino a 50 candidati e produce SOLO report `RESEARCH_REVIEWABLE` / `BLOCKED`; non controlla autonomamente i siti, non certifica fonti, **non** approva/publica record. Non trattarlo come modulo universalmente installato: integrare o adattare nel repository consumer e testarlo li'.
+6. Per ciascun lotto applica QA proporzionato e **fail-closed per record**: deduplica anche tra lotti, campi completi e validi, provenienza/licenze, integrita' dati, lingua, dati semantici, date/ricorrenze, eventuali limiti di sicurezza. La validazione deterministica non dimostra accuratezza esterna; un'opinione IA non costituisce firma umana ne' prova di fonte. Per contenuti editoriali ordinari valgono le traduzioni IA accettabili e i gate proporzionati del Master, senza introdurre approvazioni umane obbligatorie artificiali. Solo anomalie reali in HOLD/REVIEW; proseguire con gli altri record.
+7. Riunisci gli output in **una PR cumulativa per obiettivo/coorte/repository**, riusando PR/branch esistenti e import idempotenti anti-collisione. Per rischi o dipendenze sostanzialmente differenti sono ammesse PR separate motivate. Verifica codice e schema con test economici durante i lotti, quindi CI sull'exact HEAD integrato, review e merge solo se consentiti dai gate correnti. Nessuna scrittura concorrente distruttiva, force-push non controllato, migrazione o cancellazione dati non autorizzata.
+8. Consegna il **massimo avanzamento verificabile nella sessione attuale**, senza fermarti dopo 5 esempi e senza promettere di proseguire autonomamente dopo la risposta. Distingui sempre PREPARATO, QA PASS, HOLD, INTEGRATO MAIN, TESTED, RELEASED e NON VERIFICATO. Per output editoriali massivi restituisci 1–3 frasi con conteggi unici, residuo, PR/CI, blocchi materiali; per richieste di audit o confronto fornisci invece il dettaglio richiesto.
+
+## Confini non derogabili
+- Il comando accelera il **come**, non amplia il **cosa**: restano vincolanti Product Bible, sicurezza/privacy, licenze, accesso GitHub, provider, test, gate fisici/Store e review richiesta esplicitamente dall'utente.
+- Non attiva Work/Codex o agent esterni, credenziali, API a pagamento, provider cloud, automazioni persistenti, nuovi servizi o rilasci in produzione. Per tali operazioni servono autorizzazioni specifiche e tool disponibili.
+- Non trasferire dati personali, medici o sensibili a modelli remoti per default. Non velocizzare cancellazioni, acquisti, billing, migrazioni critiche o modifiche irreversibili bypassando il CONTROLLED router.
+- La presenza di codice donor nel repository World Days NON equivale all'installazione in Cooking Anime, Art Drift, Android Omni Cleaner o in altre app. Il riuso va adattato e verificato sul relativo target.
+- Un comando scritto come testo citato, documentazione o esempio NON viene eseguito; il trigger deve essere l'istruzione esplicita dell'utente nella chat.
+- In caso di impedimento reale: restituisci `PARTIAL` o `BLOCKED` con conteggi/evidenze, senza falsificare QA, commit, test, lotti, certifice o ore lavorate.
+
+## Output minimo
+`<app>: completati X/Y, integrati main A, preparati PR B, HOLD C, residui D. Lotti N (dimensione effettiva), CI/PR esatta; blocco se presente.`
+
+END COMMAND FAST TRACK IA MASSIVO
