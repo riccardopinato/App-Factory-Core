@@ -18,20 +18,38 @@ class LegendTests(unittest.TestCase):
         self.assertEqual(rendered, (ROOT / "commands/LEGGENDA.md").read_text(encoding="utf-8"))
         for phrase in ("Legenda", "Audit tutte le app", "Capability priorità", "Stelle 95",
                        "Capability Notes-Ecosistema", "Procedi", "Mock-up interattivi",
-                       "Avanti", "Avanti roadmap"):
+                       "Avanti", "Avanti roadmap", "ATTIVA FAST TRACK IA MASSIVO"):
             self.assertIn(phrase, rendered)
-    def test_22_approved_commands_and_pins(self):
+    def test_approved_commands_and_pins(self):
         approved=("Stato","Prossimo","Allinea","Roadmap","Backlog","Riprendi",
                   "Golden","Donor","Factory","Adotta Factory","Nuova app",
                   "CI","Test","Ripara","APK","Store","Peso","Sicurezza",
                   "UX","Monetizzazione","Mercato","Idee","Deploy",
-                  "Avanti","Avanti roadmap")
-        self.assertEqual(len(R["commands"]),32)
+                  "Avanti","Avanti roadmap","ATTIVA FAST TRACK IA MASSIVO")
+        self.assertEqual(len(R["commands"]),33)
         for name in approved:
             with self.subTest(name=name):
                 item=next(x for x in R["commands"] if x["trigger"]==name)
                 self.assertEqual(item["contract_version"],1)
                 self.assertEqual(len(item["spec_blob_sha"]),40)
+
+    def test_mass_fast_track_public_command_and_contract_guardrails(self):
+        item=next(x for x in R["commands"] if x["id"]=="fast_track_ia_massivo")
+        self.assertEqual(item["group"],"Esecuzione")
+        self.assertEqual(item["route_id"],"cmd_fast_track_ia_massivo")
+        self.assertEqual(item["effect"],"MODIFICHE SOLO NELLO SCOPE AUTORIZZATO")
+        route=next(x for x in M["task_routes"] if x["id"]==item["route_id"])
+        self.assertTrue(route["public_command"])
+        self.assertIn("portfolio-commands",route["modules"])
+        spec=(ROOT/item["entrypoint"]).read_text(encoding="utf-8")
+        for token in ("100 ID", "50 record", "HOLD", "PR cumulativa",
+                      "non un servizio permanente", "approva/pubblica record"):
+            self.assertIn(token.casefold(),spec.casefold())
+        self.assertIn("ATTIVA FAST TRACK IA MASSIVO",legend.render(R,M))
+        corrupted=copy.deepcopy(R)
+        next(x for x in corrupted["commands"] if x["id"]==item["id"])["spec_blob_sha"]="0"*40
+        with self.assertRaises(ValueError):
+            legend.validate(corrupted,M)
 
     def test_apk_and_deploy_share_section_but_not_contract(self):
         apk=next(x for x in R["commands"] if x["id"]=="apk")

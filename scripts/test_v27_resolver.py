@@ -120,10 +120,10 @@ class RouterTests(unittest.TestCase):
         self.assertEqual(audit["route_rules"], ["audit"])
         self.assertEqual(cap["route_rules"], ["capability_sync"])
 
-    def test_23_shortcuts_route_one_contract(self):
+    def test_27_shortcuts_route_one_contract(self):
         reg=json.loads((ROOT/"commands/REGISTRY.json").read_text(encoding="utf-8"))
         new=[c for c in reg["commands"] if c.get("contract_version")==1]
-        self.assertEqual(len(new),26)
+        self.assertEqual(len(new),27)
         for item in new:
             with self.subTest(trigger=item["trigger"]):
                 r=resolver.resolve(item["trigger"]+" AnnaDiary","Legenda Capability Audit")
@@ -149,6 +149,7 @@ class RouterTests(unittest.TestCase):
                ("Avanti AnnaDiary","cmd_avanti"),
                ("Avanti roadmap","cmd_avanti_roadmap"),
                ("Avanti roadmap AnnaDiary","cmd_avanti_roadmap"),
+               ("ATTIVA FAST TRACK IA MASSIVO — completa 100 ricette","cmd_fast_track_ia_massivo"),
                ("Stelle 95","cmd_stelle"),
                ("Legenda Stelle","legend"),
                ("Mock-up interattivi","mockup_interactive"),

@@ -7,9 +7,9 @@ import resolve_v27_candidate as router
 ROOT=Path(__file__).resolve().parents[1]
 REG=json.loads((ROOT/"commands/REGISTRY.json").read_text(encoding="utf-8"))
 class PortfolioTests(unittest.TestCase):
-    def test_all_26_stay_isolated(self):
+    def test_all_27_stay_isolated(self):
         new=[x for x in REG["commands"] if x.get("contract_version")==1]
-        self.assertEqual(len(new),26)
+        self.assertEqual(len(new),27)
         for x in new:
             with self.subTest(name=x["trigger"]):
                 r=router.resolve(x["trigger"],"Legenda Audit Capability")
@@ -34,6 +34,21 @@ class PortfolioTests(unittest.TestCase):
                 r=router.resolve(consult, "Avanti roadmap AnnaDiary")
                 self.assertNotIn("cmd_avanti", r["route_rules"], r)
                 self.assertNotIn("cmd_avanti_roadmap", r["route_rules"], r)
+
+    def test_fast_track_ia_massivo_routes_only_explicit_shortcut(self):
+        for task in ("ATTIVA FAST TRACK IA MASSIVO",
+                     "attiva fast track ia massivo World Days",
+                     "ATTIVA FAST TRACK IA MASSIVO — completa 100 ricette"):
+            with self.subTest(task=task):
+                r=router.resolve(task,"Audit Capability APK Deploy")
+                self.assertEqual(r["selection"],"MODULES",r)
+                self.assertEqual(r["route_rules"],["cmd_fast_track_ia_massivo"],r)
+                self.assertIn("commands/specs/FAST_TRACK_IA_MASSIVO.md",r["document_paths"])
+                self.assertIn("portfolio-commands",r["modules"])
+        for task in ("Legenda ATTIVA FAST TRACK IA MASSIVO",
+                     "Riprendi Fast Track IA Massivo"):
+            r=router.resolve(task,"ATTIVA FAST TRACK IA MASSIVO")
+            self.assertNotIn("cmd_fast_track_ia_massivo",r["route_rules"],r)
 
     def test_web_deploy_routes_explicitly_and_not_to_apk(self):
         for task in ("Deploy", "Deploy Anna's Diary", "Deploy anteprima Anna's Diary",

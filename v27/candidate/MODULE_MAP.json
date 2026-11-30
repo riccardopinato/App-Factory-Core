@@ -1466,6 +1466,22 @@
       "golden_ids": [
         "code_hygiene"
       ]
+    },
+    {
+      "id": "cmd_fast_track_ia_massivo",
+      "terms": [
+        "attiva fast track ia massivo",
+        "fast track ia massivo"
+      ],
+      "modules": [
+        "authority-execution",
+        "foundation-reuse",
+        "delivery-verification",
+        "portfolio-commands",
+        "lean-engineering"
+      ],
+      "command_trigger": "ATTIVA FAST TRACK IA MASSIVO",
+      "public_command": true
     }
   ],
   "router": {
@@ -1480,12 +1496,12 @@
   "living_fallback": {
     "mode": "SYNCHRONIZED_GENERATED",
     "path": "v27/candidate/MASTER_FULL_FALLBACK_GENERATED.txt",
-    "git_blob_sha": "2bad94e8df4338e13abd3f3699195bfa2accf678",
+    "git_blob_sha": "e1dec7a66d77a2873f8dcfa78fe80bc22137c660",
     "generator": "scripts/build_v27_fallback.py",
     "rule": "Regenerate from core, modules and policy updates in the same PR; disclose FALLBACK_BASELINE_USED."
   },
   "integrity_blob_sha": {
-    "core": "92fdb137887f9de9cbe1a85983ff3100b76f8680",
+    "core": "b6c2ce4013e24af5d2a717810c9c62e64dcf754c",
     "authority-execution": "304ceb334e4e9419d6d1ba9460749c9aa37cc449",
     "foundation-reuse": "a97308a1e1d3cc979be0d4789fb5c41d8bf82f8b",
     "data-offline": "7ccd33ec533ce525c02e368accfedb75a1e72ea3",

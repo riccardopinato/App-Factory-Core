@@ -40,6 +40,7 @@
 | `Ripara` | Individua la causa di un bug riproducibile e prepara PR minima con test. | MODIFICHE SOLO NELLO SCOPE AUTORIZZATO |
 | `Avanti` | Esegue il prossimo step proposto in chat (o quello approvato in roadmap se manca una proposta inequivocabile), con verifiche e gate. | MODIFICHE SOLO NELLO SCOPE AUTORIZZATO |
 | `Avanti roadmap` | Esegue solo il primo step approvato, fattibile e non completato della roadmap corrente. | MODIFICHE SOLO NELLO SCOPE AUTORIZZATO |
+| `ATTIVA FAST TRACK IA MASSIVO` | Elabora grandi lotti indipendenti in modalità Fast Track IA con QA e PR cumulativa, rispettando scope, risorse e gate. | MODIFICHE SOLO NELLO SCOPE AUTORIZZATO |
 
 ## Comandi ed esempi
 
@@ -359,6 +360,16 @@
 | `Avanti roadmap Notes-Ecosistema` | Implementa il prossimo step approvato della roadmap per l'app indicata. |
 
 **Effetto:** MODIFICHE SOLO NELLO SCOPE AUTORIZZATO. Una sola tappa, non l'intera roadmap; verifica Product Bible, dipendenze, CI exact-head e autorizzazione prima del merge. Blocca scope e rilasci non approvati.
+
+**Fast Track IA Massivo — elaborazione scalabile** — Elabora grandi lotti indipendenti in modalità Fast Track IA con QA e PR cumulativa, rispettando scope, risorse e gate.
+
+| Scrivi | Cosa succede |
+| --- | --- |
+| `ATTIVA FAST TRACK IA MASSIVO` | Applica la modalità massiva al lavoro corrente già autorizzato. |
+| `ATTIVA FAST TRACK IA MASSIVO World Days` | Processa i candidati di World Days in lotti tracciabili senza pubblicazioni automatiche. |
+| `ATTIVA FAST TRACK IA MASSIVO Cooking Anime` | Prepara ricette, QA e traduzioni in lotti indipendenti nei limiti del progetto. |
+
+**Effetto:** MODIFICHE SOLO NELLO SCOPE AUTORIZZATO. Comando operativo, non servizio permanente. Solo lavoro già autorizzato; default 100 ID editoriali, massimo 50 per donor istituzionale World Days, concorrenza limitata quando reale. Nessuna approvazione/publishing automatica; ogni consumer deve adattare i donor.
 
 ## Altri argomenti riconosciuti dal router
 
