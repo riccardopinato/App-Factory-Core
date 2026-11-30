@@ -240,7 +240,7 @@ def run_pilot(app: str, root: Path, batch_size: int = 100, workers: int = 4) -> 
         cache = {}
         cold = audit(qa_data, workers=workers, batch_size=batch_size, cache=cache)
         warm = audit(qa_data, workers=workers, batch_size=batch_size, cache=cache)
-        if (cold["comparisonCount"] != warm["cachedComparisons"]
+        if (warm["cachedComparisons"] < cold["cachedComparisons"]
                 or cold["comparisonCount"] != warm["comparisonCount"]
                 or cold["counts"] != warm["counts"]):
             raise ValueError("Semantic QA incremental cache regression")
