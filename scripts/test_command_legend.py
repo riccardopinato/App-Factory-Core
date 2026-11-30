@@ -43,7 +43,7 @@ class LegendTests(unittest.TestCase):
         self.assertIn("portfolio-commands",route["modules"])
         spec=(ROOT/item["entrypoint"]).read_text(encoding="utf-8")
         for token in ("100 ID", "50 record", "HOLD", "PR cumulativa",
-                      "non un servizio permanente", "nessuna approvazione"):
+                      "non un servizio permanente", "non approva/pubblica record"):
             self.assertIn(token.casefold(),spec.casefold())
         self.assertIn("ATTIVA FAST TRACK IA MASSIVO",legend.render(R,M))
         corrupted=copy.deepcopy(R)
