@@ -1466,6 +1466,22 @@
       "golden_ids": [
         "code_hygiene"
       ]
+    },
+    {
+      "id": "cmd_fast_track_ia_massivo",
+      "terms": [
+        "attiva fast track ia massivo",
+        "fast track ia massivo"
+      ],
+      "modules": [
+        "authority-execution",
+        "foundation-reuse",
+        "delivery-verification",
+        "portfolio-commands",
+        "lean-engineering"
+      ],
+      "command_trigger": "ATTIVA FAST TRACK IA MASSIVO",
+      "public_command": true
     }
   ],
   "router": {
