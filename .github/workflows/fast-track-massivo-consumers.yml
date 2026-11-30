@@ -1,0 +1,72 @@
+name: Fast Track Massivo — pinned consumer pilots
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "reference_engines/fast_track/**"
+      - ".github/workflows/fast-track-massivo-consumers.yml"
+  push:
+    branches: [main]
+    paths:
+      - "reference_engines/fast_track/**"
+      - ".github/workflows/fast-track-massivo-consumers.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  source-pinned-offline-pilot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - app: world_days
+            repository: riccardopinato/World-Days
+            sha: 5a023babb04380ea6413854a26983fefb3d67388
+          - app: cooking_anime
+            repository: riccardopinato/CookingAnime
+            sha: 53e689de86ffcde9c064272bb025ece5afb1a473
+          - app: art_drift
+            repository: riccardopinato/ArtDrift-Infinite-Art-Gallery
+            sha: 11be523ef47d5fd7441c9852037e4371bd267f14
+    steps:
+      - name: Checkout Factory engine at workflow head
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          path: factory
+      - name: Checkout immutable consumer source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ matrix.repository }}
+          ref: ${{ matrix.sha }}
+          persist-credentials: false
+          path: consumer
+      - name: Assert immutable consumer checkout
+        shell: bash
+        env:
+          EXPECTED: ${{ matrix.sha }}
+        run: |
+          set -euo pipefail
+          test "$(git -C consumer rev-parse HEAD)" = "$EXPECTED"
+      - name: Run existing consumer adapter, read-only inventory and offline QA
+        shell: bash
+        working-directory: factory
+        env:
+          APP: ${{ matrix.app }}
+        run: |
+          set -euo pipefail
+          python3 -m py_compile reference_engines/fast_track/consumer_pilot.py
+          python3 reference_engines/fast_track/consumer_pilot.py \
+            --app "$APP" --root ../consumer \
+            --batch-size 100 --workers 4 \
+            --output "../pilot-output/$APP.json"
+      - name: Preserve source-bound report (not publication)
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: fasttrack-readonly-${{ matrix.app }}-${{ github.run_id }}
+          path: pilot-output/${{ matrix.app }}.json
+          if-no-files-found: warn
+          retention-days: 14
