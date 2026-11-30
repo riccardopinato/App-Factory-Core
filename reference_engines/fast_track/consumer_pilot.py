@@ -17,7 +17,7 @@ import sys
 HERE = Path(__file__).resolve().parent
 CORE = HERE.parent.parent
 sys.path.insert(0, str(HERE))
-sys.path.insert(0, str(CORE / "semantic_qa"))
+sys.path.insert(0, str(HERE.parent / "semantic_qa"))
 
 from massive_orchestrator import inventory, plan
 from semantic_qa import audit
