@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-11-25",
+  "updated_at": "2026-12-01",
   "authority": "App Factory Core command index; CURRENT.yaml, Master and Product Bible remain authoritative for behavior.",
   "commands": [
     {
@@ -160,7 +160,7 @@
       ],
       "notes": "Non è un audit: può effettuare implementazioni solo nel perimetro già approvato, rispettando i gate GitHub.",
       "legacy_contract_version": 1,
-      "spec_blob_sha": "92fdb137887f9de9cbe1a85983ff3100b76f8680"
+      "spec_blob_sha": "b6c2ce4013e24af5d2a717810c9c62e64dcf754c"
     },
     {
       "id": "mockup",
@@ -782,6 +782,33 @@
       "notes": "Una sola tappa, non l'intera roadmap; verifica Product Bible, dipendenze, CI exact-head e autorizzazione prima del merge. Blocca scope e rilasci non approvati.",
       "contract_version": 1,
       "spec_blob_sha": "8ee0aa4d1a5847c3e3ae62ed5f14cb50b73caf42"
+    },
+    {
+      "id": "fast_track_ia_massivo",
+      "group": "Esecuzione",
+      "trigger": "ATTIVA FAST TRACK IA MASSIVO",
+      "title": "Fast Track IA Massivo — elaborazione scalabile",
+      "description": "Elabora grandi lotti indipendenti in modalità Fast Track IA con QA e PR cumulativa, rispettando scope, risorse e gate.",
+      "effect": "MODIFICHE SOLO NELLO SCOPE AUTORIZZATO",
+      "entrypoint": "commands/specs/FAST_TRACK_IA_MASSIVO.md",
+      "route_id": "cmd_fast_track_ia_massivo",
+      "examples": [
+        {
+          "text": "ATTIVA FAST TRACK IA MASSIVO",
+          "description": "Applica la modalità massiva al lavoro corrente già autorizzato."
+        },
+        {
+          "text": "ATTIVA FAST TRACK IA MASSIVO World Days",
+          "description": "Processa i candidati di World Days in lotti tracciabili senza pubblicazioni automatiche."
+        },
+        {
+          "text": "ATTIVA FAST TRACK IA MASSIVO Cooking Anime",
+          "description": "Prepara ricette, QA e traduzioni in lotti indipendenti nei limiti del progetto."
+        }
+      ],
+      "notes": "Comando operativo, non servizio permanente. Solo lavoro già autorizzato; default 100 ID editoriali, massimo 50 per donor istituzionale World Days, concorrenza limitata quando reale. Nessuna approvazione/publishing automatica; ogni consumer deve adattare i donor.",
+      "contract_version": 1,
+      "spec_blob_sha": "73d231456750ffd16d644e2cdd639002eddfc6d4"
     }
   ]
 }
