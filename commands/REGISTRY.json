@@ -808,7 +808,7 @@
       ],
       "notes": "Comando operativo, non servizio permanente. Solo lavoro già autorizzato; default 100 ID editoriali, massimo 50 per donor istituzionale World Days, concorrenza limitata quando reale. Nessuna approvazione/publishing automatica; ogni consumer deve adattare i donor.",
       "contract_version": 1,
-      "spec_blob_sha": "73d231456750ffd16d644e2cdd639002eddfc6d4"
+      "spec_blob_sha": "dc90999616520c19b065c4a78a0caa0048b70afc"
     }
   ]
 }
