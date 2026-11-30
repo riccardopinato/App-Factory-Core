@@ -93,7 +93,10 @@ def route(task:str,context:str,manifest:dict)->tuple[list[str],list[str],list[st
     command=normal(task)
     continuation=any(has_term(command,word) for word in
                      ("procedi","continua","vai avanti","completa"))
-    if selected and continuation:
+    # A specific public command must retain one route and load its pinned
+    # instruction even if a suffix says "completa"/"procedi". Generic
+    # continuation enrichment is valid only without a public shortcut.
+    if selected and continuation and not matched_public:
         selected.append("authority-execution")
         labels.append("continuation_authority")
     if any(name not in ids for name in selected):
