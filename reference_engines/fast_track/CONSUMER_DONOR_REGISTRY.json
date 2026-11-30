@@ -1,0 +1,66 @@
+{
+  "schemaVersion": 1,
+  "authority": "PINNED_SOURCE_CANDIDATES_NOT_CERTIFIED_DONORS_OR_GOLDENS",
+  "factoryBaseSha": "71dbfc8240643fa888536e238b71980f1bb3337a",
+  "consumers": [
+    {
+      "id": "world_days_published",
+      "repository": "riccardopinato/World-Days",
+      "sourceSha": "5a023babb04380ea6413854a26983fefb3d67388",
+      "sourcePaths": [
+        "tool/semantic_qa_adapter.py",
+        "tool/fasttrack_institutional_intake.py",
+        "data/editorial/published"
+      ],
+      "scope": "Read-only published editorial dossiers, EN master + five locales; separate institutional intake <=50 claims per research batch",
+      "admission": "SOURCE_PINNED_CANDIDATE_E1",
+      "limitations": [
+        "Not canonical 1111-ID coverage",
+        "Published dossier does not prove runtime-integrated story",
+        "Institutional intake does not browse/verify sources or publish"
+      ]
+    },
+    {
+      "id": "cooking_anime_authoring",
+      "repository": "riccardopinato/CookingAnime",
+      "sourceSha": "53e689de86ffcde9c064272bb025ece5afb1a473",
+      "sourcePaths": [
+        "tool/semantic_qa_adapter.py",
+        "tool/fast_track_recipe_inventory.py",
+        "authoring/recipes"
+      ],
+      "scope": "162 authoring recipes; Italian master + five translations; consumer retains ingredients, cooking and food safety QA",
+      "admission": "SOURCE_PINNED_CANDIDATE_E1",
+      "limitations": [
+        "Offline QA not semantic approval or food safety assurance",
+        "No authoring catalog changes by pilot",
+        "Generated runtime catalog not automatically recompiled"
+      ]
+    },
+    {
+      "id": "art_drift_source_100",
+      "repository": "riccardopinato/ArtDrift-Infinite-Art-Gallery",
+      "sourceSha": "11be523ef47d5fd7441c9852037e4371bd267f14",
+      "sourcePaths": [
+        "data/qwen_pilot/pilot_100.json",
+        "assets/gallery/catalog.json",
+        "assets/museums/catalog.json"
+      ],
+      "scope": "100 source-grounded artwork records across six existing museums; provenance hash guards and local media presence",
+      "admission": "SOURCE_PINNED_CANDIDATE_E1",
+      "limitations": [
+        "No executed local Qwen inference",
+        "No six-locale editorial content generated",
+        "Catalog rights flags do not prove image license",
+        "No app-runtime publication"
+      ]
+    }
+  ],
+  "usageRules": [
+    "Do not edit source repo through a read-only pilot",
+    "App Product Bible, roadmap and AGENTS override generic intake scope",
+    "Exact-pinned consumer checkout must be asserted by CI runner",
+    "Source snapshots are not main integration evidence",
+    "Promote admission only with witnessed tests/exact-SHA evidence"
+  ]
+}
