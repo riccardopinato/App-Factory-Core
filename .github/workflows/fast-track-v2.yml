@@ -22,6 +22,6 @@ jobs:
         with:
           persist-credentials: false
       - name: Syntax
-        run: python3 -m py_compile reference_engines/fast_track/fast_track_v2.py
-      - name: Batching, concurrent worker, cache, HOLD tests
-        run: python3 -m unittest discover -s reference_engines/fast_track -p 'test_fast_track_v2.py' -v
+        run: python3 -m py_compile reference_engines/fast_track/fast_track_v2.py reference_engines/fast_track/massive_orchestrator.py reference_engines/fast_track/test_massive_orchestrator.py
+      - name: Batching, concurrent worker, cache, HOLD, checkpoint and fencing tests
+        run: python3 -m unittest discover -s reference_engines/fast_track -p 'test_*.py' -v
