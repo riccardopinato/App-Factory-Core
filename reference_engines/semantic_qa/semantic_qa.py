@@ -257,14 +257,23 @@ def review_one(entry: dict, locale: str, cfg: dict, cache: dict) -> dict:
             review = openai_review if cfg["provider"] == "openai" else ollama_review
             first = review(task, model=cfg["model"])
             passes = [first]
+            actual_passes = 1
             if needs_second:
                 passes.append(review(task, model=cfg["model"], second=True))
-            actual_passes = len(passes)
+                actual_passes = 2
             for response in passes:
                 if response["verdict"] not in RISK_ORDER:
                     raise ValueError("Unexpected reviewer verdict")
                 verdict = max((verdict, response["verdict"]), key=RISK_ORDER.get)
-                findings.extend(response["issues"])
+                for finding in response["issues"]:
+                    if (not isinstance(finding, dict) or
+                            finding.get("severity") not in ("REVIEW", "HOLD") or
+                            not all(isinstance(finding.get(key), str) for key in (
+                                "code", "field", "sourceEvidence", "targetEvidence",
+                                "suggestion"))):
+                        raise ValueError("Malformed model issue; review incomplete")
+                    verdict = max((verdict, finding["severity"]), key=RISK_ORDER.get)
+                    findings.append(finding)
             if any(p["verdict"] != passes[0]["verdict"] for p in passes[1:]):
                 verdict = max((verdict, "REVIEW"), key=RISK_ORDER.get)
                 findings.append(issue("REVIEWER_DISAGREEMENT", "REVIEW",
