@@ -1,4 +1,4 @@
-name: Fast Track 4.1 shared engine read-only QA
+name: Fast Track 4.2 shared incremental engine read-only QA
 on:
   pull_request:
     paths:
@@ -13,9 +13,9 @@ jobs:
     timeout-minutes: 8
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Syntax and deterministic 17-case contract suite
+      - name: Syntax and offline source/graph/parallel regression suite
         run: |
-          python3 -m py_compile capability/fasttrack4/fasttrack4_engine.py capability/fasttrack4/fasttrack4_local_qwen.py
+          python3 -m compileall -q capability/fasttrack4
           python3 -m unittest discover -s capability/fasttrack4 -p 'test_fasttrack4_*.py' -v
       - name: Prove source-only, no publisher or service
         run: |
