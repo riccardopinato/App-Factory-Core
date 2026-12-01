@@ -26,7 +26,9 @@ import re
 import sys
 from urllib.request import Request, urlopen
 
-ENGINE_VERSION = "1.0.2"
+ENGINE_VERSION = "1.1.0"
+# Only this loopback endpoint is permitted for the optional local Qwen reviewer.
+LOCAL_OLLAMA_ENDPOINT = "http://127.0.0.1:11434/api/generate"
 LOCALES = ("en", "it", "es", "fr", "de", "pt", "pt-BR")
 RISK_ORDER = {"PASS": 0, "REVIEW": 1, "HOLD": 2}
 AMOUNTS = re.compile(
@@ -179,6 +181,38 @@ def openai_review(task: dict, *, model: str, second: bool = False) -> dict:
     raise RuntimeError("No model structured output; semantic comparison not completed")
 
 
+def ollama_review(task: dict, *, model: str, second: bool = False) -> dict:
+    """User-started local Qwen via loopback only; no model downloads or paid API.
+
+    No endpoint from input/env is accepted: the caller must explicitly allow
+    local execution and mark content PUBLIC_EDITORIAL.
+    """
+    if not re.fullmatch(r"qwen[a-zA-Z0-9._:/-]{1,120}", model):
+        raise ValueError("local Qwen model name must be explicitly specified")
+    instruction = PROMPT + (
+        "\nIndependent second pass; treat first pass as unknown." if second else ""
+    )
+    payload = {
+        "model": model, "prompt": instruction + "\nSOURCE_TASK_JSON:\n" +
+        json.dumps(task, ensure_ascii=False, sort_keys=True),
+        "stream": False, "think": False, "format": "json",
+        "options": {"temperature": 0.1, "num_ctx": 4096, "num_predict": 1700}
+    }
+    request = Request(LOCAL_OLLAMA_ENDPOINT,
+                      data=json.dumps(payload, ensure_ascii=False).encode("utf-8"),
+                      method="POST", headers={"Content-Type": "application/json"})
+    with urlopen(request, timeout=180) as response:
+        envelope = json.load(response)
+    if not isinstance(envelope.get("response"), str):
+        raise ValueError("No complete local model JSON response")
+    verdict = json.loads(envelope["response"])
+    if (not isinstance(verdict, dict) or
+            verdict.get("verdict") not in RISK_ORDER or
+            not isinstance(verdict.get("issues"), list)):
+        raise ValueError("Invalid local semantic reviewer verdict")
+    return verdict
+
+
 def issue(code: str, severity: str, details: str) -> dict:
     return {"code": code, "severity": severity, "field": "*",
             "sourceEvidence": details[:160], "targetEvidence": "", "suggestion": ""}
@@ -203,20 +237,22 @@ def review_one(entry: dict, locale: str, cfg: dict, cache: dict) -> dict:
     }
     fingerprint = stable_hash({"engine": ENGINE_VERSION, "task": task,
                                "mode": cfg["provider"], "model": cfg["model"],
+                               "digest": cfg.get("modelDigest", ""),
                                "second": cfg["secondPass"]})
-    if fingerprint in cache:
+    if cfg.get("cacheEnabled", True) and fingerprint in cache:
         result = dict(cache[fingerprint])
         return {**result, "id": entry["id"], "locale": locale, "cached": True}
     verdict = max(("PASS", *(item["severity"] for item in known)),
                   key=RISK_ORDER.get)
-    checked = cfg["provider"] == "openai"
+    checked = cfg["provider"] in ("openai", "ollama")
     findings = list(known)
     if checked:
         try:
-            first = openai_review(task, model=cfg["model"])
+            review = openai_review if cfg["provider"] == "openai" else ollama_review
+            first = review(task, model=cfg["model"])
             passes = [first]
             if cfg["secondPass"]:
-                passes.append(openai_review(task, model=cfg["model"], second=True))
+                passes.append(review(task, model=cfg["model"], second=True))
             for response in passes:
                 if response["verdict"] not in RISK_ORDER:
                     raise ValueError("Unexpected reviewer verdict")
@@ -237,7 +273,8 @@ def review_one(entry: dict, locale: str, cfg: dict, cache: dict) -> dict:
     result = {"id": entry["id"], "locale": locale, "state": state,
               "reviewType": "AI_SEMANTIC" if checked else "OFFLINE_ONLY",
               "cached": False, "fingerprint": fingerprint, "findings": findings}
-    if checked or not any(x["code"] == "PROVIDER_ERROR" for x in findings):
+    if cfg.get("cacheEnabled", True) and (checked or not any(
+            x["code"] == "PROVIDER_ERROR" for x in findings)):
         cache[fingerprint] = {k: v for k, v in result.items() if k not in (
             "id", "locale", "cached")}
     return result
@@ -245,7 +282,8 @@ def review_one(entry: dict, locale: str, cfg: dict, cache: dict) -> dict:
 
 def audit(data: dict, *, provider: str = "offline", model: str = "",
           second_pass: bool = False, workers: int = 4, batch_size: int = 100,
-          cache: dict | None = None, allow_external: bool = False) -> dict:
+          cache: dict | None = None, allow_external: bool = False,
+          allow_local: bool = False, model_digest: str = "") -> dict:
     if data.get("schemaVersion") != 1 or not isinstance(data.get("records"), list):
         raise ValueError("Expected schemaVersion=1 with records array")
     source_locale, locales = data.get("sourceLocale"), data.get("targetLocales")
@@ -257,12 +295,18 @@ def audit(data: dict, *, provider: str = "offline", model: str = "",
         raise ValueError("Unsupported locale")
     if not 1 <= workers <= 16 or not 1 <= batch_size <= 1000:
         raise ValueError("workers must be 1..16 and batch-size 1..1000")
-    if provider not in ("offline", "openai"):
+    if provider not in ("offline", "openai", "ollama"):
         raise ValueError("Invalid provider")
     if provider == "openai" and (
             not allow_external or data.get("privacy") != "PUBLIC_EDITORIAL"
             or not model or not os.environ.get("OPENAI_API_KEY")):
         raise ValueError("OpenAI requires explicit opt-in, PUBLIC_EDITORIAL, model and key")
+    if provider == "ollama" and (not allow_local or
+            data.get("privacy") != "PUBLIC_EDITORIAL" or
+            not re.fullmatch(r"qwen[a-zA-Z0-9._:/-]{1,120}", model)):
+        raise ValueError("Local Qwen requires opt-in and PUBLIC_EDITORIAL data")
+    if model_digest and not re.fullmatch(r"[a-f0-9]{64}", model_digest):
+        raise ValueError("Invalid optional model digest")
     rows = data["records"]
     ids = [r.get("id") for r in rows]
     if any(not isinstance(rid, str) or not rid for rid in ids):
@@ -271,7 +315,9 @@ def audit(data: dict, *, provider: str = "offline", model: str = "",
         raise ValueError("Duplicate canonical record id")
     cfg = {"adapter": data.get("adapter", "generic"), "sourceLocale": source_locale,
            "domainRubric": data.get("domainRubric", ""), "provider": provider,
-           "model": model, "secondPass": bool(second_pass)}
+           "model": model, "secondPass": bool(second_pass),
+           "modelDigest": model_digest,
+           "cacheEnabled": (provider != "ollama" or bool(model_digest))}
     store = cache if cache is not None else {}
     results = []
     # One source ID is a unit of work; separate disjoint batches and bound
@@ -294,6 +340,8 @@ def audit(data: dict, *, provider: str = "offline", model: str = "",
         "comparisonCount": len(results), "batchSize": batch_size,
         "maxWorkers": workers, "cachedComparisons": sum(r["cached"] for r in results),
         "counts": counts, "results": results,
+        "modelDigestSuppliedNotAuthenticated": bool(model_digest) if provider == "ollama" else False,
+        "cacheDisabledForMutableModelTag": provider == "ollama" and not bool(model_digest),
         "certification": "NOT_CERTIFIED",
         "warning": ("Offline mode validates selected invariants only; semantic "
                     "fidelity and external facts remain unverified. Provider "
@@ -306,9 +354,11 @@ def main() -> int:
     p.add_argument("--input", type=Path, required=True)
     p.add_argument("--report", type=Path, required=True)
     p.add_argument("--cache", type=Path)
-    p.add_argument("--provider", choices=("offline", "openai"), default="offline")
+    p.add_argument("--provider", choices=("offline", "openai", "ollama"), default="offline")
     p.add_argument("--model", default=os.environ.get("SEMANTIC_QA_MODEL", ""))
     p.add_argument("--allow-external", action="store_true")
+    p.add_argument("--allow-local", action="store_true")
+    p.add_argument("--model-digest", default="")
     p.add_argument("--second-pass", action="store_true")
     p.add_argument("--workers", type=int, default=4)
     p.add_argument("--batch-size", type=int, default=100)
@@ -323,7 +373,8 @@ def main() -> int:
     report = audit(data, provider=args.provider, model=args.model,
                    second_pass=args.second_pass, workers=args.workers,
                    batch_size=args.batch_size, cache=cache,
-                   allow_external=args.allow_external)
+                   allow_external=args.allow_external,
+                   allow_local=args.allow_local, model_digest=args.model_digest)
     args.report.parent.mkdir(parents=True, exist_ok=True)
     args.report.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n",
                            encoding="utf-8")
