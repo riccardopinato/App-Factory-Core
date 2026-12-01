@@ -6,7 +6,7 @@
     {
       "id": "world_days_published",
       "repository": "riccardopinato/World-Days",
-      "sourceSha": "71a4d0c3435cf9d31ab4081ece5c0af81b552a2a",
+      "sourceSha": "6ab6da3af98261166717fb692e4521c939e98f95",
       "sourcePaths": [
         "tool/semantic_qa_adapter.py",
         "tool/fasttrack_institutional_intake.py",
