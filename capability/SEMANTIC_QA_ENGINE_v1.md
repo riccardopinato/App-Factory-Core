@@ -149,3 +149,23 @@ python3 reference_engines/semantic_qa/semantic_qa.py \
 This does not run continuously in ChatGPT or CI. The tests mock loopback
 responses to verify the boundary; a real inference benchmark and meaning-level
 consumer review are separate evidence and not implied by green tests.
+
+
+### P1 selective second pass
+
+\`--risk-second-pass\` requests an independent second LLM opinion **only**
+for a source/target comparison where the consumer explicitly supplies
+\`record.context.riskTier = HIGH|CRITICAL\` or the deterministic preflight
+finds measurable locale/number/field/term anomalies. All other comparisons
+receive one LLM pass. \`--second-pass\` still reviews **all** comparisons twice;
+the two flags are mutually exclusive.
+
+Reports expose \`highRiskComparisons\` and
+\`modelReviewerPassesThisRun\` (noncached, actually completed calls).
+Any model-generated HOLD issue overrides an inconsistent PASS verdict;
+malformed model issue records result in incomplete review instead of PASS.
+The domain adapter owns risk assignment and must not infer clinical,
+culinary or rights clearance from a model opinion.
+
+Risk mode is opt-in and does not skip the first semantic pass or structural
+QA on any record. It does not activate a model when provider=offline.
