@@ -61,6 +61,7 @@ jobs:
           python3 reference_engines/fast_track/consumer_pilot.py \
             --app "$APP" --root ../consumer \
             --batch-size 500 --workers 8 \
+            --require-pinned-source \
             --output "../pilot-output/$APP.json"
       - name: Preserve source-bound report (not publication)
         if: always()
