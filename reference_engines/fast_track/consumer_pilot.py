@@ -12,6 +12,7 @@ import hashlib
 import importlib.util
 import json
 from pathlib import Path
+import subprocess
 import sys
 
 HERE = Path(__file__).resolve().parent
@@ -269,9 +270,26 @@ def load_consumer(app: str, root: Path) -> tuple[dict, dict | None, dict]:
     }
 
 
-def run_pilot(app: str, root: Path, batch_size: int = 500, workers: int = 4) -> dict:
+def _source_checkout_verified(app: str, root: Path) -> bool:
+    """Check actual checked-out commit, never infer from a string in a registry."""
+    try:
+        proc = subprocess.run(["git", "-C", str(root), "rev-parse", "HEAD"],
+                              capture_output=True, text=True, timeout=5,
+                              check=False)
+        return (proc.returncode == 0 and
+                proc.stdout.strip() == CONSUMERS[app]["sha"])
+    except (OSError, subprocess.TimeoutExpired):
+        return False
+
+
+def run_pilot(app: str, root: Path, batch_size: int = 500, workers: int = 4, require_pinned_source: bool = False) -> dict:
     if not 1 <= workers <= 16 or not 1 <= batch_size <= 1000:
         raise ValueError("workers must be 1..16; logical batch size 1..1000")
+    if app not in CONSUMERS:
+        raise ValueError("unknown consumer")
+    pinned = _source_checkout_verified(app, root)
+    if require_pinned_source and not pinned:
+        raise ValueError("consumer checkout is not the exact pinned source SHA")
     data, qa_data, context = load_consumer(app, root)
     report, _ = inventory(data)
     planning, batches = plan(data, None, batch_size)
@@ -282,7 +300,7 @@ def run_pilot(app: str, root: Path, batch_size: int = 500, workers: int = 4) -> 
     result = {
         "schemaVersion": 1, "app": app, "sourceRepository": CONSUMERS[app]["repository"],
         "expectedPinnedSourceSha": CONSUMERS[app]["sha"],
-        "sourceCheckoutShaVerifiedByRunner": False,
+        "sourceCheckoutShaVerifiedByRunner": pinned,
         "scope": CONSUMERS[app]["contract"],
         "inventory": {"recordCount": report["recordCount"], "counts": report["counts"],
                       "authority": report["authority"]},
@@ -326,8 +344,10 @@ def main() -> None:
     p.add_argument("--output", type=Path, required=True)
     p.add_argument("--batch-size", type=int, default=100)
     p.add_argument("--workers", type=int, default=4)
+    p.add_argument("--require-pinned-source", action="store_true")
     args = p.parse_args()
-    result = run_pilot(args.app, args.root, args.batch_size, args.workers)
+    result = run_pilot(args.app, args.root, args.batch_size, args.workers,
+                       require_pinned_source=args.require_pinned_source)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(result, indent=2, ensure_ascii=False, sort_keys=True) + "\n",
                            encoding="utf-8")
