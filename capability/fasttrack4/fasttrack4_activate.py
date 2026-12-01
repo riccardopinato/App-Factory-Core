@@ -26,8 +26,12 @@ from fasttrack4_delta_benchmark import structural_qa, isolated_compile
 from fasttrack4_parallel import run_parallel
 
 ACTIVATION_VERSION = "app-factory-fasttrack4-activation-v1"
-DEFAULT_QA_VERSION = "fasttrack43-structural-qa-v1"
-DEFAULT_COMPILER_VERSION = "fasttrack43-source-only-compiler-v1"
+# Bind the default isolated handlers to their actual file bytes. A code
+# change cannot silently reuse old default QA/compiler cache entries.
+_HANDLER_SHA = hashlib.sha256(Path(__file__).with_name(
+    "fasttrack4_delta_benchmark.py").read_bytes()).hexdigest()[:20]
+DEFAULT_QA_VERSION = "fasttrack43-structural-qa-v1-" + _HANDLER_SHA
+DEFAULT_COMPILER_VERSION = "fasttrack43-source-only-compiler-v1-" + _HANDLER_SHA
 MAX_INPUT_ROWS = 20000
 
 
