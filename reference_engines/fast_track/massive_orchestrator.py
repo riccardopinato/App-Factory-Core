@@ -20,6 +20,10 @@ from fast_track_v2 import (VERSION as ENGINE_VERSION, batches, fingerprint, run,
 
 SHA_RE = re.compile(r"[0-9a-f]{40}\Z")
 LEASE_SECONDS = 120
+MAX_LOGICAL_BATCH = 1000
+MAX_COORDINATOR_WORKERS = 8
+MAX_MODEL_MICROBATCH = 25
+MAX_CAMPAIGN_IDS = 10000
 
 
 def load_snapshot(path: Path | None, ids: set[str]) -> dict:
@@ -96,13 +100,22 @@ def inventory(data: dict, snapshot_path: Path | None = None) -> tuple[dict, list
             "snapshot": snapshot, "rows": rows}, records
 
 
+def logical_batches(items: list[dict], size: int = 500) -> list[list[dict]]:
+    """Plan big disjoint cohorts; *never* pass these whole cohorts to an LLM."""
+    if type(size) is not int or not 1 <= size <= MAX_LOGICAL_BATCH:
+        raise ValueError("logical batch must be 1..1000 independent IDs")
+    return [items[i:i + size] for i in range(0, len(items), size)]
+
+
 def plan(data: dict, snapshot_path: Path | None, batch_size: int) -> tuple[dict, list[list[dict]]]:
     report, records = inventory(data, snapshot_path)
     if not report["valid"]:
         raise ValueError("duplicate canonical IDs; resolve before planning")
     pending_ids = {row["id"] for row in report["rows"]
                    if row["status"] in ("MISSING", "PARTIAL")}
-    work = batches([r for r in records if r["id"] in pending_ids], batch_size)
+    if len(records) > MAX_CAMPAIGN_IDS:
+        raise ValueError("campaign exceeds 10000 records; partition at source")
+    work = logical_batches([r for r in records if r["id"] in pending_ids], batch_size)
     return {"schemaVersion": 1, "scope": "PLANNING_ONLY",
             "sourceCount": len(records), "pendingCount": len(pending_ids),
             "batchSize": batch_size,
@@ -239,8 +252,8 @@ def execute(data: dict, snapshot_path: Path | None, db: Path,
             workers: int, timeout: int, retry_hold: bool = False) -> tuple[dict, dict]:
     if not command or not command[0]:
         raise ValueError("explicit local worker required; no generation attempted")
-    if workers < 1 or workers > 4 or timeout < 1:
-        raise ValueError("workers must be 1..4 and timeout must be positive")
+    if workers < 1 or workers > MAX_COORDINATOR_WORKERS or timeout < 1:
+        raise ValueError("workers must be 1..8 and timeout must be positive")
     plan_data, groups = plan(data, snapshot_path, batch_size)
     _, locales = validate_input(data)
     db.parent.mkdir(parents=True, exist_ok=True)
@@ -289,7 +302,7 @@ def main() -> None:
     p.add_argument("--input", type=Path, required=True)
     p.add_argument("--integrated-snapshot", type=Path)
     p.add_argument("--output", type=Path)
-    p.add_argument("--batch-size", type=int, default=100)
+    p.add_argument("--batch-size", type=int, default=500)
     p.add_argument("--workers", type=int, default=4)
     p.add_argument("--state", type=Path)
     p.add_argument("--staging", type=Path)
