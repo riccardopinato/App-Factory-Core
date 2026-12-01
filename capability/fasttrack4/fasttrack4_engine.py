@@ -22,7 +22,7 @@ from typing import Any
 VERSION = "app-factory-fasttrack4-v1"
 LOCALES = ("en", "it", "es", "fr", "de", "pt")
 SAFE_ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,119}\Z")
-HOLD_WORDS = ("TODO", "TBD", "LOREM IPSUM", "[TRANSLATE]", "[PLACEHOLDER]")
+PLACEHOLDER = re.compile(r"\b(?:TODO|TBD)\b|\blorem\s+ipsum\b|\[(?:TRANSLATE|PLACEHOLDER)\]")
 ALLOWED = frozenset({"RESEARCH_ONLY", "DRAFT", "REVIEWED", "PUBLISHED", "HOLD"})
 MAX_TEXT_CHARS = 100_000
 
@@ -76,7 +76,7 @@ def validate(row: dict, locales: tuple[str, ...] = LOCALES) -> list[str]:
                 continue
             if len(raw) > MAX_TEXT_CHARS:
                 issues.append("LOCALE_TOO_LARGE:" + locale)
-            if any(word in raw.upper() for word in HOLD_WORDS):
+            if PLACEHOLDER.search(raw):
                 issues.append("PLACEHOLDER:" + locale)
     return sorted(set(issues))
 
