@@ -18,7 +18,9 @@ App-Factory-Core@71dbfc8240643fa888536e238b71980f1bb3337a
   SHA, exact reusable paths, scope and exclusions. These are E1 source
   candidates, not certified donor or new Golden assertions.
 - Read-only GitHub Actions: fast-track-massivo-consumers.yml. It checks out
-  the Factory PR exact HEAD and **three immutable consumer commits**. Each
+  the Factory PR exact HEAD and **three immutable consumer commits**. The
+  pilot itself also runs `git rev-parse HEAD` and fails `--require-pinned-source`
+  if the checkout differs. Each
   source checkout is asserted with git rev-parse HEAD before source processing.
   Reports are GitHub artifacts, not commit or runtime changes.
 
