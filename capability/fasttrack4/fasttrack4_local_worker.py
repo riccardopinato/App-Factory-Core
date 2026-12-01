@@ -15,7 +15,7 @@ from pathlib import Path
 import tempfile
 from uuid import uuid4
 
-from fasttrack4_engine import Queue, SAFE_ID
+from fasttrack4_engine import Queue, SAFE_ID, sha
 from fasttrack4_local_qwen import OfflineQwenBatch
 
 
@@ -83,7 +83,8 @@ def execute(queue: Queue, model: OfflineQwenBatch, destination: Path,
             prompt = task["payload"].get("prompt")
             if not isinstance(evidence, list) or not evidence or not isinstance(prompt, str):
                 raise ValueError("UNBOUND_OR_UNVERIFIED_TASK")
-            path = destination / (key + "-" + source + ".json")
+            revision = sha({"prompt": prompt, "evidenceRefs": evidence})
+            path = destination / (key + "-" + source + "-" + revision + ".json")
             old = None
             if path.exists():
                 existing = json.loads(path.read_text(encoding="utf-8"))
