@@ -83,7 +83,7 @@ def run_benchmark(n: int = 1000, samples: int = 5) -> dict:
                 old_inventory = fresh
             full_med = statistics.median(full_ms)
             event_med = statistics.median(event_ms)
-            return {"schemaVersion":1, "benchmark":"SYNTHETIC_1000_ID_EVENT_DELTA_VS_FULL",
+            return {"schemaVersion":1, "benchmark":"SYNTHETIC_LOCALE_EVENT_DELTA_VS_FULL",
                     "sourceRows":n, "localeSlots":n*6,
                     "sampleCount":samples, "eachEditAffected":1,
                     "eachEditUnchanged":n*6-1,
