@@ -26,7 +26,7 @@ from semantic_qa import audit
 CONSUMERS = {
     "world_days": {
         "repository": "riccardopinato/World-Days",
-        "sha": "71a4d0c3435cf9d31ab4081ece5c0af81b552a2a",
+        "sha": "6ab6da3af98261166717fb692e4521c939e98f95",
         "sourceLocale": "en",
         "locales": ("en", "it", "es", "fr", "de", "pt"),
         "contract": "PUBLISHED_DOSSIERS_ONLY_NOT_CANONICAL_1111",
