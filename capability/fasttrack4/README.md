@@ -46,8 +46,8 @@ transactional upsert keyed by ID/locale/stage, dedupe on source SHA256,
 exclusive worker leases, explicit acknowledgements, HOLD-on-error and
 recovery of expired leases. No scheduling service or auto-executing workers
 are bundled; a consumer may choose an existing approved executor.
-Expired/stale worker ACK cannot mutate a new revision. A different SHA cannot
-silently replace an active lease.
+Expired/stale worker ACK cannot mutate a new revision. A different source/prompt SHA can supersede an active lease without losing the new intent;
+the old worker acknowledgement is rejected using a monotonic attempt token.
 
 ## Verification
 
@@ -141,3 +141,78 @@ These consumers pin the Core source commit in read-only CI, not a mutable
 branch or the deprecated prior Factory baseline. Do not copy their source
 content into Core or infer multi-app runtime certification from three
 planning adapters.
+
+
+## Fast Track IA 4.2 — optimized incremental engine (same Draft PR)
+
+**Only central Core code is changed**. No consumer applications, generated app
+assets, releases or other repositories are modified by this implementation.
+
+New modules:
+- fasttrack4_incremental.py: durable normalized-record index in SQLite,
+  exact source/locale SHA256 retained between runs, complete source revision
+  and per-item CAS, explicit atomic locale, facts, upsert, remove and global
+  policy events. Source deletions are held as tombstones; no runtime deletion.
+- Persistent edges facts/locale/policy -> qa -> artifact. Only descendants
+  are invalidated. Provenance or identity changes fan out across six locales.
+- Content-addressed QA and compiler caches. Missing/tampered bytes,
+  nondeterministic outputs and version conflicts fail closed. All outputs
+  remain in the configured isolated CAS directory, not application assets.
+- fasttrack4_parallel.py: optional 2–4 worker execution of independent pure
+  QA and compile callbacks. SQLite and content-addressed writes remain
+  serialized; each task has an optimistic source-revision witness.
+- fasttrack4_delta_cli.py: explicit offline commands init, apply, compile,
+  status and verify. The built-in example QA is structural-only. Nothing
+  auto-certifies source truth, rights, translations or domain safety.
+- fasttrack4_delta_benchmark.py: independent comparison of event-based
+  change detection and full rehashing, plus one source-only artifact built per
+  delta. CI benchmarks 100, 1,000 and 10,000 rows in parallel jobs.
+
+### Example (isolated local directories)
+
+    python3 capability/fasttrack4/fasttrack4_delta_cli.py \
+      --db /persistent/fasttrack42/index.sqlite \
+      --cache /persistent/fasttrack42/cas \
+      init --records normalized_full_catalog.json --source-revision source-commit-01
+
+    # Feed JSON: {"eventId":"batch-02","expectedRevision":1,
+    #   "sourceRevision":"source-commit-02","changes":[{"op":"locale",
+    #   "id":"my-id","locale":"it","expectedLocaleSha256":"OLD_64_HEX_SHA",
+    #   "value":"New localized copy"}]}
+
+    python3 capability/fasttrack4/fasttrack4_delta_cli.py \
+      --db /persistent/fasttrack42/index.sqlite \
+      --cache /persistent/fasttrack42/cas \
+      apply --events trusted_authoritative_events.json
+
+    python3 capability/fasttrack4/fasttrack4_delta_cli.py \
+      --db /persistent/fasttrack42/index.sqlite \
+      --cache /persistent/fasttrack42/cas \
+      compile --limit 100 --workers 4
+
+    python3 capability/fasttrack4/fasttrack4_delta_cli.py \
+      --db /persistent/fasttrack42/index.sqlite \
+      --cache /persistent/fasttrack42/cas \
+      verify --records current_authoritative_full_catalog.json
+
+### Trust and performance boundaries
+
+An event-only fast path cannot detect an omitted source update on its own.
+Upstream must supply a complete trusted change feed, monotonically checked
+source revisions and content-hash witnesses. Full reconciliation (verify)
+detects missing edits, stale IDs, duplicates and unexpected deletions and
+is intentionally O(N). Before any future product integration the source,
+policy, rights and domain review gates must remain authoritative.
+
+A policy/handler update must bump the corresponding global QA or compiler
+revision; otherwise the cache cannot know external code behavior has changed.
+SQLite/cache paths require a durable local filesystem and must stay outside
+application assets and source control. The system never publishes outputs.
+
+Test command:
+
+    python3 -m unittest discover -s capability/fasttrack4 -p 'test_fasttrack4_*.py' -v
+
+The benchmark ratios apply only to synthetic **trusted event-source change
+detection**, not Qwen inferencing, translated-content quality, full application
+builds or actual production throughput. No central Golden promotion implied.
