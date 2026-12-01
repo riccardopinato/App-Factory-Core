@@ -28,3 +28,23 @@ jobs:
           assert "urllib.request" not in code
           print("FASTTRACK4_SHARED_OFFLINE_SOURCE_ONLY_PASS")
           PY
+      - name: Measure source-only 1000-record six-locale delta
+        run: |
+          python3 capability/fasttrack4/fasttrack4_benchmark.py --records 1000 --out build/fasttrack4_benchmark.json
+          python3 - <<'PY'
+          import json
+          r=json.load(open("build/fasttrack4_benchmark.json"))
+          assert r["sourceRows"]==1000
+          assert r["localeSlots"]==6000
+          assert r["singleLocaleEditAffected"]==1
+          assert r["singleLocaleEditReused"]==5999
+          assert not r["runtimePublished"] and not r["modelInferencePerformed"]
+          print("FASTTRACK4_LOCAL_BENCHMARK_PASS")
+          PY
+      - name: Preserve benchmark evidence
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: factory-fasttrack4-synthetic-1000-delta
+          path: build/fasttrack4_benchmark.json
+          if-no-files-found: error
+          retention-days: 20
