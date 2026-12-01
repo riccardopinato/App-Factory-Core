@@ -1,0 +1,131 @@
+name: Fast Track 4.3 — operational activation and cross-runner recovery (Core only)
+
+on:
+  pull_request:
+    paths:
+      - "capability/fasttrack4/**"
+      - ".github/workflows/fasttrack43-activation.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  cold-and-export:
+    name: 240-slot cold activation, checkpoint and evidence
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    outputs:
+      bundle_sha: ${{ steps.bundle.outputs.sha }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Produce complete trusted synthetic source snapshot
+        run: |
+          python3 capability/fasttrack4/fasttrack4_activation_fixture.py --records 40 --variant baseline --out build/ft43-source.json
+      - name: Actual index, DAG, policy cache, four-worker build — pause after two batches
+        run: |
+          python3 capability/fasttrack4/fasttrack4_activate.py \
+            --state-dir build/ft43-cold-state \
+            --records build/ft43-source.json \
+            --source-revision synthetic-commit-001 \
+            --workers 4 --batch-size 100 --max-batches 2 \
+            --report build/ft43-cold.json
+          python3 - <<'PY'
+          import json
+          r=json.load(open("build/ft43-cold.json"))
+          assert r["stage"]["compiled"]==200
+          assert r["pendingAfter"]==40
+          assert r["stagedArtifacts"]==200
+          assert r["localeSlots"]==240
+          assert r["sourceReconciliationPassed"] and not r["runtimePublished"]
+          print("FASTTRACK43_REAL_COLD_PIPELINE_AND_PAUSE_PASS")
+          PY
+      - name: Export durable SQLite WAL-safe and CAS checkpoint
+        id: bundle
+        run: |
+          python3 capability/fasttrack4/fasttrack4_checkpoint.py \
+            --state-dir build/ft43-cold-state --namespace ft43-ci-synthetic \
+            pack --out build/ft43-trusted-checkpoint.zip
+          echo "sha=$(sha256sum build/ft43-trusted-checkpoint.zip | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+      - name: Carry exact digest-bound state to separate runner
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: factory-fasttrack43-owned-checkpoint
+          path: |
+            build/ft43-trusted-checkpoint.zip
+            build/ft43-cold.json
+          if-no-files-found: error
+          retention-days: 7
+
+  resume-and-reconcile:
+    name: Fresh runner restore, resume, edit, revert and QA/cache witnesses
+    needs: cold-and-export
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Retrieve previous runner's checkpoint, not local ephemeral state
+        uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        with:
+          name: factory-fasttrack43-owned-checkpoint
+          path: build/received
+      - name: Restore only the exact trusted SHA witness
+        env:
+          CHECKPOINT_SHA: ${{ needs.cold-and-export.outputs.bundle_sha }}
+        run: |
+          test -n "$CHECKPOINT_SHA"
+          python3 capability/fasttrack4/fasttrack4_checkpoint.py \
+            --state-dir build/ft43-resumed-state --namespace ft43-ci-synthetic \
+            restore --archive build/received/ft43-trusted-checkpoint.zip \
+            --expected-sha256 "$CHECKPOINT_SHA"
+      - name: Resume precisely 40 remaining locales without rebuilding the other 200
+        run: |
+          python3 capability/fasttrack4/fasttrack4_activation_fixture.py --records 40 --variant baseline --out build/ft43-source.json
+          python3 capability/fasttrack4/fasttrack4_activate.py \
+            --state-dir build/ft43-resumed-state \
+            --records build/ft43-source.json --source-revision synthetic-commit-001 \
+            --workers auto --batch-size 100 --report build/ft43-resume.json
+      - name: Detect and actually recompile exactly one edited Italian locale
+        run: |
+          python3 capability/fasttrack4/fasttrack4_activation_fixture.py --records 40 --variant one-italian-change --out build/ft43-modified.json
+          python3 capability/fasttrack4/fasttrack4_activate.py \
+            --state-dir build/ft43-resumed-state \
+            --records build/ft43-modified.json --source-revision synthetic-commit-002 \
+            --workers auto --report build/ft43-single-locale.json
+      - name: Revert content and prove real QA/compilation CAS reuse
+        run: |
+          python3 capability/fasttrack4/fasttrack4_activation_fixture.py --records 40 --variant reverted --out build/ft43-revert.json
+          python3 capability/fasttrack4/fasttrack4_activate.py \
+            --state-dir build/ft43-resumed-state \
+            --records build/ft43-revert.json --source-revision synthetic-commit-003 \
+            --workers auto --report build/ft43-cache-hit.json
+          python3 - <<'PY'
+          import json
+          read=lambda p: json.load(open("build/"+p+".json"))
+          resumed,modified,reverted=map(read,[
+            "ft43-resume","ft43-single-locale","ft43-cache-hit"])
+          assert resumed["stage"]["compiled"]==40 and resumed["sourceEvents"]==0
+          assert resumed["stagedArtifacts"]==240 and resumed["pendingAfter"]==0
+          assert modified["changedLocaleSlots"]==1
+          assert modified["stage"]["compiled"]==1
+          assert modified["unchangedSourceSlots"]==239
+          assert reverted["stage"]["compiled"]==1
+          assert reverted["stage"]["qaCacheHits"]==1
+          assert reverted["stage"]["artifactCacheHits"]==1
+          assert reverted["stage"]["qaComputed"]==0
+          assert reverted["stage"]["artifactsComputed"]==0
+          assert all(r["sourceReconciliationPassed"] for r in [resumed,modified,reverted])
+          assert all(not r["runtimePublished"] and not r["modelInferencePerformed"]
+                     for r in [resumed,modified,reverted])
+          print("FASTTRACK43_CROSS_RUNNER_RECOVERY_REAL_CACHE_AND_SOURCE_QA_PASS")
+          PY
+      - name: Preserve independently inspectable execution receipts
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: factory-fasttrack43-activation-reports
+          path: |
+            build/ft43-resume.json
+            build/ft43-single-locale.json
+            build/ft43-cache-hit.json
+          if-no-files-found: error
+          retention-days: 14
