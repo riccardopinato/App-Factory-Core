@@ -221,6 +221,59 @@ class FastTrack42Tests(unittest.TestCase):
                                                 "expectedContentSha256":cas,"record":changed}])
         self.assertEqual(result["affected"],[{"id":"day_00001","locale":"de"}])
 
+
+    def test_two_locales_same_id_in_one_atomic_batch(self):
+        self.bootstrap(queue=False)
+        events=[]
+        for lang in ("it","fr"):
+            events.append({"op":"locale","id":"day_00001","locale":lang,
+                           "expectedLocaleSha256":self.store.locale_hash("day_00001",lang),
+                           "value":f"New {lang} source text."})
+        result=self.store.apply_batch(event_id="two_langs",expected_revision=1,
+                                      source_revision="trusted-snapshot-v2",
+                                      changes=events)
+        self.assertEqual(result["affectedLocales"],2)
+        self.assertEqual(result["localeValuesHashed"],2)
+        self.assertEqual([(x["id"],x["locale"]) for x in result["affected"]],
+                         [("day_00001","fr"),("day_00001","it")])
+
+    def test_conflicting_double_edit_is_atomic_hold(self):
+        self.bootstrap(queue=False)
+        original=self.store.export_inventory()
+        lang="it"
+        expected=self.store.locale_hash("day_00001",lang)
+        duplicated=[{"op":"locale","id":"day_00001","locale":lang,
+                     "expectedLocaleSha256":expected,"value":"First"},
+                    {"op":"locale","id":"day_00001","locale":lang,
+                     "expectedLocaleSha256":expected,"value":"Second"}]
+        with self.assertRaises(ConflictError):
+            self.store.apply_batch(event_id="ambiguous",expected_revision=1,
+                                   source_revision="untrusted-revision",changes=duplicated)
+        self.assertEqual(self.store.revision,1)
+        self.assertEqual(self.store.export_inventory(),original)
+
+    def test_authoritative_full_reconciliation_detects_unreported_change(self):
+        self.bootstrap(queue=False)
+        report=self.store.verify_full(self.rows)
+        self.assertEqual(report["verifiedIds"],2)
+        hidden=copy.deepcopy(self.rows)
+        hidden[0]["locales"]["it"]+=" Silent upstream change."
+        with self.assertRaises(CacheIntegrityError):
+            self.store.verify_full(hidden)
+        self.assertEqual(self.store.revision,1)
+        self.assertEqual(self.store.verify_full(self.rows)["verifiedIds"],2)
+
+    def test_reconciled_full_snapshot_after_event_matches_exact_source(self):
+        self.bootstrap(queue=False)
+        updated=copy.deepcopy(self.rows)
+        updated[0]["locales"]["it"]+=" Approved event."
+        self.store.apply_batch(event_id="not-silent",expected_revision=1,
+                               source_revision="snapshot2",changes=[{
+                                   "op":"locale","id":"day_00001","locale":"it",
+                                   "expectedLocaleSha256":self.store.locale_hash("day_00001","it"),
+                                   "value":updated[0]["locales"]["it"]}])
+        self.assertEqual(self.store.verify_full(updated)["verifiedLocaleSlots"],12)
+
     def test_1000_record_source_event_avoids_rehashing_other_5999(self):
         large=[fixture(i) for i in range(1000)]
         self.store.bootstrap(large,source_revision="large-trusted-A",schedule_initial=False)
