@@ -372,7 +372,9 @@ class FastTrack42:
                 return dict(json.loads(prior[2]), replayed=True)
             if self.revision != expected_revision:
                 raise ConflictError("SOURCE_REVISION_CAS_MISMATCH")
-            if source_revision == self._meta("sourceRevision"):
+            if (source_revision == self._meta("sourceRevision")
+                    and not all(isinstance(item, dict) and item.get("op") == "policy"
+                                for item in changes)):
                 raise ConflictError("SOURCE_REVISION_MUST_ADVANCE")
             seen_items: set[str] = set()
             exclusive_ids: set[str] = set()
