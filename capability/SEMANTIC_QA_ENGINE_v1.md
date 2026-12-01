@@ -109,3 +109,43 @@ This is an **incremental evidence checkpoint** beyond the three initial consumer
 | FrameLab | [PR #8](https://github.com/riccardopinato/FrameLab-Google-AI-Studio/pull/8), `main@5ce96a6f312acb57b6b1f1e2dc3727eae3f7a209` | Two A1 exposure lessons contradicted themselves by requiring changed framing and fixed composition simultaneously. Corrected English originals plus six target locales: **14 text bodies**; package 3→4, bootstrap constant 3→4 and per-record 1→2 versioning, with fresh `machineReviewed` metadata. Specific regression tests and exact-head Semantic QA / Flutter editorial quality PASS | All **228** comparisons remain offline advisory, and user photography data was never in scope |
 
 The original 3,353-pair cross-repository audit remains structural (162×5 Cooking, 463×5 World, 38×6 FrameLab). The new factual and procedural corrections improve specific identified examples; they **do not imply that all 3,353 pairs have undergone independent meaning-level review or that the engine is a Certified Golden**. Future work can use source-bound in-chat review and deterministic QA at no external AI API cost; any third-party paid provider remains prohibited without a fresh explicit user authorization.
+
+
+## Fast Track 3.0 local-provider extension (1 December 2026)
+
+A second optional meaning-level reviewer is now available in the shared
+\`reference_engines/semantic_qa/semantic_qa.py\`: \`--provider ollama\`.
+
+- **Explicit caller opt-in** \`--allow-local\`, PUBLIC_EDITORIAL input only.
+- **Hardcoded loopback** \`http://127.0.0.1:11434/api/generate\`; no remote
+  endpoint parameter, model download, model-server bootstrap or paid API calls.
+- Supports pre-installed user-started local Qwen models named \`qwen*\`,
+  structured JSON response, optional independent \`--second-pass\`.
+- Malformed output, service down, timeout and invalid verdict are per-locale
+  \`PROVIDER_ERROR\` and **never AI_REVIEW_PASS**.
+- Optional \`--model-digest\` uses a 64-digit lowercase SHA256 value in
+  the cache identity. This digest is caller-supplied and **not authenticated
+  against an Ollama instance** by the engine; do not claim pinned-weight proof.
+  When omitted, local AI review caching is explicitly DISABLED because the
+  model tag may be mutable. Existing offline deterministic QA cache remains.
+- 16 bounded QA worker lanes and logical QA groups up to 1000 records are
+  upper engineering limits, not recommended initial Qwen inference concurrency.
+  For actual local LLM work start with \`--workers 1\` or \`2\`, benchmark
+  latency/OOM/rate limits, scale only if accepted ID throughput improves.
+- Output \`AI_REVIEW_PASS\` is a model opinion and never independently
+  verifies institutions, source pages, food safety, rights, or authorizes
+  publication; all reports still say \`certification: NOT_CERTIFIED\`.
+
+Example **only when Ollama and a local Qwen model already exist**:
+
+\`\`\`bash
+python3 reference_engines/semantic_qa/semantic_qa.py \
+  --input app_normalized_public_editorial.json \
+  --report build/semantic_qa_local.json \
+  --provider ollama --model qwen3:4b --allow-local \
+  --workers 2 --batch-size 500 --second-pass
+\`\`\`
+
+This does not run continuously in ChatGPT or CI. The tests mock loopback
+responses to verify the boundary; a real inference benchmark and meaning-level
+consumer review are separate evidence and not implied by green tests.
