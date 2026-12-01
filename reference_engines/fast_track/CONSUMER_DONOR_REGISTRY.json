@@ -6,7 +6,7 @@
     {
       "id": "world_days_published",
       "repository": "riccardopinato/World-Days",
-      "sourceSha": "5a023babb04380ea6413854a26983fefb3d67388",
+      "sourceSha": "71a4d0c3435cf9d31ab4081ece5c0af81b552a2a",
       "sourcePaths": [
         "tool/semantic_qa_adapter.py",
         "tool/fasttrack_institutional_intake.py",
@@ -44,15 +44,17 @@
       "sourcePaths": [
         "data/qwen_pilot/pilot_100.json",
         "assets/gallery/catalog.json",
-        "assets/museums/catalog.json"
+        "assets/museums/catalog.json",
+        "assets/gallery/editorial_approved.json",
+        "pubspec.yaml"
       ],
-      "scope": "100 source-grounded artwork records across six existing museums; provenance hash guards and local media presence",
+      "scope": "100 source-pinned artworks / six museums plus app-bundled 100 AI-source-bound approved captions, each six locales (not human or device certified)",
       "admission": "SOURCE_PINNED_CANDIDATE_E1",
       "limitations": [
         "No executed local Qwen inference",
-        "No six-locale editorial content generated",
         "Catalog rights flags do not prove image license",
-        "No app-runtime publication"
+        "No app-runtime publication",
+        "Bundled editorial approval is not Core AI semantic review or physical runtime verification"
       ]
     }
   ],
