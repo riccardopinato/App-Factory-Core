@@ -1,0 +1,88 @@
+name: Fast Track 4.3 shared incremental engine read-only QA
+on:
+  pull_request:
+    paths:
+      - "capability/fasttrack4/**"
+      - ".github/workflows/fasttrack4-shared-engine.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  source-only-contract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Syntax and offline source/graph/parallel regression suite
+        run: |
+          python3 -m compileall -q capability/fasttrack4
+          python3 -m unittest discover -s capability/fasttrack4 -p 'test_fasttrack4_*.py' -v
+      - name: Prove source-only, no publisher or service
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          code=Path("capability/fasttrack4/fasttrack4_engine.py").read_text()
+          assert "automaticPublicationAllowed" in code
+          assert "sqlite3.connect" in code
+          assert "subprocess" not in code and "requests" not in code
+          assert "urllib.request" not in code
+          print("FASTTRACK4_SHARED_OFFLINE_SOURCE_ONLY_PASS")
+          PY
+      - name: Measure source-only 1000-record six-locale delta
+        run: |
+          python3 capability/fasttrack4/fasttrack4_benchmark.py --records 1000 --out build/fasttrack4_benchmark.json
+          python3 - <<'PY'
+          import json
+          r=json.load(open("build/fasttrack4_benchmark.json"))
+          assert r["sourceRows"]==1000
+          assert r["localeSlots"]==6000
+          assert r["singleLocaleEditAffected"]==1
+          assert r["singleLocaleEditReused"]==5999
+          assert not r["runtimePublished"] and not r["modelInferencePerformed"]
+          print("FASTTRACK4_LOCAL_BENCHMARK_PASS")
+          PY
+      - name: Preserve benchmark evidence
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: factory-fasttrack4-synthetic-1000-delta
+          path: build/fasttrack4_benchmark.json
+          if-no-files-found: error
+          retention-days: 20
+
+  event-delta-performance:
+    name: Event DAG + CAS performance — ${{ matrix.records }} records
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        records: [100, 1000, 10000]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Compare event-based change against complete inventory and compile one artifact
+        run: |
+          python3 capability/fasttrack4/fasttrack4_delta_benchmark.py --records ${{ matrix.records }} --samples 3 --out build/fasttrack42_${{ matrix.records }}.json
+          python3 - <<'PY'
+          import json, pathlib
+          import os
+          n=int(os.environ["RECORDS"])
+          r=json.loads(pathlib.Path(f"build/fasttrack42_{n}.json").read_text())
+          assert r["sourceRows"]==n and r["localeSlots"]==n*6
+          assert r["eachEditAffected"]==1 and r["eachEditUnchanged"]==n*6-1
+          assert r["perEditLocaleHashesRecomputed"]==1
+          assert r["fullSnapshotsIndependentlyVerified"]==3
+          assert r["stagedArtifactsGenerated"]==3
+          assert not r["runtimePublished"] and not r["modelInferencePerformed"]
+          print("FASTTRACK42_EVENT_DELTA_AND_FULL_EQUIVALENCE_PASS",n,
+                r["relativeSpeedupForSourceDetectionOnly"])
+          PY
+        env:
+          RECORDS: ${{ matrix.records }}
+      - name: Keep source-only benchmark report
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: factory-fasttrack42-delta-${{ matrix.records }}
+          path: build/fasttrack42_${{ matrix.records }}.json
+          if-no-files-found: error
+          retention-days: 20
