@@ -174,6 +174,17 @@ class QueueTests(unittest.TestCase):
         self.assertTrue(self.q.finish(revised,result_sha=sha("new result")))
         self.assertEqual(self.q.counts(),{"DONE":1})
 
+
+    def test_same_worker_name_cannot_ack_superseded_prompt(self):
+        source=sha("same source revision")
+        self.q.enqueue("d01.fr",source,{"prompt":"old"})
+        original=self.q.claim("fixed-worker")
+        self.assertEqual(self.q.enqueue("d01.fr",source,{"prompt":"new"}),"SUPERSEDED")
+        revised=self.q.claim("fixed-worker")
+        self.assertNotEqual(original["attempt"],revised["attempt"])
+        self.assertFalse(self.q.finish(original,result_sha=sha("old result")))
+        self.assertTrue(self.q.finish(revised,result_sha=sha("new result")))
+
     def test_expired_lease_recovered_only_once(self):
         self.q.enqueue("d01", sha(1), {})
         first = self.q.claim("worker1", lease_seconds=60)
