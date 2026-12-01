@@ -42,6 +42,8 @@ def main(argv: list[str] | None = None) -> dict:
                         help="JSON with eventId, expectedRevision, sourceRevision, changes")
     compile_command=sub.add_parser("compile")
     compile_command.add_argument("--limit", type=int, default=100)
+    compile_command.add_argument("--workers", type=int, default=1,
+                                 help="1=serial, 2–4=bounded parallel pure stages")
     check=sub.add_parser("verify")
     check.add_argument("--records", type=Path, required=True,
                        help="Full authoritative snapshot, not merely changed records")
@@ -65,8 +67,14 @@ def main(argv: list[str] | None = None) -> dict:
         elif args.command=="compile":
             # Safe example compiler: explicit structural-only output, NEVER
             # domain-certified QA or production publication.
-            report=engine.run_pending(qa=structural_qa,
-                compile_artifact=isolated_compile,limit=args.limit)
+            if args.workers == 1:
+                report=engine.run_pending(qa=structural_qa,
+                    compile_artifact=isolated_compile,limit=args.limit)
+            else:
+                from fasttrack4_parallel import run_parallel
+                report=run_parallel(engine,qa=structural_qa,
+                    compile_artifact=isolated_compile,
+                    workers=args.workers,limit=args.limit)
         elif args.command=="verify":
             report=engine.verify_full(load_rows(args.records))
         else:
