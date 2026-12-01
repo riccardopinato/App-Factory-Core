@@ -83,6 +83,46 @@ class WorkerTests(unittest.TestCase):
         self.assertNotEqual(files[0].name,files[1].name)
         self.assertEqual(self.db.counts(),{"DONE":1})
 
+
+    def test_new_model_revision_requeues_done_and_keeps_both_drafts(self):
+        import_events(self.db,self.events())
+        first=execute(self.db,self.model(),self.root/"drafts")
+        self.assertEqual(first["done"],2)
+        self.assertTrue(first["modelEpoch"]["modelEpochChanged"])
+        self.gguf.write_bytes(b"second genuinely different model fixture")
+        second=execute(self.db,self.model(),self.root/"drafts")
+        self.assertEqual(second["done"],2)
+        self.assertEqual(second["modelEpoch"]["jobsRequeued"],2)
+        self.assertEqual(len(list((self.root/"drafts").glob("*.json"))),4)
+        self.assertEqual(self.db.counts(),{"DONE":2})
+
+    def test_identical_model_epoch_does_not_requeue_completed_work(self):
+        import_events(self.db,self.events())
+        execute(self.db,self.model(),self.root/"drafts")
+        again=execute(self.db,self.model(),self.root/"drafts")
+        self.assertEqual(again["done"],0)
+        self.assertFalse(again["modelEpoch"]["modelEpochChanged"])
+        self.assertEqual(again["modelEpoch"]["jobsRequeued"],0)
+
+    def test_model_config_change_triggers_safe_reprocessing(self):
+        import_events(self.db,self.events())
+        execute(self.db,self.model(),self.root/"drafts")
+        revised=OfflineQwenBatch(self.gguf,loader=self.factory,context=2048)
+        report=execute(self.db,revised,self.root/"drafts")
+        self.assertEqual(report["done"],2)
+        self.assertEqual(report["modelEpoch"]["jobsRequeued"],2)
+        self.assertEqual(len(list((self.root/"drafts").glob("*.json"))),4)
+
+    def test_previous_missing_model_hold_recovers_when_model_supplied(self):
+        import_events(self.db,self.events())
+        gone=OfflineQwenBatch(self.root/"missing.gguf",loader=self.factory)
+        first=execute(self.db,gone,self.root/"drafts")
+        self.assertEqual(first["held"],2)
+        self.assertFalse(first["modelEpoch"]["modelAvailable"])
+        second=execute(self.db,self.model(),self.root/"drafts")
+        self.assertEqual(second["done"],2)
+        self.assertEqual(second["modelEpoch"]["jobsRequeued"],2)
+
     def test_missing_evidence_blocked_before_queue(self):
         event=self.events()[0]
         event["evidenceRefs"]=[]
