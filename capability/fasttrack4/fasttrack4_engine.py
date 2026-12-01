@@ -242,7 +242,7 @@ class Queue:
                 self.db.execute("""INSERT INTO jobs(job_key,source_sha,payload,status,updated)
                   VALUES(?,?,?,'PENDING',?) ON CONFLICT(job_key) DO UPDATE SET
                   source_sha=excluded.source_sha,payload=excluded.payload,status='PENDING',
-                  lease_until=0,worker=NULL,attempt=0,result_sha=NULL,error=NULL,
+                  lease_until=0,worker=NULL,attempt=jobs.attempt+1,result_sha=NULL,error=NULL,
                   updated=excluded.updated""", (key, source_hash, payload_bytes, now))
                 action = "SUPERSEDED" if superseded else "ENQUEUED"
             self.db.execute("COMMIT")
