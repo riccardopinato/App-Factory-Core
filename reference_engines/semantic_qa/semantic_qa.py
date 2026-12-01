@@ -255,8 +255,8 @@ def audit(data: dict, *, provider: str = "offline", model: str = "",
         raise ValueError("Duplicate/invalid target locale")
     if any(l not in LOCALES for l in locales):
         raise ValueError("Unsupported locale")
-    if not 1 <= workers <= 8 or not 1 <= batch_size <= 100:
-        raise ValueError("workers must be 1..8 and batch-size 1..100")
+    if not 1 <= workers <= 16 or not 1 <= batch_size <= 1000:
+        raise ValueError("workers must be 1..16 and batch-size 1..1000")
     if provider not in ("offline", "openai"):
         raise ValueError("Invalid provider")
     if provider == "openai" and (
