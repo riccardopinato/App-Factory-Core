@@ -1,0 +1,30 @@
+name: Fast Track 4.1 shared engine read-only QA
+on:
+  pull_request:
+    paths:
+      - "capability/fasttrack4/**"
+      - ".github/workflows/fasttrack4-shared-engine.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  source-only-contract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Syntax and deterministic 17-case contract suite
+        run: |
+          python3 -m py_compile capability/fasttrack4/fasttrack4_engine.py
+          python3 -m unittest discover -s capability/fasttrack4 -p test_fasttrack4_engine.py -v
+      - name: Prove source-only, no publisher or service
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          code=Path("capability/fasttrack4/fasttrack4_engine.py").read_text()
+          assert "automaticPublicationAllowed" in code
+          assert "sqlite3.connect" in code
+          assert "subprocess" not in code and "requests" not in code
+          assert "urllib.request" not in code
+          print("FASTTRACK4_SHARED_OFFLINE_SOURCE_ONLY_PASS")
+          PY
