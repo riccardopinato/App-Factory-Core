@@ -48,3 +48,41 @@ jobs:
           path: build/fasttrack4_benchmark.json
           if-no-files-found: error
           retention-days: 20
+
+  event-delta-performance:
+    name: Event DAG + CAS performance — ${{ matrix.records }} records
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        records: [100, 1000, 10000]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Compare event-based change against complete inventory and compile one artifact
+        run: |
+          python3 capability/fasttrack4/fasttrack4_delta_benchmark.py --records ${{ matrix.records }} --samples 3 --out build/fasttrack42_${{ matrix.records }}.json
+          python3 - <<'PY'
+          import json, pathlib
+          import os
+          n=int(os.environ["RECORDS"])
+          r=json.loads(pathlib.Path(f"build/fasttrack42_{n}.json").read_text())
+          assert r["sourceRows"]==n and r["localeSlots"]==n*6
+          assert r["eachEditAffected"]==1 and r["eachEditUnchanged"]==n*6-1
+          assert r["perEditLocaleHashesRecomputed"]==1
+          assert r["fullSnapshotsIndependentlyVerified"]==3
+          assert r["stagedArtifactsGenerated"]==3
+          assert not r["runtimePublished"] and not r["modelInferencePerformed"]
+          print("FASTTRACK42_EVENT_DELTA_AND_FULL_EQUIVALENCE_PASS",n,
+                r["relativeSpeedupForSourceDetectionOnly"])
+          PY
+        env:
+          RECORDS: ${{ matrix.records }}
+      - name: Keep source-only benchmark report
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: factory-fasttrack42-delta-${{ matrix.records }}
+          path: build/fasttrack42_${{ matrix.records }}.json
+          if-no-files-found: error
+          retention-days: 20
