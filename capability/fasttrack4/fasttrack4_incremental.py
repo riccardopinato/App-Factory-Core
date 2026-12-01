@@ -375,11 +375,28 @@ class FastTrack42:
             if source_revision == self._meta("sourceRevision"):
                 raise ConflictError("SOURCE_REVISION_MUST_ADVANCE")
             seen_items: set[str] = set()
+            exclusive_ids: set[str] = set()
+            edited_ids: set[str] = set()
             seeds, removed = [], []
             locale_hashes = 0
             for event in changes:
-                key = (("policy:" + str(event.get("scope"))) if event.get("op") == "policy"
-                       else str(event.get("id")))
+                if not isinstance(event, dict):
+                    raise ConflictError("INVALID_SOURCE_EVENT")
+                op = event.get("op")
+                if op == "policy":
+                    key = "policy:" + str(event.get("scope"))
+                else:
+                    rid = str(event.get("id"))
+                    if rid in exclusive_ids:
+                        raise ConflictError("AMBIGUOUS_MULTI_EDIT_BATCH:" + rid)
+                    if op in ("upsert", "remove"):
+                        if rid in edited_ids:
+                            raise ConflictError("AMBIGUOUS_MULTI_EDIT_BATCH:" + rid)
+                        exclusive_ids.add(rid)
+                    else:
+                        edited_ids.add(rid)
+                    key = (f"locale:{rid}:{event.get('locale')}" if op == "locale"
+                           else f"{op}:{rid}")
                 if key in seen_items:
                     raise ConflictError("AMBIGUOUS_MULTI_EDIT_BATCH:" + key)
                 seen_items.add(key)
@@ -441,6 +458,39 @@ class FastTrack42:
                 "requiredLocales": list(LOCALES), "items": items, "held": [],
                 "valid": len(items), "heldCount": 0,
                 "semanticallyCertified": False, "runtimePublished": False}
+
+    def verify_full(self, rows: list[dict]) -> dict:
+        """Mandatory O(N) reconciliation with the actual authoritative catalog.
+
+        A missing upstream event cannot be discovered by event-only hashing.
+        Full comparison detects unreported edits, duplicate IDs and removals.
+        The report never certifies factual claims, rights or translations.
+        """
+        from fasttrack4_engine import inventory
+        if not isinstance(rows, list) or not rows:
+            raise ConflictError("AUTHORITATIVE_FULL_SOURCE_REQUIRED")
+        self.db.execute("BEGIN IMMEDIATE")
+        try:
+            expected = inventory(rows)
+            if expected["heldCount"] or expected["valid"] != len(rows):
+                raise ConflictError("AUTHORITATIVE_SNAPSHOT_INVALID")
+            observed = self.export_inventory()
+            if expected != observed:
+                raise CacheIntegrityError("EVENT_STREAM_AND_FULL_SNAPSHOT_DIVERGED")
+            digest = sha([[rid, x["contentSha256"]]
+                          for rid, x in sorted(observed["items"].items())])
+            self._set_meta("lastFullVerifiedRevision", str(self.revision))
+            self._set_meta("lastFullVerifiedSha256", digest)
+            self.db.execute("COMMIT")
+            return {"revision": self.revision, "verifiedIds": expected["valid"],
+                    "verifiedLocaleSlots": expected["valid"]*len(LOCALES),
+                    "contentManifestSha256": digest,
+                    "upstreamEventStreamReconciled": True,
+                    "semanticQaCertified": False,
+                    "runtimePublished": False}
+        except BaseException:
+            self.db.execute("ROLLBACK")
+            raise
 
     def _cas_path(self, digest: str) -> Path:
         if not isinstance(digest, str) or not SHA_PATTERN.fullmatch(digest):
