@@ -69,6 +69,20 @@ class WorkerTests(unittest.TestCase):
         self.assertEqual(execute(self.db,model,self.root/"drafts")["done"],1)
         self.assertEqual(len(list((self.root/"drafts").glob("item01.it*.json"))),2)
 
+
+    def test_same_source_new_prompt_receipts_are_revision_isolated(self):
+        original=[self.events()[0]]
+        import_events(self.db,original)
+        model=self.model()
+        execute(self.db,model,self.root/"drafts")
+        changed=[dict(original[0],prompt="New author-approved wording")]
+        self.assertEqual(import_events(self.db,changed)["enqueued"],1)
+        self.assertEqual(execute(self.db,model,self.root/"drafts")["done"],1)
+        files=list((self.root/"drafts").glob("item01.it*.json"))
+        self.assertEqual(len(files),2)
+        self.assertNotEqual(files[0].name,files[1].name)
+        self.assertEqual(self.db.counts(),{"DONE":1})
+
     def test_missing_evidence_blocked_before_queue(self):
         event=self.events()[0]
         event["evidenceRefs"]=[]
