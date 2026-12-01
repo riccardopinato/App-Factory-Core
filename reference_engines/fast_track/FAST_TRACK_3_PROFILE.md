@@ -80,3 +80,5 @@ The JSON is an **evidence-only** portable state:
    authorization. No always-on cloud or store release is implied.
 
 This is a technical Fast Track profile, not a promise of automatic publication.
+
+Portable HOLD restore respects `--retry-hold`: a requested retry supersedes terminal HOLD from an older trusted artifact.
