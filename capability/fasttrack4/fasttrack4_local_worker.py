@@ -42,7 +42,7 @@ def atomic_receipt(path: Path, receipt: dict) -> None:
 
 
 def import_events(queue: Queue, events: list[dict]) -> dict:
-    accepted = skipped = 0
+    accepted = skipped = superseded = 0
     for event in events:
         key = _safe_key(event.get("key", ""))
         source_hash = event.get("sourceSha256")
@@ -57,11 +57,12 @@ def import_events(queue: Queue, events: list[dict]) -> dict:
             raise ValueError("SOURCE_EVIDENCE_AND_PROMPT_REQUIRED")
         payload = {"prompt": prompt, "evidenceRefs": evidence}
         action = queue.enqueue(key, source_hash, payload)
-        if action == "ENQUEUED":
+        if action in ("ENQUEUED", "SUPERSEDED"):
             accepted += 1
+            superseded += int(action == "SUPERSEDED")
         else:
             skipped += 1
-    return {"enqueued": accepted, "idempotentOrLeased": skipped,
+    return {"enqueued": accepted, "supersededActiveLeases": superseded, "idempotentReused": skipped,
             "automaticPublicationAllowed": False}
 
 
