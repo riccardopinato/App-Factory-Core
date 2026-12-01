@@ -7,7 +7,7 @@ import unittest
 
 from fasttrack4_engine import Queue, sha
 from fasttrack4_local_qwen import OfflineQwenBatch
-from fasttrack4_local_worker import execute, import_events
+from fasttrack4_local_worker import execute, import_events, reconcile_model_epoch
 
 
 class FakeLlama:
@@ -122,6 +122,21 @@ class WorkerTests(unittest.TestCase):
         second=execute(self.db,self.model(),self.root/"drafts")
         self.assertEqual(second["done"],2)
         self.assertEqual(second["modelEpoch"]["jobsRequeued"],2)
+
+
+    def test_inflight_old_model_worker_ack_is_invalidated_by_new_epoch(self):
+        import_events(self.db,[self.events()[0]])
+        current=self.model()
+        reconcile_model_epoch(self.db,current)
+        old_claim=self.db.claim("old-worker")
+        self.gguf.write_bytes(b"new local GGUF fixture after old lease")
+        new_model=self.model()
+        migrated=reconcile_model_epoch(self.db,new_model)
+        self.assertEqual(migrated["jobsRequeued"],1)
+        self.assertFalse(self.db.finish(old_claim,result_sha=sha("obsolete output")))
+        new_claim=self.db.claim("new-worker")
+        self.assertEqual(new_claim["key"],old_claim["key"])
+        self.assertTrue(self.db.finish(new_claim,result_sha=sha("new model output")))
 
     def test_missing_evidence_blocked_before_queue(self):
         event=self.events()[0]
