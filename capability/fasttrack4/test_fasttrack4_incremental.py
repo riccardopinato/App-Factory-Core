@@ -274,6 +274,50 @@ class FastTrack42Tests(unittest.TestCase):
                                    "value":updated[0]["locales"]["it"]}])
         self.assertEqual(self.store.verify_full(updated)["verifiedLocaleSlots"],12)
 
+
+    def test_persistent_index_and_partial_compilation_resume_after_reopen(self):
+        self.bootstrap()
+        partial=self.store.run_pending(qa=qa,compile_artifact=compile_artifact,limit=4)
+        self.assertEqual(partial["compiled"],4)
+        db_path,cas_path=self.store.database,self.store.cache_dir
+        self.store.close()
+        with FastTrack42(db_path,cas_path) as reopened:
+            self.assertEqual(reopened.stats()["pending"],{"PENDING":8})
+            resumed=reopened.run_pending(qa=qa,compile_artifact=compile_artifact,
+                                         limit=100)
+            self.assertEqual(resumed["compiled"],8)
+            self.assertEqual(reopened.stats()["stagedArtifacts"],12)
+            self.assertEqual(reopened.export_inventory(),inventory(self.rows))
+
+    def test_new_id_explicit_upsert_rebuilds_all_six(self):
+        self.bootstrap(queue=False)
+        new_record=fixture(3)
+        response=self.store.apply_batch(event_id="new_addition",expected_revision=1,
+                                        source_revision="trusted-source-new",
+                                        changes=[{"op":"upsert","id":"day_00003",
+                                                  "record":new_record}])
+        self.assertEqual(response["affectedLocales"],6)
+        self.assertEqual(response["localeValuesHashed"],6)
+        self.assertEqual(self.store.stats()["activeIds"],3)
+        self.assertEqual(self.store.verify_full(self.rows+[new_record])["verifiedIds"],3)
+
+    def test_old_event_replay_cannot_override_newer_head(self):
+        self.bootstrap(queue=False)
+        a={"op":"locale","id":"day_00001","locale":"it",
+           "expectedLocaleSha256":self.store.locale_hash("day_00001","it"),
+           "value":"Rev2"}
+        self.store.apply_batch(event_id="rev2",expected_revision=1,
+                               source_revision="source-rev2",changes=[a])
+        b={"op":"locale","id":"day_00001","locale":"it",
+           "expectedLocaleSha256":self.store.locale_hash("day_00001","it"),
+           "value":"Rev3"}
+        self.store.apply_batch(event_id="rev3",expected_revision=2,
+                               source_revision="source-rev3",changes=[b])
+        with self.assertRaises(ConflictError):
+            self.store.apply_batch(event_id="rev2",expected_revision=1,
+                                   source_revision="source-rev2",changes=[a])
+        self.assertEqual(self.store.revision,3)
+
     def test_1000_record_source_event_avoids_rehashing_other_5999(self):
         large=[fixture(i) for i in range(1000)]
         self.store.bootstrap(large,source_revision="large-trusted-A",schedule_initial=False)
