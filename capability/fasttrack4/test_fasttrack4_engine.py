@@ -142,11 +142,15 @@ class QueueTests(unittest.TestCase):
         self.assertEqual(self.q.enqueue(key, source, {"locale": "fr"}), "REUSED")
         task = self.q.claim("w1")
         self.assertEqual(task["payload"]["locale"], "fr")
-        self.assertEqual(self.q.enqueue(key, sha("new"), {"locale": "en"}), "LEASE_ACTIVE")
-        self.assertTrue(self.q.finish(task, result_sha=sha("translated")))
-        self.assertFalse(self.q.finish(task, result_sha=sha("translated")))
+        self.assertEqual(self.q.enqueue(key, sha("new"), {"locale": "en"}), "SUPERSEDED")
+        self.assertFalse(self.q.finish(task, result_sha=sha("stale translation")))
+        newer = self.q.claim("w2")
+        self.assertEqual(newer["payload"]["locale"], "en")
+        self.assertTrue(self.q.finish(newer, result_sha=sha("translated")))
+        self.assertFalse(self.q.finish(newer, result_sha=sha("translated")))
         self.assertEqual(self.q.counts(), {"DONE": 1})
-        self.assertEqual(self.q.enqueue(key, sha("new"), {"locale": "en"}), "ENQUEUED")
+        self.assertEqual(self.q.enqueue(key, sha("new"), {"locale": "en"}), "REUSED")
+        self.assertEqual(self.q.enqueue(key, sha("third"), {"locale": "de"}), "ENQUEUED")
         self.assertEqual(self.q.counts(), {"PENDING": 1})
 
     def test_failure_hold_is_individual(self):
@@ -157,6 +161,18 @@ class QueueTests(unittest.TestCase):
         self.assertEqual(self.q.counts(), {"HOLD": 1, "PENDING": 2})
         next_task = self.q.claim("b")
         self.assertNotEqual(first["key"], next_task["key"])
+
+
+    def test_same_source_new_prompt_supersedes_stale_lease(self):
+        source=sha("unchanged historical source")
+        self.q.enqueue("d01.it",source,{"prompt":"old wording"})
+        original=self.q.claim("worker-old")
+        self.assertEqual(self.q.enqueue("d01.it",source,{"prompt":"new wording"}),"SUPERSEDED")
+        self.assertFalse(self.q.finish(original,result_sha=sha("old result")))
+        revised=self.q.claim("worker-new")
+        self.assertEqual(revised["payload"]["prompt"],"new wording")
+        self.assertTrue(self.q.finish(revised,result_sha=sha("new result")))
+        self.assertEqual(self.q.counts(),{"DONE":1})
 
     def test_expired_lease_recovered_only_once(self):
         self.q.enqueue("d01", sha(1), {})
