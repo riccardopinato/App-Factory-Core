@@ -31,6 +31,11 @@ def semantic_export(app="world_days", translations=None, records=None):
 
 
 class ConsumerPilotTests(unittest.TestCase):
+    def test_pilot_rejects_unpinned_consumer_checkout(self):
+        with tempfile.TemporaryDirectory() as d:
+            with self.assertRaisesRegex(ValueError, "exact pinned source"):
+                run_pilot("world_days", Path(d), require_pinned_source=True)
+
     def test_world_days_all_structural_locales(self):
         data = normalize_semantic("world_days", semantic_export())
         self.assertEqual(len(data["records"][0]["existingLocales"]), 6)
