@@ -273,7 +273,8 @@ def export_checkpoint(db: Path, digests: dict[str, str], out: Path) -> int:
 
 
 def restore_checkpoint(conn: sqlite3.Connection, path: Path,
-                       digests: dict[str, str], locales: list[str]) -> dict:
+                       digests: dict[str, str], locales: list[str],
+                       retry_hold: bool = False) -> dict:
     """Restore only exact-digest staged/HOLD rows, never RUNNING or integrated.
 
     Individual corrupt/mismatched rows are discarded, not used as success.
@@ -308,6 +309,9 @@ def restore_checkpoint(conn: sqlite3.Connection, path: Path,
                 continue
             accepted.append((rid, "STAGED_PENDING_DOMAIN_QA",
                              json.dumps(result, ensure_ascii=False), None))
+        elif row.get("state") == "HOLD" and retry_hold:
+            # Never resurrect a deliberate retry as terminal HOLD.
+            skipped += 1
         elif row.get("state") == "HOLD" and isinstance(row.get("hold"), dict):
             accepted.append((rid, "HOLD", None,
                              json.dumps(row["hold"], ensure_ascii=False)))
@@ -345,7 +349,8 @@ def execute(data: dict, snapshot_path: Path | None, db: Path,
     try:
         eligible = [r for group in groups for r in group]
         digests = seed(conn, eligible, locales, command, version, retry_hold)
-        restoration = (restore_checkpoint(conn, checkpoint_in, digests, locales)
+        restoration = (restore_checkpoint(conn, checkpoint_in, digests, locales,
+                                          retry_hold=retry_hold)
                        if checkpoint_in else {"restored": 0, "ignored": 0})
     finally:
         conn.close()
