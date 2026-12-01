@@ -1,0 +1,81 @@
+#!/usr/bin/env python3
+"""No real inference, network, GPU server or app publication."""
+import json
+from pathlib import Path
+import tempfile
+import unittest
+
+from fasttrack4_engine import Queue, sha
+from fasttrack4_local_qwen import OfflineQwenBatch
+from fasttrack4_local_worker import execute, import_events
+
+
+class FakeLlama:
+    def __init__(self, **kwargs):
+        self.calls=0
+    def create_chat_completion(self, **kwargs):
+        self.calls+=1
+        return {"choices":[{"message":{"content":"Only an offline draft"}}]}
+
+
+class WorkerTests(unittest.TestCase):
+    def setUp(self):
+        self.t=tempfile.TemporaryDirectory()
+        self.addCleanup(self.t.cleanup)
+        self.root=Path(self.t.name)
+        self.db=Queue(self.root/"state.sqlite3")
+        self.addCleanup(self.db.close)
+        self.gguf=self.root/"test.gguf"
+        self.gguf.write_bytes(b"fake-model")
+        self.loads=0
+
+    def factory(self,**kwargs):
+        self.loads+=1
+        return FakeLlama(**kwargs)
+
+    def model(self):
+        return OfflineQwenBatch(self.gguf,loader=self.factory)
+
+    def events(self):
+        return [{"key":"item01.it","sourceSha256":sha("source-1"),
+                 "prompt":"Create Italian draft from facts", "evidenceRefs":["source://1"]},
+                {"key":"item02.fr","sourceSha256":sha("source-2"),
+                 "prompt":"Create French draft from facts", "evidenceRefs":["source://2"]}]
+
+    def test_enqueue_and_process_two_then_resume_no_duplicate(self):
+        self.assertEqual(import_events(self.db,self.events())["enqueued"],2)
+        self.assertEqual(import_events(self.db,self.events())["enqueued"],0)
+        model=self.model()
+        out=execute(self.db,model,self.root/"drafts",limit=1)
+        self.assertEqual(out["done"],1)
+        self.assertEqual(out["queueStates"],{"DONE":1,"PENDING":1})
+        out=execute(self.db,model,self.root/"drafts",limit=1)
+        self.assertEqual(out["done"],1)
+        self.assertEqual(model.model_loads,1)
+        self.assertEqual(self.db.counts(),{"DONE":2})
+        self.assertEqual(len(list((self.root/"drafts").glob("*.json"))),2)
+        for p in (self.root/"drafts").glob("*.json"):
+            r=json.loads(p.read_text())
+            self.assertFalse(r["automaticPublicationAllowed"])
+            self.assertFalse(r["imageRightsCertified"])
+            self.assertFalse(r["domainQaCompleted"])
+
+    def test_superseding_sha_is_new_work_not_wrong_old(self):
+        import_events(self.db,self.events())
+        model=self.model()
+        execute(self.db,model,self.root/"drafts",limit=2)
+        changed=[dict(self.events()[0],sourceSha256=sha("source-3"))]
+        self.assertEqual(import_events(self.db,changed)["enqueued"],1)
+        self.assertEqual(execute(self.db,model,self.root/"drafts")["done"],1)
+        self.assertEqual(len(list((self.root/"drafts").glob("item01.it*.json"))),2)
+
+    def test_missing_evidence_blocked_before_queue(self):
+        event=self.events()[0]
+        event["evidenceRefs"]=[]
+        with self.assertRaises(ValueError):
+            import_events(self.db,[event])
+        self.assertEqual(self.db.counts(),{})
+
+
+if __name__=="__main__":
+    unittest.main()
