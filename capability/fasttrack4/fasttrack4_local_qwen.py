@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 from pathlib import Path
 import time
 from typing import Callable
@@ -44,6 +45,29 @@ class OfflineQwenBatch:
         self.executed = 0
         self.reused = 0
         self.failed = 0
+        self._model_hash = None
+        self._model_stat = None
+
+    def _model_sha256(self):
+        """One checked local model digest per session; no downloaded model."""
+        if not self.model_file.is_file():
+            return None
+        stat = self.model_file.stat()
+        witness = (stat.st_dev, stat.st_ino, stat.st_size, stat.st_mtime_ns)
+        if self._model_hash is not None:
+            if witness != self._model_stat:
+                raise ValueError("MODEL_MUTATED_DURING_LIVE_SESSION")
+            return self._model_hash
+        h = hashlib.sha256()
+        with self.model_file.open("rb") as stream:
+            for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+                h.update(chunk)
+        final = self.model_file.stat()
+        if witness != (final.st_dev, final.st_ino, final.st_size, final.st_mtime_ns):
+            raise ValueError("MODEL_CHANGED_WHILE_HASHING")
+        self._model_hash = h.hexdigest()
+        self._model_stat = witness
+        return self._model_hash
 
     def _model(self):
         if self.model is not None:
@@ -69,18 +93,24 @@ class OfflineQwenBatch:
         if len(tasks) > limit:
             raise ValueError("BATCH_EXCEEDS_BOUNDED_LIMIT")
         existing = existing or {}
+        model_digest = self._model_sha256()
         result = {}
         for task in tasks:
             key = task.get("key")
             source_hash = task.get("sourceSha256")
             prompt = task.get("prompt")
             if (not isinstance(key, str) or not key or key in result
-                    or not isinstance(source_hash, str) or len(source_hash) != 64
+                    or not isinstance(source_hash, str)
+                    or not re.fullmatch(r"[a-f0-9]{64}", source_hash)
                     or not isinstance(prompt, str) or not prompt.strip()
                     or len(prompt) > MAX_INPUT):
                 raise ValueError("INVALID_SOURCE_BOUND_TASK")
             identity = _hash({"revision": PROMPT_REVISION, "key": key,
-                              "sourceSha256": source_hash, "prompt": prompt})
+                              "sourceSha256": source_hash, "prompt": prompt,
+                              "modelSha256": model_digest, "context": self.context,
+                              "maxTokens": self.max_tokens,
+                              "gpuLayers": self.gpu_layers,
+                              "temperature": 0.15, "topP": 0.85})
             stored = existing.get(key)
             if (isinstance(stored, dict) and stored.get("identity") == identity
                     and stored.get("status") == "DRAFT_REQUIRES_DOMAIN_QA"):
