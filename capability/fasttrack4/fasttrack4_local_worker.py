@@ -13,10 +13,11 @@ import json
 import os
 from pathlib import Path
 import tempfile
+import time
 from uuid import uuid4
 
 from fasttrack4_engine import Queue, SAFE_ID, sha
-from fasttrack4_local_qwen import OfflineQwenBatch
+from fasttrack4_local_qwen import OfflineQwenBatch, PROMPT_REVISION
 
 
 def _safe_key(key: str) -> str:
@@ -66,11 +67,53 @@ def import_events(queue: Queue, events: list[dict]) -> dict:
             "automaticPublicationAllowed": False}
 
 
+def reconcile_model_epoch(queue: Queue, model: OfflineQwenBatch) -> dict:
+    """On explicit model/config changes, requeue old DONE work atomically.
+
+    A new GGUF model must never reuse accepted draft receipts from older
+    weights. Stale leased workers cannot acknowledge a superseded epoch.
+    """
+    digest = model._model_sha256()
+    if digest is None:
+        return {"modelAvailable": False, "modelEpochChanged": False,
+                "jobsRequeued": 0, "modelSha256": None, "modelEpoch": None}
+    epoch = sha({"promptRevision": PROMPT_REVISION, "modelSha256": digest,
+                "context": model.context, "maxTokens": model.max_tokens,
+                "gpuLayers": model.gpu_layers, "temperature": 0.15,
+                "topP": 0.85})
+    queue.db.execute("CREATE TABLE IF NOT EXISTS worker_model_epoch "
+                     "(name TEXT PRIMARY KEY, digest TEXT NOT NULL)")
+    queue.db.execute("BEGIN IMMEDIATE")
+    try:
+        row=queue.db.execute(
+            "SELECT digest FROM worker_model_epoch WHERE name='local-qwen'").fetchone()
+        changed=(row is None or row[0] != epoch)
+        requeued=0
+        if changed:
+            updated=queue.db.execute("""UPDATE jobs SET status='PENDING',
+                lease_until=0,worker=NULL,attempt=attempt+1,
+                result_sha=NULL,error=NULL,updated=?
+                WHERE status IN ('DONE','LEASED')
+                   OR (status='HOLD' AND error='HOLD_MODEL_ERROR')""",
+                (time.time(),))
+            requeued=updated.rowcount
+            queue.db.execute("""INSERT INTO worker_model_epoch(name,digest)
+                VALUES('local-qwen',?)
+                ON CONFLICT(name) DO UPDATE SET digest=excluded.digest""",(epoch,))
+        queue.db.execute("COMMIT")
+        return {"modelAvailable": True, "modelEpochChanged": changed,
+                "jobsRequeued": requeued, "modelSha256": digest, "modelEpoch": epoch}
+    except BaseException:
+        queue.db.execute("ROLLBACK")
+        raise
+
+
 def execute(queue: Queue, model: OfflineQwenBatch, destination: Path,
             limit: int = 100, worker: str | None = None) -> dict:
     if not 1 <= limit <= 100:
         raise ValueError("LIMIT_MUST_BE_1_TO_100")
     worker = worker or ("local-" + uuid4().hex)
+    model_state = reconcile_model_epoch(queue, model)
     done = held = 0
     for _ in range(limit):
         task = queue.claim(worker=worker, lease_seconds=600)
@@ -83,7 +126,8 @@ def execute(queue: Queue, model: OfflineQwenBatch, destination: Path,
             prompt = task["payload"].get("prompt")
             if not isinstance(evidence, list) or not evidence or not isinstance(prompt, str):
                 raise ValueError("UNBOUND_OR_UNVERIFIED_TASK")
-            revision = sha({"prompt": prompt, "evidenceRefs": evidence})
+            revision = sha({"prompt": prompt, "evidenceRefs": evidence,
+                            "modelEpoch": model_state["modelEpoch"]})
             path = destination / (key + "-" + source + "-" + revision + ".json")
             old = None
             if path.exists():
@@ -95,6 +139,7 @@ def execute(queue: Queue, model: OfflineQwenBatch, destination: Path,
                                       "prompt": prompt}], existing=old)
             draft = outcome["records"][key]
             receipt = {"schemaVersion": 1, "key": key, "sourceSha256": source,
+                       "modelEpoch": model_state["modelEpoch"],
                        "evidenceRefs": evidence, "draft": draft,
                        "automaticPublicationAllowed": False,
                        "imageRightsCertified": False,
@@ -111,7 +156,8 @@ def execute(queue: Queue, model: OfflineQwenBatch, destination: Path,
             if queue.finish(task, error=type(exc).__name__):
                 held += 1
     return {"mode": "EXPLICIT_USER_LOCAL_ONLY", "done": done, "held": held,
-            "queueStates": queue.counts(), "modelLoads": model.model_loads,
+            "queueStates": queue.counts(), "modelEpoch": model_state,
+            "modelLoads": model.model_loads,
             "modelDrafts": model.executed, "cachedDrafts": model.reused,
             "runtimePublished": False, "automatedCertification": False}
 
