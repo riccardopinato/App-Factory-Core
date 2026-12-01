@@ -16,6 +16,7 @@ import time
 import uuid
 
 from fast_track_v2 import (VERSION as ENGINE_VERSION, batches, fingerprint, run,
+                           validate_output,
                            validate_input, worker_identity, write_json)
 
 SHA_RE = re.compile(r"[0-9a-f]{40}\Z")
@@ -247,9 +248,91 @@ def execute_batch(db: Path, batch: list[dict], digests: dict[str, str],
         thread.join(timeout=15)
 
 
+def export_checkpoint(db: Path, digests: dict[str, str], out: Path) -> int:
+    """Portable evidence-only checkpoint for ephemeral runners. No app publication."""
+    conn = connect(db)
+    try:
+        entries = []
+        for rid, digest in sorted(digests.items()):
+            row = conn.execute("SELECT digest,state,result,hold FROM jobs WHERE id=?",
+                               (rid,)).fetchone()
+            if row is None or row[0] != digest or row[1] not in (
+                    "STAGED_PENDING_DOMAIN_QA", "HOLD"):
+                continue
+            entries.append({"id": rid, "digest": digest, "state": row[1],
+                            "result": json.loads(row[2]) if row[2] else None,
+                            "hold": json.loads(row[3]) if row[3] else None})
+    finally:
+        conn.close()
+    write_json(out, {"schemaVersion": 1,
+                     "scope": "TECHNICAL_STAGING_CHECKPOINT_NOT_APP_PUBLICATION",
+                     "engineVersion": ENGINE_VERSION, "records": entries,
+                     "appIntegrated": False, "semanticQa": "NOT_PERFORMED"})
+    return len(entries)
+
+
+def restore_checkpoint(conn: sqlite3.Connection, path: Path,
+                       digests: dict[str, str], locales: list[str]) -> dict:
+    """Restore only exact-digest staged/HOLD rows, never RUNNING or integrated.
+
+    Individual corrupt/mismatched rows are discarded, not used as success.
+    Duplicate/unknown IDs, malformed metadata and incorrect provenance fail
+    the whole snapshot closed before any database mutation.
+    """
+    snapshot = json.loads(path.read_text(encoding="utf-8"))
+    if (snapshot.get("schemaVersion") != 1 or
+            snapshot.get("engineVersion") != ENGINE_VERSION or
+            snapshot.get("scope") != "TECHNICAL_STAGING_CHECKPOINT_NOT_APP_PUBLICATION"
+            or snapshot.get("appIntegrated") is not False or
+            snapshot.get("semanticQa") != "NOT_PERFORMED"
+            or not isinstance(snapshot.get("records"), list)):
+        raise ValueError("invalid or untrusted checkpoint scope/version")
+    rows = snapshot["records"]
+    ids = [r.get("id") if isinstance(r, dict) else None for r in rows]
+    if (not all(isinstance(rid, str) and rid in digests for rid in ids)
+            or len(ids) != len(set(ids))):
+        raise ValueError("duplicate or unknown checkpoint canonical IDs")
+    accepted, skipped = [], 0
+    for row in rows:
+        rid = row["id"]
+        if row.get("digest") != digests[rid]:
+            skipped += 1
+            continue
+        if row.get("state") == "STAGED_PENDING_DOMAIN_QA":
+            result = row.get("result")
+            try:
+                validate_output(result, rid, locales)
+            except (ValueError, KeyError, TypeError):
+                skipped += 1
+                continue
+            accepted.append((rid, "STAGED_PENDING_DOMAIN_QA",
+                             json.dumps(result, ensure_ascii=False), None))
+        elif row.get("state") == "HOLD" and isinstance(row.get("hold"), dict):
+            accepted.append((rid, "HOLD", None,
+                             json.dumps(row["hold"], ensure_ascii=False)))
+        else:
+            skipped += 1
+    conn.execute("BEGIN IMMEDIATE")
+    saved = 0
+    try:
+        for rid, state, result, hold in accepted:
+            cur = conn.execute(
+                "UPDATE jobs SET state=?,result=?,hold=?,owner=NULL,lease_until=NULL "
+                "WHERE id=? AND digest=? AND state='PENDING'",
+                (state, result, hold, rid, digests[rid]))
+            saved += cur.rowcount
+        conn.execute("COMMIT")
+    except BaseException:
+        conn.execute("ROLLBACK")
+        raise
+    return {"restored": saved, "ignored": skipped + len(accepted) - saved}
+
+
 def execute(data: dict, snapshot_path: Path | None, db: Path,
             command: list[str] | None, version: str, batch_size: int,
-            workers: int, timeout: int, retry_hold: bool = False) -> tuple[dict, dict]:
+            workers: int, timeout: int, retry_hold: bool = False,
+            checkpoint_in: Path | None = None,
+            checkpoint_out: Path | None = None) -> tuple[dict, dict]:
     if not command or not command[0]:
         raise ValueError("explicit local worker required; no generation attempted")
     if workers < 1 or workers > MAX_COORDINATOR_WORKERS or timeout < 1:
@@ -261,6 +344,8 @@ def execute(data: dict, snapshot_path: Path | None, db: Path,
     try:
         eligible = [r for group in groups for r in group]
         digests = seed(conn, eligible, locales, command, version, retry_hold)
+        restoration = (restore_checkpoint(conn, checkpoint_in, digests, locales)
+                       if checkpoint_in else {"restored": 0, "ignored": 0})
     finally:
         conn.close()
     calls = 0
@@ -285,6 +370,7 @@ def execute(data: dict, snapshot_path: Path | None, db: Path,
                 holds[rid] = json.loads(hold)
     finally:
         conn.close()
+    saved_checkpoint = export_checkpoint(db, digests, checkpoint_out) if checkpoint_out else None
     report = {"schemaVersion": 1, "scope": "TECHNICAL_STAGING_NOT_APP_PUBLICATION",
               "sourceCount": plan_data["sourceCount"],
               "pendingInputCount": len(digests), "batchCount": len(groups),
@@ -311,6 +397,8 @@ def main() -> None:
     p.add_argument("--worker-version", default="none")
     p.add_argument("--timeout", type=int, default=120)
     p.add_argument("--retry-hold", action="store_true")
+    p.add_argument("--checkpoint-in", type=Path)
+    p.add_argument("--checkpoint-out", type=Path)
     args = p.parse_args()
     data = json.loads(args.input.read_text(encoding="utf-8"))
     if args.mode == "inventory":
