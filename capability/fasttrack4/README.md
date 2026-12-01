@@ -359,3 +359,39 @@ external claims certification, Play Store releases or app merges are implied.
 Mandatory source-only tests run under both the dedicated Fast Track CI and
 the broader Factory validator. The operator must still review exact-head
 checks and keep the PR Draft until integration governance is satisfied.
+
+
+## Fast Track 4.3 — read-only REAL SOURCE CI witness
+
+The Core-only pilot workflow at
+.github/workflows/fasttrack43-real-source-pilot.yml now uses two genuine
+public editorial inputs without writing to either external repository:
+
+- Art Drift: 100 Walters Museum editorial dossiers, original 6 locales,
+  source commit 1c5d178992db99df59715461cae994cdd30b15df.
+- World Days: 41 original-organizer observances, original 6 locales,
+  source commit 0f343468d99d5f37f8741d9ee839d82189922769.
+
+The new adapter fasttrack43_real_source_pilot.py converts these real upstream
+schemas into the existing normalized Core contract, retaining originator/source
+identities and source fingerprints. Its output is RESEARCH_ONLY, explicitly
+approvedForRuntime=false, source-grounded but *not independently certified*.
+No image-rights, accuracy, licensing or translation quality is certified
+merely because the source file has an internal APP/APPROVED status.
+
+This workflow checks out the two repositories using read-only GitHub checkout
+with credentials not persisted, pinned source commits and sparse source-file
+scope. It runs the actual Core source-only staging compiler on 141 genuine
+records / 846 locale slots, then executes a zero-change run and one
+explicitly synthetic Italian edit applied in a temporary copy of a real
+record, then a revert. All stage reports must show single-locale invalidation
+and two actual cache hits after revert. It publishes only source provenance
+and result metrics as CI artifacts, not external editorial source copies.
+
+The checked-out external application sources are *not modified* and no
+application repository PR is merged. This proves actual source read and
+source-only processing by the central engine. It does NOT mean World Days or
+Art Drift production workflows call the new engine, does not certify their
+contents, and does not run Qwen inference. Using the Core engine to produce
+product catalogs still requires explicit consumer integration and their own
+release and rights/QA gates.
