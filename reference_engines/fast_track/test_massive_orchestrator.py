@@ -9,7 +9,7 @@ import unittest
 
 sys.path.insert(0, str(Path(__file__).parent))
 from massive_orchestrator import (claim, connect, execute, finish, inventory,
-                                  plan, seed)
+                                  plan, seed, restore_checkpoint, logical_batches)
 
 LOCALES = ["en", "it", "es", "fr", "de", "pt"]
 
@@ -58,7 +58,55 @@ class MassiveTest(unittest.TestCase):
         data["records"].reverse()
         self.assertEqual(first["batches"], plan(data, None, 100)[0]["batches"])
         with self.assertRaises(ValueError):
-            plan(data, None, 101)
+            plan(data, None, 1001)
+
+    def test_logical_campaign_10000_and_small_model_batches(self):
+        planned, shards = plan(corpus(2500), None, 500)
+        self.assertEqual([len(x) for x in shards], [500] * 5)
+        self.assertEqual(len({r["id"] for batch in shards for r in batch}), 2500)
+        self.assertEqual([len(x) for x in logical_batches(corpus(1001)["records"], 1000)],
+                         [1000, 1])
+        with self.assertRaisesRegex(ValueError, "10000"):
+            plan(corpus(10001), None, 500)
+        with self.assertRaisesRegex(ValueError, "1..1000"):
+            plan(corpus(30), None, 1001)
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            cmd = worker(root / "worker.py")
+            result, _ = execute(corpus(51), None, root / "state.db",
+                                cmd, "v1", 500, 8, 10)
+            self.assertEqual(result["workerCallsThisRun"], 3)
+            self.assertEqual(result["modelMicrobatchCap"], 25)
+            self.assertEqual(result["logicalBatchSize"], 500)
+
+    def test_portable_checkpoint_exact_digest_and_invalid_snapshot(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            cmd = worker(root / "worker.py")
+            data = corpus(54)
+            snapshot = root / "portable.json"
+            first, _ = execute(data, None, root / "first.db", cmd, "v1", 500, 4,
+                               10, checkpoint_out=snapshot)
+            self.assertEqual(first["portableCheckpointRecords"], 54)
+            self.assertEqual(first["workerCallsThisRun"], 3)
+            restored, _ = execute(data, None, root / "second.db", cmd, "v1",
+                                  500, 4, 10, checkpoint_in=snapshot)
+            self.assertEqual(restored["restoredCheckpoint"]["restored"], 54)
+            self.assertEqual(restored["workerCallsThisRun"], 0)
+            changed = corpus(54)
+            changed["records"][0]["payload"]["title"] = "Changed source"
+            partial, _ = execute(changed, None, root / "third.db", cmd, "v1",
+                                 500, 4, 10, checkpoint_in=snapshot)
+            self.assertEqual(partial["restoredCheckpoint"]["restored"], 53)
+            self.assertEqual(partial["restoredCheckpoint"]["ignored"], 1)
+            self.assertEqual(partial["workerCallsThisRun"], 1)
+            bad = json.loads(snapshot.read_text())
+            bad["records"].append(dict(bad["records"][0]))
+            snapshot.write_text(json.dumps(bad))
+            with self.assertRaisesRegex(ValueError, "duplicate"):
+                execute(data, None, root / "fourth.db", cmd, "v1",
+                        500, 4, 10, checkpoint_in=snapshot)
+
 
     def test_duplicates_fail_closed(self):
         data = corpus(2)
@@ -90,7 +138,7 @@ class MassiveTest(unittest.TestCase):
             first, staging = execute(data, None, state, command, "v1", 100, 3, 10)
             self.assertEqual(first["stateCounts"]["STAGED_PENDING_DOMAIN_QA"], 120)
             self.assertEqual(len(staging["records"]), 120)
-            self.assertEqual(first["workerCallsThisRun"], 2)
+            self.assertEqual(first["workerCallsThisRun"], 5)
             rerun, _ = execute(data, None, state, command, "v1", 100, 3, 10)
             self.assertEqual(rerun["workerCallsThisRun"], 0)
             data["records"][0]["payload"]["title"] = "different title"
