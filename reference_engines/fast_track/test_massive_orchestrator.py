@@ -148,6 +148,23 @@ class MassiveTest(unittest.TestCase):
             self.assertEqual(changed["appIntegratedByOrchestrator"], 0)
             self.assertFalse(changed["releasable"])
 
+    def test_portable_restore_retry_hold_stays_retryable(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            command = worker(root / "worker.py", failure=True)
+            data = corpus(2)
+            exported = root / "hold.json"
+            initial, _ = execute(data, None, root / "before.db", command, "v1",
+                                 100, 2, 10, checkpoint_out=exported)
+            self.assertEqual(initial["stateCounts"]["HOLD"], 1)
+            resumed, _ = execute(data, None, root / "after.db", command, "v1",
+                                 100, 2, 10, retry_hold=True,
+                                 checkpoint_in=exported)
+            self.assertEqual(resumed["restoredCheckpoint"]["restored"], 1)
+            self.assertEqual(resumed["restoredCheckpoint"]["ignored"], 1)
+            self.assertGreaterEqual(resumed["workerCallsThisRun"], 1)
+            self.assertEqual(resumed["stateCounts"]["HOLD"], 1)
+
     def test_failed_record_held_without_blocking_neighbors(self):
         with tempfile.TemporaryDirectory() as d:
             root = Path(d)
