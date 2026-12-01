@@ -1,4 +1,4 @@
-# Fast Track IA 4.1 — shared source-only kernel (candidate)
+# Fast Track IA 4.3 — shared source-only kernel (candidate)
 
 Factory baseline: CURRENT.yaml Master v27 / Golden Index v31 at
 \`376a588608a3bbe32e01262c334e0ee9f6c5e50c\`.
@@ -240,3 +240,122 @@ using an unverified filename/mtime to claim safe cached output.
 
 No CPU/GPU speed gain, quality score, token reduction or source certification
 is asserted without real model inference and separately audited evidence.
+
+
+## Fast Track IA 4.3 — actual Core-only activation, NOT passive library code
+
+Fast Track 4.3 now has **one real operational CLI** in the central Core
+repository. It invokes the existing SQLite source index, dependency invalidation,
+versioned QA/compiler cache, bounded worker executor, checkpointing and
+independently verified full-source reconciliation. App-specific consumers,
+the master baseline, registries and runtime catalogs are NOT modified.
+
+New capabilities:
+- fasttrack4_activate.py: one **run** entrypoint for a complete normalized,
+  trusted source snapshot; on the first run it bootstraps and compiles source-only
+  outputs; later runs detect and materialize ONLY modified source-locales.
+  Mixed new, modified, deleted and multi-locale records are handled using
+  atomic source CAS events. Deletions are tombstone/HOLD only.
+- An automatic CPU/cgroup-available-memory bound chooses 1–4 pure stage
+  workers based on queue length. This is a safe upper bound; it is not a
+  measured CPU/GPU speedup. The operator can override it explicitly.
+- Default source-only QA and compiler version fingerprints include their
+  actual implementation file SHA, invalidating stale stage cache on code
+  changes. Custom QA/compiler callbacks MUST supply new explicit revision
+  strings when their semantics change.
+- Complete snapshot comparison is intentionally O(total records) on each
+  run. This guarantees that missing source update events do not go unnoticed.
+  The 4.2 261x synthetic event-path benchmark applies ONLY when a trusted
+  gap-free event feed already exists; it is NOT the speedup of the complete
+  4.3 runner. Real stage reuse is counted separately from unchanged source.
+- fasttrack4_checkpoint.py: pack/restore a consistent SQLite online backup
+  and all indexed CAS bytes, verifying every SHA256, SQLite integrity and
+  engine/source/policy metadata. Restore requires a hash witness obtained
+  independently from trusted execution. It never overwrites existing state.
+  A hash protects against accidental or unauthorized mutation only if the
+  hash itself comes from a trusted source; the format is not a digital signature.
+- fasttrack4_cache_maintenance.py: explicitly planned physical cache size cap
+  with dry-run by default; optional --apply removes stale cache entries and
+  unreferenced objects, but NEVER active QA/compiler artifacts. It refuses to
+  meet an impossible budget by silently discarding required live data.
+- Real inspected report fields: actual QA and compiler calls; actual stage cache
+  hits; unchanged source slots; HOLD; worker count; cold/warm elapsed time;
+  full-source verification, revision, completed/pending batches; whether a
+  non-publishing structural demo compiler was used.
+
+### Run locally with a trusted normalized source snapshot
+
+Only run from a trusted local machine or an approved Core workflow. The
+example default callbacks operate on source-only structural draft artifacts;
+they are NOT a semantic classifier, translation service, real Qwen inference
+or production app asset compiler. Always keep state outside application
+data/assets and version control.
+
+    python3 capability/fasttrack4/fasttrack4_activate.py \
+      --state-dir /persistent/fasttrack43/source-only-state \
+      --records /trusted/full_normalized_source.json \
+      --source-revision source-snapshot-sha-001 \
+      --workers auto --batch-size 100 \
+      --report /persistent/fasttrack43/report-001.json
+
+The next invocation with source revision sha-002 and a complete new snapshot
+automatically detects changes, invalidates the appropriate dependencies,
+recomputes only those source-only stage slots and retains the other outputs.
+An interrupted run can use --max-batches 2 and a subsequent invocation
+with the same source revision to resume pending work.
+
+### Safe cross-process / cross-runner checkpoint
+
+    python3 capability/fasttrack4/fasttrack4_checkpoint.py \
+      --state-dir /persistent/fasttrack43/source-only-state \
+      --namespace core-source-only \
+      pack --out /trusted/artifacts/ft43-source-only.zip
+
+Record the output bundleSha256 through a trusted channel, independent from
+the transferred archive. On the *new* machine or runner:
+
+    python3 capability/fasttrack4/fasttrack4_checkpoint.py \
+      --state-dir /persistent/fasttrack43/restored-source-only-state \
+      --namespace core-source-only \
+      restore --archive /trusted/artifacts/ft43-source-only.zip \
+      --expected-sha256 TRUSTED_BUNDLE_SHA256
+
+The restored directory MUST not already exist. The archive is limited to
+512 MiB of compressed and uncompressed bytes and 100000 CAS objects. No
+permanent remote storage service, cloud database or background execution is
+started. A GitHub-hosted runner alone remains ephemeral; the operator or a
+controlled workflow must carry the checkpoint to the next run.
+
+### Cache budget
+
+    python3 capability/fasttrack4/fasttrack4_cache_maintenance.py \
+      --state-dir /persistent/fasttrack43/source-only-state --max-mb 256
+
+    # Execute only AFTER reviewing the dry-run, on QUIESCENT local state:
+    python3 capability/fasttrack4/fasttrack4_cache_maintenance.py \
+      --state-dir /persistent/fasttrack43/source-only-state --max-mb 256 --apply
+
+Pinned active QA and compiler artifacts cannot be evicted. If the protected
+floor exceeds the requested budget, cleanup refuses to discard them.
+Do not run compaction while workers, checkpoint export or restore are active.
+
+### Evidence that the engine is invoked, not merely tested as a library
+
+The dedicated central Core-only workflow
+.github/workflows/fasttrack43-activation.yml **actually invokes**:
+1. A 40-ID, six-locale (240-slot) synthetic baseline through the real CLI.
+2. Intentionally pauses after 200 staged outputs, exports SHA-bound state.
+3. Transfers that checkpoint as a GitHub Actions artifact to a different
+   runner, restores and finishes exactly 40 outstanding outputs.
+4. Submits one changed Italian locale: only that slot is reprocessed.
+5. Reverts to the original language: QA and compilation both hit the verified
+   content-addressed cache without rerunning the callbacks.
+
+GitHub job receipts are uploaded as inspectable evidence. This verifies
+an executed source-only Core pipeline, NOT that any app has adopted it or that
+the ChatGPT product automatically runs it. No model loads, translations,
+external claims certification, Play Store releases or app merges are implied.
+
+Mandatory source-only tests run under both the dedicated Fast Track CI and
+the broader Factory validator. The operator must still review exact-head
+checks and keep the PR Draft until integration governance is satisfied.
