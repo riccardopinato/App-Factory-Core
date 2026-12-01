@@ -63,6 +63,21 @@ class DeltaTests(unittest.TestCase):
         self.assertIn("LOCALE_COVERAGE", inv["held"][0]["issues"])
         self.assertIn("PLACEHOLDER:it", inv["held"][1]["issues"])
 
+
+    def test_spanish_portuguese_todo_is_not_a_placeholder(self):
+        r = record()
+        r["locales"]["es"] = "Esto es todo lo que debes saber."
+        r["locales"]["pt"] = "Todo o conteúdo está aqui."
+        r["locales"]["en"] = "Todoroki inspired an original recipe."
+        result = inventory([r])
+        self.assertEqual(result["valid"], 1)
+        self.assertEqual(result["heldCount"], 0)
+
+    def test_uppercase_editorial_marker_still_holds(self):
+        r = record()
+        r["locales"]["fr"] = "TODO: à traduire"
+        self.assertIn("PLACEHOLDER:fr", inventory([r])["held"][0]["issues"])
+
     def test_duplicate_id_goes_to_hold(self):
         inv = inventory([record(), record()])
         self.assertEqual(inv["valid"], 1)
