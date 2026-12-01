@@ -37,7 +37,10 @@ class CheckpointTests(unittest.TestCase):
         receipt=pack(self.state,self.bundle,namespace="trusted-local-core")
         recovered=restore(self.bundle,self.restored,namespace="trusted-local-core",
                           expected_sha256=receipt["bundleSha256"])
-        self.assertEqual(recovered["verifiedCachedObjects"],40)
+        # Content-addressed outputs deduplicate identical QA result bytes.
+        self.assertEqual(recovered["verifiedCachedObjects"],receipt["cachedObjects"])
+        self.assertGreater(recovered["verifiedCachedObjects"],0)
+        self.assertLessEqual(recovered["verifiedCachedObjects"],40)
         after=activate(self.restored,self.rows,source_revision="trusted-snapshot-v1",
                        qa=qa,compile_artifact=compile_artifact,
                        qa_version="test-qa-v1",compiler_version="test-compiler-v1",
