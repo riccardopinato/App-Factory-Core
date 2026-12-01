@@ -1,0 +1,145 @@
+name: Fast Track 4.3 — real pinned source pilot (Core only, read-only)
+
+on:
+  pull_request:
+    paths:
+      - "capability/fasttrack4/**"
+      - ".github/workflows/fasttrack43-real-source-pilot.yml"
+  push:
+    branches: [main]
+    paths:
+      - "capability/fasttrack4/**"
+      - ".github/workflows/fasttrack43-real-source-pilot.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  source-only-real-catalog:
+    name: 141 real IDs / 846 locales — immutable external inputs, no app repo write
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - name: Checkout only central Core candidate
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: READ-ONLY pinned Art Drift public records
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: riccardopinato/ArtDrift-Infinite-Art-Gallery
+          ref: 1c5d178992db99df59715461cae994cdd30b15df
+          path: build/external-artdrift-readonly
+          persist-credentials: false
+          sparse-checkout: |
+            assets/gallery/editorial_walters_6lang.json
+
+      - name: READ-ONLY pinned World Days public source records
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: riccardopinato/World-Days
+          ref: 0f343468d99d5f37f8741d9ee839d82189922769
+          path: build/external-worlddays-readonly
+          persist-credentials: false
+          sparse-checkout: |
+            data/intake/fasttrack3_primary_global41_20261201.json
+
+      - name: Assert source checkout commits and normalize existing real six-language data
+        run: |
+          test "$(git -C build/external-artdrift-readonly rev-parse HEAD)" = "1c5d178992db99df59715461cae994cdd30b15df"
+          test "$(git -C build/external-worlddays-readonly rev-parse HEAD)" = "0f343468d99d5f37f8741d9ee839d82189922769"
+          python3 capability/fasttrack4/fasttrack43_real_source_pilot.py \
+            --art-source build/external-artdrift-readonly/assets/gallery/editorial_walters_6lang.json \
+            --days-source build/external-worlddays-readonly/data/intake/fasttrack3_primary_global41_20261201.json \
+            --art-commit 1c5d178992db99df59715461cae994cdd30b15df \
+            --days-commit 0f343468d99d5f37f8741d9ee839d82189922769 \
+            --records-out build/ft43-real-rows.json \
+            --report-out build/ft43-real-provenance.json
+
+      - name: ACTUALLY run complete central Core pipeline on 141 genuine source records
+        run: |
+          python3 capability/fasttrack4/fasttrack4_activate.py \
+            --state-dir build/ft43-real-state \
+            --records build/ft43-real-rows.json \
+            --source-revision readonly-artdrift1c5d-worlddays0f343 \
+            --workers 4 --batch-size 100 \
+            --report build/ft43-real-cold.json
+
+      - name: Run same unchanged real input again (zero work)
+        run: |
+          python3 capability/fasttrack4/fasttrack4_activate.py \
+            --state-dir build/ft43-real-state \
+            --records build/ft43-real-rows.json \
+            --source-revision readonly-artdrift1c5d-worlddays0f343 \
+            --workers auto --report build/ft43-real-noop.json
+
+      - name: Test one explicitly artificial Italian edit of the real input
+        run: |
+          python3 capability/fasttrack4/fasttrack43_real_source_pilot.py \
+            --art-source build/external-artdrift-readonly/assets/gallery/editorial_walters_6lang.json \
+            --days-source build/external-worlddays-readonly/data/intake/fasttrack3_primary_global41_20261201.json \
+            --art-commit 1c5d178992db99df59715461cae994cdd30b15df \
+            --days-commit 0f343468d99d5f37f8741d9ee839d82189922769 \
+            --variant one-italian-demo-edit \
+            --records-out build/ft43-real-synthetic-edit.json \
+            --report-out build/ft43-real-edit-provenance.json
+          python3 capability/fasttrack4/fasttrack4_activate.py \
+            --state-dir build/ft43-real-state \
+            --records build/ft43-real-synthetic-edit.json \
+            --source-revision readonly-artdrift1c5d-worlddays0f343-demoedit \
+            --workers auto --report build/ft43-real-one-edit.json
+
+      - name: Revert to exactly original real content; demand 2 genuine cache hits
+        run: |
+          python3 capability/fasttrack4/fasttrack4_activate.py \
+            --state-dir build/ft43-real-state \
+            --records build/ft43-real-rows.json \
+            --source-revision readonly-artdrift1c5d-worlddays0f343-revert \
+            --workers auto --report build/ft43-real-revert.json
+
+      - name: Verify real input provenance and stage execution evidence, no publisher
+        run: |
+          python3 - <<'PY'
+          import json
+          def load(name):
+              with open('build/'+name+'.json',encoding='utf-8') as f: return json.load(f)
+          provenance=load('ft43-real-provenance')
+          cold=load('ft43-real-cold')
+          noop=load('ft43-real-noop')
+          changed=load('ft43-real-one-edit')
+          reverted=load('ft43-real-revert')
+          assert provenance['realSourceRecords']==141
+          assert provenance['sourceLocaleSlots']==846
+          assert not provenance['syntheticTestEdit']
+          assert cold['activeRecords']==141 and cold['localeSlots']==846
+          assert cold['stage']['compiled']==846 and cold['stagedArtifacts']==846
+          assert cold['pendingAfter']==0 and cold['sourceReconciliationPassed']
+          assert noop['stage']['compiled']==0 and noop['sourceEvents']==0
+          assert changed['changedLocaleSlots']==1 and changed['stage']['compiled']==1
+          assert changed['unchangedSourceSlots']==845
+          assert reverted['changedLocaleSlots']==1 and reverted['stage']['compiled']==1
+          assert reverted['stage']['qaCacheHits']==1
+          assert reverted['stage']['artifactCacheHits']==1
+          assert reverted['stage']['qaComputed']==0
+          assert reverted['stage']['artifactsComputed']==0
+          assert all(not x['runtimePublished'] and not x['modelInferencePerformed']
+                     for x in (cold,noop,changed,reverted))
+          assert not provenance['externalRepoModified']
+          print('FASTTRACK43_REAL_SOURCE_141_IDS_846_LOCALES_CORE_ONLY_PASS')
+          PY
+
+      - name: Preserve source provenance and real pipeline metrics, NOT private source copies
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: factory-fasttrack43-real-pinned-source-provenance-and-metrics
+          path: |
+            build/ft43-real-provenance.json
+            build/ft43-real-edit-provenance.json
+            build/ft43-real-cold.json
+            build/ft43-real-noop.json
+            build/ft43-real-one-edit.json
+            build/ft43-real-revert.json
+          if-no-files-found: error
+          retention-days: 20
