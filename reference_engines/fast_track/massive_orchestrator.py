@@ -234,7 +234,8 @@ def execute_batch(db: Path, batch: list[dict], digests: dict[str, str],
     try:
         request = {"schemaVersion": 1, "privacy": "PUBLIC_EDITORIAL",
                    "locales": locales, "records": claimed}
-        result, _, staged = run(request, {}, command, version, batch_size=len(claimed),
+        result, _, staged = run(request, {}, command, version,
+                                batch_size=min(MAX_MODEL_MICROBATCH, len(claimed)),
                                 workers=1, timeout=timeout)
         c = connect(db)
         try:
@@ -374,7 +375,9 @@ def execute(data: dict, snapshot_path: Path | None, db: Path,
     report = {"schemaVersion": 1, "scope": "TECHNICAL_STAGING_NOT_APP_PUBLICATION",
               "sourceCount": plan_data["sourceCount"],
               "pendingInputCount": len(digests), "batchCount": len(groups),
-              "workerCallsThisRun": calls, "stateCounts": states,
+              "logicalBatchSize": batch_size, "modelMicrobatchCap": MAX_MODEL_MICROBATCH,
+              "workerCallsThisRun": calls, "restoredCheckpoint": restoration,
+              "portableCheckpointRecords": saved_checkpoint, "stateCounts": states,
               "holdById": holds, "inventoryCounts": plan_data["counts"],
               "integrationSnapshot": plan_data["snapshot"],
               "appIntegratedByOrchestrator": 0,
