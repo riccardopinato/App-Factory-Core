@@ -216,3 +216,27 @@ Test command:
 The benchmark ratios apply only to synthetic **trusted event-source change
 detection**, not Qwen inferencing, translated-content quality, full application
 builds or actual production throughput. No central Golden promotion implied.
+
+
+### Fast Track 4.2 local Qwen cache hardening
+
+The previously available source/prompt SHA cache was not sufficiently
+specific to an inference environment. The local model adapter now checks a
+SHA256 of the actual GGUF file bytes once per model session, and draft cache
+keys also include the model hash, context length, maximum tokens, GPU layer
+setting, prompt revision, temperature and top-p. Changing weights or those
+settings invalidates old draft reuse. Mutating a GGUF file during a live model
+session fails closed; no model is downloaded by the engine or its tests.
+
+The explicit local SQLite worker now retains a committed model/config epoch.
+When a *different verified local model epoch* is supplied on a subsequent
+explicit invocation, prior DONE/LEASED jobs and model-error HOLD entries are
+requeued transactionally. Attempt counters reject acknowledgements from a
+previous model worker. Source- and prompt- as well as model-specific draft
+receipts receive unique immutable filenames. The old draft files are retained
+for review; no new model output is published automatically. Model file
+hashing is not free: it is deliberately done once per session rather than
+using an unverified filename/mtime to claim safe cached output.
+
+No CPU/GPU speed gain, quality score, token reduction or source certification
+is asserted without real model inference and separately audited evidence.
