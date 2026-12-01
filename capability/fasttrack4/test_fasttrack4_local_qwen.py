@@ -72,6 +72,43 @@ class LocalModelTests(unittest.TestCase):
             runner.process(self.tasks(),limit=1)
         self.assertEqual(self.factories,0)
 
+
+    def test_changed_model_bytes_cannot_reuse_old_drafts(self):
+        old=OfflineQwenBatch(self.model,loader=self.load).process(self.tasks())
+        self.model.write_bytes(b"fixture model bytes changed after first run")
+        fresh=OfflineQwenBatch(self.model,loader=self.load).process(
+            self.tasks(),existing=old["records"])
+        self.assertEqual(fresh["inferred"],2)
+        self.assertEqual(fresh["reused"],0)
+
+    def test_changed_inference_context_invalidates_drafts(self):
+        old=OfflineQwenBatch(self.model,loader=self.load,
+                             context=4096).process(self.tasks())
+        fresh=OfflineQwenBatch(self.model,loader=self.load,
+                               context=2048).process(self.tasks(),existing=old["records"])
+        self.assertEqual(fresh["inferred"],2)
+        self.assertEqual(fresh["reused"],0)
+
+    def test_same_live_model_session_blocks_mutated_file(self):
+        runner=OfflineQwenBatch(self.model,loader=self.load)
+        runner.process(self.tasks())
+        self.model.write_bytes(b"mutated mid-session")
+        with self.assertRaises(ValueError):
+            runner.process(self.tasks())
+
+    def test_malformed_source_fingerprint_rejected(self):
+        tasks=self.tasks()
+        tasks[0]["sourceSha256"]="x"*64
+        with self.assertRaises(ValueError):
+            OfflineQwenBatch(self.model,loader=self.load).process(tasks)
+
+    def test_missing_model_never_claims_old_cache_hit(self):
+        old=OfflineQwenBatch(self.model,loader=self.load).process(self.tasks())
+        missing=OfflineQwenBatch(self.model.parent/"gone.gguf",loader=self.load)
+        report=missing.process(self.tasks(),existing=old["records"])
+        self.assertEqual(report["reused"],0)
+        self.assertEqual(report["held"],2)
+
     def test_bad_context_rejected(self):
         with self.assertRaises(ValueError):
             OfflineQwenBatch(self.model,loader=self.load,context=90000)
