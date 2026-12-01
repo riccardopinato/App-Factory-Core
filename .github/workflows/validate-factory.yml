@@ -105,3 +105,8 @@ jobs:
         run: |
           python3 scripts/test_v27_delivery_metrics.py
           python3 scripts/summarize_v27_delivery.py
+
+      - name: Fast Track 4.1 shared editorial delta, cohort and durable queue contracts
+        run: |
+          python3 -m py_compile capability/fasttrack4/fasttrack4_engine.py
+          python3 -m unittest discover -s capability/fasttrack4 -p test_fasttrack4_engine.py -v
