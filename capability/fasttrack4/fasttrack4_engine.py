@@ -228,20 +228,23 @@ class Queue:
         now = time.time()
         self.db.execute("BEGIN IMMEDIATE")
         try:
+            payload_bytes = canonical(payload).decode("utf-8")
             old = self.db.execute(
-                "SELECT source_sha,status,lease_until FROM jobs WHERE job_key=?", (key,)
+                "SELECT source_sha,status,lease_until,payload FROM jobs WHERE job_key=?", (key,)
             ).fetchone()
-            if old and old[0] == source_hash:
+            if old and old[0] == source_hash and old[3] == payload_bytes:
                 action = "REUSED"
-            elif old and old[1] == "LEASED" and old[2] > now:
-                action = "LEASE_ACTIVE"
             else:
+                # A changed prompt/evidence revision supersedes a live lease.
+                # Old worker ACK is rejected; the new intent is durable PENDING,
+                # not silently lost due to an in-progress original invocation.
+                superseded = bool(old and old[1] == "LEASED" and old[2] > now)
                 self.db.execute("""INSERT INTO jobs(job_key,source_sha,payload,status,updated)
                   VALUES(?,?,?,'PENDING',?) ON CONFLICT(job_key) DO UPDATE SET
                   source_sha=excluded.source_sha,payload=excluded.payload,status='PENDING',
                   lease_until=0,worker=NULL,attempt=0,result_sha=NULL,error=NULL,
-                  updated=excluded.updated""", (key, source_hash, canonical(payload).decode(), now))
-                action = "ENQUEUED"
+                  updated=excluded.updated""", (key, source_hash, payload_bytes, now))
+                action = "SUPERSEDED" if superseded else "ENQUEUED"
             self.db.execute("COMMIT")
             return action
         except BaseException:
