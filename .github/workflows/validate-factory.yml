@@ -108,5 +108,5 @@ jobs:
 
       - name: Fast Track 4.1 shared editorial delta, cohort and durable queue contracts
         run: |
-          python3 -m py_compile capability/fasttrack4/fasttrack4_engine.py
-          python3 -m unittest discover -s capability/fasttrack4 -p test_fasttrack4_engine.py -v
+          python3 -m py_compile capability/fasttrack4/fasttrack4_engine.py capability/fasttrack4/fasttrack4_local_qwen.py
+          python3 -m unittest discover -s capability/fasttrack4 -p 'test_fasttrack4_*.py' -v
