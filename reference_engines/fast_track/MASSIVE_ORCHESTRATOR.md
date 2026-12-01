@@ -1,3 +1,14 @@
+# NOTE — SUPERSEDED LIMITS (2026-12-01)
+
+This is the historical Fast Track Massivo 2.0 tranche-1 record.
+The executable Fast Track IA 3.0 profile, revised 500/1000-ID logical
+windows, 25-ID physical microbatches, 8 coordinator and 16 QA lanes,
+Art Drift approved-asset reconciliation, and portable checkpoint format
+are documented in [`FAST_TRACK_3_PROFILE.md`](FAST_TRACK_3_PROFILE.md).
+**Numbers below are not current production defaults.**
+
+---
+
 # Fast Track IA Massivo 2.0 — tranche 1 (P0)
 
 **Stato: CANDIDATE / SOURCE ONLY.** Baseline verificata: App-Factory-Core
