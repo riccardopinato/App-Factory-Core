@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import hashlib
 from pathlib import Path
 import tempfile
 import unittest
@@ -143,6 +144,46 @@ class ConsumerPilotTests(unittest.TestCase):
             self.assertEqual(report["inventory"]["counts"]["MISSING"], 100)
             self.assertEqual(report["plan"]["batchSizes"], [100])
             self.assertEqual(report["QA"]["mode"], "NOT_PERFORMED")
+            (root / "pubspec.yaml").write_text(
+                "flutter:\n  assets:\n    - assets/gallery/editorial_approved.json\n",
+                encoding="utf-8")
+            approved = []
+            for item in artworks:
+                source = item["source_record"]
+                fingerprint = hashlib.sha256(json.dumps(
+                    source, ensure_ascii=False, sort_keys=True,
+                    separators=(",", ":")).encode("utf-8")).hexdigest()
+                approved.append({
+                    "sourceKey": item["source_key"], "status": "APPROVED",
+                    "sourceFingerprint": fingerprint,
+                    "sourceFactChecked": True, "translationReviewed": True,
+                    "editorialReviewApproved": True, "reviewMethod": "AI_SOURCE_BOUND",
+                    "reviewEvidence": "docs/source-review.md",
+                    "locales": {
+                        locale: {"short": f"Title {source['title']}",
+                                 "detail": f"Attributed to {source['artist_title']}"}
+                        for locale in CONSUMERS["art_drift"]["locales"]
+                    }
+                })
+            pack_path = root / "assets/gallery/editorial_approved.json"
+            pack_path.write_text(json.dumps({
+                "schemaVersion": 1, "reviewMode": "CURATED_AI",
+                "records": approved
+            }), encoding="utf-8")
+            bundled = run_pilot("art_drift", root, batch_size=500)
+            self.assertEqual(bundled["context"]["bundledApproved"], 100)
+            self.assertEqual(bundled["plan"]["pendingCount"], 0)
+            self.assertEqual(
+                bundled["inventory"]["counts"]["STRUCTURALLY_COMPLETE_UNVERIFIED"], 100)
+            self.assertEqual(bundled["integration"]["newlyIntegratedByPilot"], 0)
+            approved[0]["sourceFingerprint"] = "0" * 64
+            pack_path.write_text(json.dumps({
+                "schemaVersion": 1, "reviewMode": "CURATED_AI",
+                "records": approved
+            }), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "fingerprint drift"):
+                normalize_art(root)
+            pack_path.unlink()
             (root / "assets/gallery/catalog.json").write_text("[]", encoding="utf-8")
             with self.assertRaisesRegex(ValueError, "drifted"):
                 normalize_art(root)

@@ -26,7 +26,7 @@ from semantic_qa import audit
 CONSUMERS = {
     "world_days": {
         "repository": "riccardopinato/World-Days",
-        "sha": "5a023babb04380ea6413854a26983fefb3d67388",
+        "sha": "71a4d0c3435cf9d31ab4081ece5c0af81b552a2a",
         "sourceLocale": "en",
         "locales": ("en", "it", "es", "fr", "de", "pt"),
         "contract": "PUBLISHED_DOSSIERS_ONLY_NOT_CANONICAL_1111",
@@ -136,6 +136,62 @@ def _git_blob(path: Path) -> str:
     return hashlib.sha1(b"blob " + str(len(raw)).encode() + b"\0" + raw).hexdigest()
 
 
+def _approved_art_pack(root: Path, pilot: dict) -> tuple[dict, dict]:
+    """Treat *bundled* approved editorial as existing content, not new inference.
+
+    An app-owned approval is evidence of a reviewed, bundled source-bound pack;
+    it is NOT Core semantic QA or a physical-device runtime acceptance.
+    """
+    path = root / "assets/gallery/editorial_approved.json"
+    if not path.is_file():
+        return {}, {"bundledApproved": 0, "approvalPackPresent": False}
+    pubspec = root / "pubspec.yaml"
+    if (not pubspec.is_file() or
+            "- assets/gallery/editorial_approved.json" not in
+            pubspec.read_text(encoding="utf-8")):
+        raise ValueError("approved artwork pack not registered in Flutter assets")
+    data = json.loads(path.read_text(encoding="utf-8"))
+    if (data.get("schemaVersion") != 1
+            or data.get("reviewMode") not in ("CURATED_AI", "CURATED_MANUAL")
+            or not isinstance(data.get("records"), list)):
+        raise ValueError("approved artwork pack incompatible with Flutter parser")
+    source = {r["source_key"]: r["source_record"] for r in pilot["artworks"]}
+    accepted = {}
+    for entry in data["records"]:
+        key = entry.get("sourceKey") if isinstance(entry, dict) else None
+        if key in accepted or key not in source:
+            raise ValueError("duplicate or unknown app editorial key")
+        if (entry.get("status") != "APPROVED" or
+                entry.get("editorialReviewApproved") is not True or
+                entry.get("sourceFactChecked") is not True or
+                entry.get("translationReviewed") is not True):
+            raise ValueError(f"{key}: incomplete app-owned editorial approval")
+        digest = hashlib.sha256(json.dumps(
+            source[key], ensure_ascii=False, sort_keys=True,
+            separators=(",", ":")).encode("utf-8")).hexdigest()
+        if entry.get("sourceFingerprint") != digest:
+            raise ValueError(f"{key}: approved editorial source fingerprint drift")
+        if not isinstance(entry.get("reviewEvidence"), str) or not entry["reviewEvidence"]:
+            raise ValueError(f"{key}: no recorded review evidence")
+        if data["reviewMode"] == "CURATED_AI" and entry.get("reviewMethod") != "AI_SOURCE_BOUND":
+            raise ValueError(f"{key}: incorrect AI review method")
+        texts = entry.get("locales")
+        if (not isinstance(texts, dict) or set(texts) !=
+                set(CONSUMERS["art_drift"]["locales"])):
+            raise ValueError(f"{key}: incomplete approved editorial locales")
+        for locale, body in texts.items():
+            if (not isinstance(body, dict) or set(body) != {"short", "detail"}
+                    or not all(isinstance(v, str) and v.strip()
+                               for v in body.values())):
+                raise ValueError(f"{key}: incomplete {locale} short/detail")
+        accepted[key] = {k: json.dumps(v, ensure_ascii=False, sort_keys=True)
+                         for k, v in texts.items()}
+    return accepted, {"bundledApproved": len(accepted),
+                      "approvalPackPresent": True,
+                      "approvalMethod": data["reviewMode"],
+                      "approvalClaim": "APP_BUNDLED_SOURCE_BOUND_NOT_DEVICE_VERIFIED"}
+
+
 def normalize_art(root: Path) -> tuple[dict, dict]:
     pilot_path = root / "data/qwen_pilot/pilot_100.json"
     pilot = json.loads(pilot_path.read_text(encoding="utf-8"))
@@ -160,6 +216,7 @@ def normalize_art(root: Path) -> tuple[dict, dict]:
         catalogs[rel] = {str(x["id"]): x for x in entries}
     if set(catalogs) != {"assets/gallery/catalog.json", "assets/museums/catalog.json"}:
         raise ValueError("Art Drift source snapshot incomplete")
+    approved, approved_info = _approved_art_pack(root, pilot)
     seen, museums, records, missing_media = set(), set(), [], []
     for item in pilot["artworks"]:
         rid, rel, source = item.get("source_key"), item.get("source_catalog"), item.get("source_record")
@@ -182,7 +239,7 @@ def normalize_art(root: Path) -> tuple[dict, dict]:
         asset = source.get("bootstrap_asset")
         row = {"id": rid, "payload": {"sourceRecord": source,
                                       "sourceCatalog": rel, "editorialScope": "DRAFT_ONLY"},
-               "existingLocales": {}}
+               "existingLocales": approved.get(rid, {})}
         if (not isinstance(asset, str) or not asset.startswith("assets/")
                 or ".." in Path(asset).parts or not (root / asset).is_file()):
             row["hold"] = "MISSING_BUNDLED_MEDIA_SOURCE"
@@ -194,6 +251,7 @@ def normalize_art(root: Path) -> tuple[dict, dict]:
             "locales": list(cfg["locales"]), "records": records}, {
                 "museumCount": len(museums), "missingBundledMedia": missing_media,
                 "catalogSha": dict(pilot["source_catalog_blobs"]),
+                **approved_info,
             }
 
 
@@ -211,9 +269,9 @@ def load_consumer(app: str, root: Path) -> tuple[dict, dict | None, dict]:
     }
 
 
-def run_pilot(app: str, root: Path, batch_size: int = 100, workers: int = 4) -> dict:
-    if not 1 <= workers <= 8 or not 1 <= batch_size <= 100:
-        raise ValueError("workers must be 1..8; batch size 1..100")
+def run_pilot(app: str, root: Path, batch_size: int = 500, workers: int = 4) -> dict:
+    if not 1 <= workers <= 16 or not 1 <= batch_size <= 1000:
+        raise ValueError("workers must be 1..16; logical batch size 1..1000")
     data, qa_data, context = load_consumer(app, root)
     report, _ = inventory(data)
     planning, batches = plan(data, None, batch_size)
@@ -238,8 +296,8 @@ def run_pilot(app: str, root: Path, batch_size: int = 100, workers: int = 4) -> 
     }
     if qa_data is not None:
         cache = {}
-        cold = audit(qa_data, workers=workers, batch_size=batch_size, cache=cache)
-        warm = audit(qa_data, workers=workers, batch_size=batch_size, cache=cache)
+        cold = audit(qa_data, workers=workers, batch_size=min(100, batch_size), cache=cache)
+        warm = audit(qa_data, workers=workers, batch_size=min(100, batch_size), cache=cache)
         if (warm["cachedComparisons"] < cold["cachedComparisons"]
                 or cold["comparisonCount"] != warm["comparisonCount"]
                 or cold["counts"] != warm["counts"]):
@@ -254,7 +312,10 @@ def run_pilot(app: str, root: Path, batch_size: int = 100, workers: int = 4) -> 
             "certification": "NOT_CERTIFIED",
         }
     else:
-        result["QA"]["reason"] = "NO_AUTHORED_SIX_LOCALE_TRANSLATIONS_IN_ART_SOURCE_PILOT"
+        result["QA"]["mode"] = "APP_OWNED_REVIEW_ONLY_NOT_CORE_SEMANTIC_QA" if context.get("bundledApproved") else "NOT_PERFORMED"
+        result["QA"]["reason"] = ("APP_BUNDLED_SOURCE_BOUND_EDITORIAL_NOT_SEMANTIC_MODEL_TESTED"
+                                  if context.get("bundledApproved") else
+                                  "NO_AUTHORED_SIX_LOCALE_TRANSLATIONS_IN_ART_SOURCE_PILOT")
     return result
 
 

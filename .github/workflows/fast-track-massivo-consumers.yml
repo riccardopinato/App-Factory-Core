@@ -23,7 +23,7 @@ jobs:
         include:
           - app: world_days
             repository: riccardopinato/World-Days
-            sha: 5a023babb04380ea6413854a26983fefb3d67388
+            sha: 71a4d0c3435cf9d31ab4081ece5c0af81b552a2a
           - app: cooking_anime
             repository: riccardopinato/CookingAnime
             sha: 53e689de86ffcde9c064272bb025ece5afb1a473
@@ -60,7 +60,7 @@ jobs:
           python3 -m py_compile reference_engines/fast_track/consumer_pilot.py
           python3 reference_engines/fast_track/consumer_pilot.py \
             --app "$APP" --root ../consumer \
-            --batch-size 100 --workers 4 \
+            --batch-size 500 --workers 8 \
             --output "../pilot-output/$APP.json"
       - name: Preserve source-bound report (not publication)
         if: always()

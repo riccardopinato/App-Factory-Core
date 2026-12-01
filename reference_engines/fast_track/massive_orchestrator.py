@@ -16,10 +16,15 @@ import time
 import uuid
 
 from fast_track_v2 import (VERSION as ENGINE_VERSION, batches, fingerprint, run,
+                           validate_output,
                            validate_input, worker_identity, write_json)
 
 SHA_RE = re.compile(r"[0-9a-f]{40}\Z")
 LEASE_SECONDS = 120
+MAX_LOGICAL_BATCH = 1000
+MAX_COORDINATOR_WORKERS = 8
+MAX_MODEL_MICROBATCH = 25
+MAX_CAMPAIGN_IDS = 10000
 
 
 def load_snapshot(path: Path | None, ids: set[str]) -> dict:
@@ -96,13 +101,22 @@ def inventory(data: dict, snapshot_path: Path | None = None) -> tuple[dict, list
             "snapshot": snapshot, "rows": rows}, records
 
 
+def logical_batches(items: list[dict], size: int = 500) -> list[list[dict]]:
+    """Plan big disjoint cohorts; *never* pass these whole cohorts to an LLM."""
+    if type(size) is not int or not 1 <= size <= MAX_LOGICAL_BATCH:
+        raise ValueError("logical batch must be 1..1000 independent IDs")
+    return [items[i:i + size] for i in range(0, len(items), size)]
+
+
 def plan(data: dict, snapshot_path: Path | None, batch_size: int) -> tuple[dict, list[list[dict]]]:
     report, records = inventory(data, snapshot_path)
     if not report["valid"]:
         raise ValueError("duplicate canonical IDs; resolve before planning")
     pending_ids = {row["id"] for row in report["rows"]
                    if row["status"] in ("MISSING", "PARTIAL")}
-    work = batches([r for r in records if r["id"] in pending_ids], batch_size)
+    if len(records) > MAX_CAMPAIGN_IDS:
+        raise ValueError("campaign exceeds 10000 records; partition at source")
+    work = logical_batches([r for r in records if r["id"] in pending_ids], batch_size)
     return {"schemaVersion": 1, "scope": "PLANNING_ONLY",
             "sourceCount": len(records), "pendingCount": len(pending_ids),
             "batchSize": batch_size,
@@ -220,7 +234,8 @@ def execute_batch(db: Path, batch: list[dict], digests: dict[str, str],
     try:
         request = {"schemaVersion": 1, "privacy": "PUBLIC_EDITORIAL",
                    "locales": locales, "records": claimed}
-        result, _, staged = run(request, {}, command, version, batch_size=len(claimed),
+        result, _, staged = run(request, {}, command, version,
+                                batch_size=min(MAX_MODEL_MICROBATCH, len(claimed)),
                                 workers=1, timeout=timeout)
         c = connect(db)
         try:
@@ -234,13 +249,95 @@ def execute_batch(db: Path, batch: list[dict], digests: dict[str, str],
         thread.join(timeout=15)
 
 
+def export_checkpoint(db: Path, digests: dict[str, str], out: Path) -> int:
+    """Portable evidence-only checkpoint for ephemeral runners. No app publication."""
+    conn = connect(db)
+    try:
+        entries = []
+        for rid, digest in sorted(digests.items()):
+            row = conn.execute("SELECT digest,state,result,hold FROM jobs WHERE id=?",
+                               (rid,)).fetchone()
+            if row is None or row[0] != digest or row[1] not in (
+                    "STAGED_PENDING_DOMAIN_QA", "HOLD"):
+                continue
+            entries.append({"id": rid, "digest": digest, "state": row[1],
+                            "result": json.loads(row[2]) if row[2] else None,
+                            "hold": json.loads(row[3]) if row[3] else None})
+    finally:
+        conn.close()
+    write_json(out, {"schemaVersion": 1,
+                     "scope": "TECHNICAL_STAGING_CHECKPOINT_NOT_APP_PUBLICATION",
+                     "engineVersion": ENGINE_VERSION, "records": entries,
+                     "appIntegrated": False, "semanticQa": "NOT_PERFORMED"})
+    return len(entries)
+
+
+def restore_checkpoint(conn: sqlite3.Connection, path: Path,
+                       digests: dict[str, str], locales: list[str]) -> dict:
+    """Restore only exact-digest staged/HOLD rows, never RUNNING or integrated.
+
+    Individual corrupt/mismatched rows are discarded, not used as success.
+    Duplicate/unknown IDs, malformed metadata and incorrect provenance fail
+    the whole snapshot closed before any database mutation.
+    """
+    snapshot = json.loads(path.read_text(encoding="utf-8"))
+    if (snapshot.get("schemaVersion") != 1 or
+            snapshot.get("engineVersion") != ENGINE_VERSION or
+            snapshot.get("scope") != "TECHNICAL_STAGING_CHECKPOINT_NOT_APP_PUBLICATION"
+            or snapshot.get("appIntegrated") is not False or
+            snapshot.get("semanticQa") != "NOT_PERFORMED"
+            or not isinstance(snapshot.get("records"), list)):
+        raise ValueError("invalid or untrusted checkpoint scope/version")
+    rows = snapshot["records"]
+    ids = [r.get("id") if isinstance(r, dict) else None for r in rows]
+    if (not all(isinstance(rid, str) and rid in digests for rid in ids)
+            or len(ids) != len(set(ids))):
+        raise ValueError("duplicate or unknown checkpoint canonical IDs")
+    accepted, skipped = [], 0
+    for row in rows:
+        rid = row["id"]
+        if row.get("digest") != digests[rid]:
+            skipped += 1
+            continue
+        if row.get("state") == "STAGED_PENDING_DOMAIN_QA":
+            result = row.get("result")
+            try:
+                validate_output(result, rid, locales)
+            except (ValueError, KeyError, TypeError):
+                skipped += 1
+                continue
+            accepted.append((rid, "STAGED_PENDING_DOMAIN_QA",
+                             json.dumps(result, ensure_ascii=False), None))
+        elif row.get("state") == "HOLD" and isinstance(row.get("hold"), dict):
+            accepted.append((rid, "HOLD", None,
+                             json.dumps(row["hold"], ensure_ascii=False)))
+        else:
+            skipped += 1
+    conn.execute("BEGIN IMMEDIATE")
+    saved = 0
+    try:
+        for rid, state, result, hold in accepted:
+            cur = conn.execute(
+                "UPDATE jobs SET state=?,result=?,hold=?,owner=NULL,lease_until=NULL "
+                "WHERE id=? AND digest=? AND state='PENDING'",
+                (state, result, hold, rid, digests[rid]))
+            saved += cur.rowcount
+        conn.execute("COMMIT")
+    except BaseException:
+        conn.execute("ROLLBACK")
+        raise
+    return {"restored": saved, "ignored": skipped + len(accepted) - saved}
+
+
 def execute(data: dict, snapshot_path: Path | None, db: Path,
             command: list[str] | None, version: str, batch_size: int,
-            workers: int, timeout: int, retry_hold: bool = False) -> tuple[dict, dict]:
+            workers: int, timeout: int, retry_hold: bool = False,
+            checkpoint_in: Path | None = None,
+            checkpoint_out: Path | None = None) -> tuple[dict, dict]:
     if not command or not command[0]:
         raise ValueError("explicit local worker required; no generation attempted")
-    if workers < 1 or workers > 4 or timeout < 1:
-        raise ValueError("workers must be 1..4 and timeout must be positive")
+    if workers < 1 or workers > MAX_COORDINATOR_WORKERS or timeout < 1:
+        raise ValueError("workers must be 1..8 and timeout must be positive")
     plan_data, groups = plan(data, snapshot_path, batch_size)
     _, locales = validate_input(data)
     db.parent.mkdir(parents=True, exist_ok=True)
@@ -248,6 +345,8 @@ def execute(data: dict, snapshot_path: Path | None, db: Path,
     try:
         eligible = [r for group in groups for r in group]
         digests = seed(conn, eligible, locales, command, version, retry_hold)
+        restoration = (restore_checkpoint(conn, checkpoint_in, digests, locales)
+                       if checkpoint_in else {"restored": 0, "ignored": 0})
     finally:
         conn.close()
     calls = 0
@@ -272,10 +371,13 @@ def execute(data: dict, snapshot_path: Path | None, db: Path,
                 holds[rid] = json.loads(hold)
     finally:
         conn.close()
+    saved_checkpoint = export_checkpoint(db, digests, checkpoint_out) if checkpoint_out else None
     report = {"schemaVersion": 1, "scope": "TECHNICAL_STAGING_NOT_APP_PUBLICATION",
               "sourceCount": plan_data["sourceCount"],
               "pendingInputCount": len(digests), "batchCount": len(groups),
-              "workerCallsThisRun": calls, "stateCounts": states,
+              "logicalBatchSize": batch_size, "modelMicrobatchCap": MAX_MODEL_MICROBATCH,
+              "workerCallsThisRun": calls, "restoredCheckpoint": restoration,
+              "portableCheckpointRecords": saved_checkpoint, "stateCounts": states,
               "holdById": holds, "inventoryCounts": plan_data["counts"],
               "integrationSnapshot": plan_data["snapshot"],
               "appIntegratedByOrchestrator": 0,
@@ -289,7 +391,7 @@ def main() -> None:
     p.add_argument("--input", type=Path, required=True)
     p.add_argument("--integrated-snapshot", type=Path)
     p.add_argument("--output", type=Path)
-    p.add_argument("--batch-size", type=int, default=100)
+    p.add_argument("--batch-size", type=int, default=500)
     p.add_argument("--workers", type=int, default=4)
     p.add_argument("--state", type=Path)
     p.add_argument("--staging", type=Path)
@@ -298,6 +400,8 @@ def main() -> None:
     p.add_argument("--worker-version", default="none")
     p.add_argument("--timeout", type=int, default=120)
     p.add_argument("--retry-hold", action="store_true")
+    p.add_argument("--checkpoint-in", type=Path)
+    p.add_argument("--checkpoint-out", type=Path)
     args = p.parse_args()
     data = json.loads(args.input.read_text(encoding="utf-8"))
     if args.mode == "inventory":
