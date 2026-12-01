@@ -18,7 +18,9 @@ App-Factory-Core@71dbfc8240643fa888536e238b71980f1bb3337a
   SHA, exact reusable paths, scope and exclusions. These are E1 source
   candidates, not certified donor or new Golden assertions.
 - Read-only GitHub Actions: fast-track-massivo-consumers.yml. It checks out
-  the Factory PR exact HEAD and **three immutable consumer commits**. Each
+  the Factory PR exact HEAD and **three immutable consumer commits**. The
+  pilot itself also runs `git rev-parse HEAD` and fails `--require-pinned-source`
+  if the checkout differs. Each
   source checkout is asserted with git rev-parse HEAD before source processing.
   Reports are GitHub artifacts, not commit or runtime changes.
 
@@ -37,9 +39,13 @@ assert faithful translations. World Days institutional intake donor retains
 its <=50 *research candidate* limit; these pilots instead inspect up to
 100 already authored independent records per batch.
 
-The Art Drift source metadata never becomes an English editorial story:
-all 100 sample source keys remain pending as long as no six-language authored
-drafts exist. A public-domain flag does not certify external image rights.
+**Updated 2026-12-01 (Fast Track 3.0):** Art Drift now has an app-bundled,
+100-record source-bound approved editorial pack in six locales. The pilot
+verifies Flutter asset registration, exact source-record SHA256 fingerprints,
+six short/detail fields and app-owned approval. Thus 100/100 are already
+structurally complete and **0 require regeneration in the pilot**, but this
+is not independent Core semantic QA or physical runtime verification.
+The source-only MISSING 100 finding below was an earlier, superseded audit. A public-domain flag does not certify external image rights.
 Art pilot tests ensure asset paths exist, but not authoritative rights
 verification, availability of remote image URLs or player/device runtime.
 The Qwen local model is NOT started by this pipeline.

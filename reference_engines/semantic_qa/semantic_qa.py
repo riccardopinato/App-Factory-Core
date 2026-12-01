@@ -26,7 +26,7 @@ import re
 import sys
 from urllib.request import Request, urlopen
 
-ENGINE_VERSION = "1.1.0"
+ENGINE_VERSION = "1.2.0"
 # Only this loopback endpoint is permitted for the optional local Qwen reviewer.
 LOCAL_OLLAMA_ENDPOINT = "http://127.0.0.1:11434/api/generate"
 LOCALES = ("en", "it", "es", "fr", "de", "pt", "pt-BR")
@@ -238,26 +238,42 @@ def review_one(entry: dict, locale: str, cfg: dict, cache: dict) -> dict:
     fingerprint = stable_hash({"engine": ENGINE_VERSION, "task": task,
                                "mode": cfg["provider"], "model": cfg["model"],
                                "digest": cfg.get("modelDigest", ""),
-                               "second": cfg["secondPass"]})
+                               "second": cfg["secondPass"],
+                               "riskOnly": cfg.get("riskOnly", False)})
     if cfg.get("cacheEnabled", True) and fingerprint in cache:
         result = dict(cache[fingerprint])
         return {**result, "id": entry["id"], "locale": locale, "cached": True}
     verdict = max(("PASS", *(item["severity"] for item in known)),
                   key=RISK_ORDER.get)
     checked = cfg["provider"] in ("openai", "ollama")
+    high_risk = (bool(known) or entry.get("context", {}).get("riskTier")
+                 in ("HIGH", "CRITICAL"))
+    needs_second = (cfg["secondPass"] and
+                    (not cfg.get("riskOnly", False) or high_risk))
+    actual_passes = 0
     findings = list(known)
     if checked:
         try:
             review = openai_review if cfg["provider"] == "openai" else ollama_review
             first = review(task, model=cfg["model"])
             passes = [first]
-            if cfg["secondPass"]:
+            actual_passes = 1
+            if needs_second:
                 passes.append(review(task, model=cfg["model"], second=True))
+                actual_passes = 2
             for response in passes:
                 if response["verdict"] not in RISK_ORDER:
                     raise ValueError("Unexpected reviewer verdict")
                 verdict = max((verdict, response["verdict"]), key=RISK_ORDER.get)
-                findings.extend(response["issues"])
+                for finding in response["issues"]:
+                    if (not isinstance(finding, dict) or
+                            finding.get("severity") not in ("REVIEW", "HOLD") or
+                            not all(isinstance(finding.get(key), str) for key in (
+                                "code", "field", "sourceEvidence", "targetEvidence",
+                                "suggestion"))):
+                        raise ValueError("Malformed model issue; review incomplete")
+                    verdict = max((verdict, finding["severity"]), key=RISK_ORDER.get)
+                    findings.append(finding)
             if any(p["verdict"] != passes[0]["verdict"] for p in passes[1:]):
                 verdict = max((verdict, "REVIEW"), key=RISK_ORDER.get)
                 findings.append(issue("REVIEWER_DISAGREEMENT", "REVIEW",
@@ -272,7 +288,9 @@ def review_one(entry: dict, locale: str, cfg: dict, cache: dict) -> dict:
         "HOLD" if verdict == "HOLD" else "OFFLINE_REVIEW_REQUIRED")
     result = {"id": entry["id"], "locale": locale, "state": state,
               "reviewType": "AI_SEMANTIC" if checked else "OFFLINE_ONLY",
-              "cached": False, "fingerprint": fingerprint, "findings": findings}
+              "cached": False, "fingerprint": fingerprint, "findings": findings,
+              "riskTier": "HIGH" if high_risk else "STANDARD",
+              "reviewPassesActuallyUsed": actual_passes}
     if cfg.get("cacheEnabled", True) and (checked or not any(
             x["code"] == "PROVIDER_ERROR" for x in findings)):
         cache[fingerprint] = {k: v for k, v in result.items() if k not in (
@@ -283,7 +301,8 @@ def review_one(entry: dict, locale: str, cfg: dict, cache: dict) -> dict:
 def audit(data: dict, *, provider: str = "offline", model: str = "",
           second_pass: bool = False, workers: int = 4, batch_size: int = 100,
           cache: dict | None = None, allow_external: bool = False,
-          allow_local: bool = False, model_digest: str = "") -> dict:
+          allow_local: bool = False, model_digest: str = "",
+          risk_second_pass: bool = False) -> dict:
     if data.get("schemaVersion") != 1 or not isinstance(data.get("records"), list):
         raise ValueError("Expected schemaVersion=1 with records array")
     source_locale, locales = data.get("sourceLocale"), data.get("targetLocales")
@@ -295,6 +314,8 @@ def audit(data: dict, *, provider: str = "offline", model: str = "",
         raise ValueError("Unsupported locale")
     if not 1 <= workers <= 16 or not 1 <= batch_size <= 1000:
         raise ValueError("workers must be 1..16 and batch-size 1..1000")
+    if second_pass and risk_second_pass:
+        raise ValueError("Choose all-record or risk-only second pass, not both")
     if provider not in ("offline", "openai", "ollama"):
         raise ValueError("Invalid provider")
     if provider == "openai" and (
@@ -315,7 +336,8 @@ def audit(data: dict, *, provider: str = "offline", model: str = "",
         raise ValueError("Duplicate canonical record id")
     cfg = {"adapter": data.get("adapter", "generic"), "sourceLocale": source_locale,
            "domainRubric": data.get("domainRubric", ""), "provider": provider,
-           "model": model, "secondPass": bool(second_pass),
+           "model": model, "secondPass": bool(second_pass or risk_second_pass),
+           "riskOnly": bool(risk_second_pass),
            "modelDigest": model_digest,
            "cacheEnabled": (provider != "ollama" or bool(model_digest))}
     store = cache if cache is not None else {}
@@ -339,6 +361,9 @@ def audit(data: dict, *, provider: str = "offline", model: str = "",
         "inputFingerprint": stable_hash(data),
         "comparisonCount": len(results), "batchSize": batch_size,
         "maxWorkers": workers, "cachedComparisons": sum(r["cached"] for r in results),
+        "modelReviewerPassesThisRun": sum(r.get("reviewPassesActuallyUsed", 0)
+                                         for r in results if not r["cached"]),
+        "highRiskComparisons": sum(r.get("riskTier") == "HIGH" for r in results),
         "counts": counts, "results": results,
         "modelDigestSuppliedNotAuthenticated": bool(model_digest) if provider == "ollama" else False,
         "cacheDisabledForMutableModelTag": provider == "ollama" and not bool(model_digest),
@@ -360,6 +385,7 @@ def main() -> int:
     p.add_argument("--allow-local", action="store_true")
     p.add_argument("--model-digest", default="")
     p.add_argument("--second-pass", action="store_true")
+    p.add_argument("--risk-second-pass", action="store_true")
     p.add_argument("--workers", type=int, default=4)
     p.add_argument("--batch-size", type=int, default=100)
     args = p.parse_args()
@@ -374,7 +400,8 @@ def main() -> int:
                    second_pass=args.second_pass, workers=args.workers,
                    batch_size=args.batch_size, cache=cache,
                    allow_external=args.allow_external,
-                   allow_local=args.allow_local, model_digest=args.model_digest)
+                   allow_local=args.allow_local, model_digest=args.model_digest,
+                   risk_second_pass=args.risk_second_pass)
     args.report.parent.mkdir(parents=True, exist_ok=True)
     args.report.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n",
                            encoding="utf-8")

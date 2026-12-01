@@ -85,6 +85,45 @@ class LocalSemanticQAContract(unittest.TestCase):
         self.assertEqual(store, {})
         self.assertEqual(report["results"][0]["findings"][-1]["code"], "PROVIDER_ERROR")
 
+    def test_risk_only_second_pass_saves_unnecessary_inference(self):
+        data = document(2)
+        data["records"][0]["context"]["riskTier"] = "HIGH"
+        verdict = {"verdict": "PASS", "issues": []}
+        with patch.object(semantic_qa, "ollama_review", return_value=verdict) as local:
+            report = semantic_qa.audit(data, provider="ollama",
+                                        model="qwen3:4b", allow_local=True,
+                                        model_digest="d" * 64, risk_second_pass=True)
+        self.assertEqual(local.call_count, 3)  # high risk twice, standard once
+        self.assertEqual(report["highRiskComparisons"], 1)
+        self.assertEqual(report["modelReviewerPassesThisRun"], 3)
+        self.assertEqual(report["certification"], "NOT_CERTIFIED")
+        with self.assertRaisesRegex(ValueError, "Choose"):
+            semantic_qa.audit(data, risk_second_pass=True, second_pass=True)
+
+    def test_model_pass_cannot_hide_reported_hold_finding(self):
+        finding = {"code": "BAD_NUMBERS", "severity": "HOLD",
+                   "field": "steps", "sourceEvidence": "Cook 3 min",
+                   "targetEvidence": "Cook 30 min", "suggestion": "Check source"}
+        with patch.object(semantic_qa, "ollama_review",
+                          return_value={"verdict": "PASS", "issues": [finding]}):
+            report = semantic_qa.audit(document(1), provider="ollama",
+                                        model="qwen3:4b", allow_local=True,
+                                        model_digest="e" * 64)
+        self.assertEqual(report["counts"], {"AI_REVIEW_HOLD": 1})
+        self.assertEqual(report["certification"], "NOT_CERTIFIED")
+
+    def test_bad_model_issue_never_counts_as_semantic_pass(self):
+        with patch.object(semantic_qa, "ollama_review",
+                          return_value={"verdict": "PASS", "issues": [
+                              {"code": "missing-other-required-fields",
+                               "severity": "HOLD"}]}):
+            report = semantic_qa.audit(document(1), provider="ollama",
+                                        model="qwen3:4b", allow_local=True,
+                                        model_digest="f" * 64)
+        self.assertEqual(report["counts"], {"OFFLINE_REVIEW_REQUIRED": 1})
+        self.assertFalse(report["semanticModelActuallyUsed"])
+
+
     def test_mutable_model_tag_source_edit_must_invalidate_results(self):
         good = json.dumps({"response": '{"verdict":"PASS","issues":[]}'})
         data = document(1)
