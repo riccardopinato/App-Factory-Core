@@ -96,6 +96,7 @@
 | `cmd_avanti_roadmap` | authority-execution, audit-roadmap, portfolio-commands, portfolio-operations | — |
 | `mockup_integration` | authority-execution, experience, interactive-mockup-review | app_shell_responsive_visual_qa |
 | `lean_engineering` | foundation-reuse, delivery-verification, lean-engineering | code_hygiene |
+| `cmd_fast_track_ia_massivo` | authority-execution, foundation-reuse, delivery-verification, portfolio-commands, lean-engineering | — |
 
 ## How to use this index
 

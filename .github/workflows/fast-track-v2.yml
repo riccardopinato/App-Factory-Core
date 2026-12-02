@@ -4,6 +4,7 @@ on:
     branches: [main]
     paths:
       - "reference_engines/fast_track/**"
+      - "reference_engines/semantic_qa/**"
       - ".github/workflows/fast-track-v2.yml"
   push:
     branches: [main]
@@ -22,6 +23,6 @@ jobs:
         with:
           persist-credentials: false
       - name: Syntax
-        run: python3 -m py_compile reference_engines/fast_track/fast_track_v2.py
-      - name: Batching, concurrent worker, cache, HOLD tests
-        run: python3 -m unittest discover -s reference_engines/fast_track -p 'test_fast_track_v2.py' -v
+        run: python3 -m py_compile reference_engines/fast_track/fast_track_v2.py reference_engines/fast_track/massive_orchestrator.py reference_engines/fast_track/test_massive_orchestrator.py reference_engines/fast_track/consumer_pilot.py reference_engines/fast_track/test_consumer_pilot.py reference_engines/semantic_qa/semantic_qa.py
+      - name: Batching, concurrent worker, cache, HOLD, checkpoint and fencing tests
+        run: python3 -m unittest discover -s reference_engines/fast_track -p 'test_*.py' -v

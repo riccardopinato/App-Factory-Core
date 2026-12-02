@@ -19,7 +19,10 @@ import re
 import subprocess
 import tempfile
 
-VERSION = "2.0.0"
+VERSION = "2.1.0"
+# Worker payloads remain small; 500/1000-ID logical cohorts are planned separately.
+MAX_WORKER_BATCH = 100
+MAX_WORKERS = 16
 READY = "STAGED_PENDING_DOMAIN_QA"
 HELD = "HOLD"
 ID_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9._:-]{0,127}\Z")
@@ -31,8 +34,8 @@ def fingerprint(value: object) -> str:
 
 
 def batches(items: list[dict], size: int = 100) -> list[list[dict]]:
-    if size < 1 or size > 100:
-        raise ValueError("batch must contain 1..100 independent IDs")
+    if size < 1 or size > MAX_WORKER_BATCH:
+        raise ValueError("worker batch must contain 1..100 independent IDs")
     return [items[i:i + size] for i in range(0, len(items), size)]
 
 
@@ -139,8 +142,8 @@ def run(data: dict, cache: dict, command: list[str] | None,
         worker_version: str, batch_size: int = 100, workers: int = 4,
         timeout: int = 120) -> tuple[dict, dict, list[dict]]:
     inputs, locales = validate_input(data)
-    if workers < 1 or workers > 8:
-        raise ValueError("workers outside allowed 1..8")
+    if workers < 1 or workers > MAX_WORKERS:
+        raise ValueError("workers outside allowed 1..16")
     if timeout < 1:
         raise ValueError("timeout must be positive")
     cache = dict(cache)
