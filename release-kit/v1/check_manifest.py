@@ -23,6 +23,11 @@ FEATURES = ("accounts", "ads", "in_app_purchases", "cloud_sync",
 DOCS = ("privacy_in_app", "data_inventory", "release_checklist", "store_listing")
 
 
+def reject_unknown(obj, allowed, where, failures):
+    for key in sorted(set(obj) - set(allowed)):
+        failures.append(f"Unexpected {where} field: {key}")
+
+
 def https(value):
     parsed = urlparse(value) if isinstance(value, str) else None
     return bool(parsed and parsed.scheme == "https" and parsed.netloc and
@@ -44,23 +49,28 @@ def check(manifest_path):
         return [f"Cannot read JSON manifest: {err}"], []
     if not isinstance(payload, dict):
         return ["Manifest must be an object"], []
+    reject_unknown(payload, ("release_kit_version", "app", "capabilities",
+                             "links", "documents", "gates"), "manifest", failures)
     if payload.get("release_kit_version") != 1:
         failures.append("release_kit_version must be 1")
     app = payload.get("app")
     if not isinstance(app, dict):
         app = {}
         failures.append("app must be an object")
+    reject_unknown(app, ("name", "repository", "platform", "framework",
+                         "application_id"), "app", failures)
     for key in ("name", "repository", "platform", "application_id"):
         if not isinstance(app.get(key), str) or not app[key].strip():
             failures.append(f"app.{key} must be a nonempty string")
     if app.get("platform") != "android":
         failures.append("v1 supports android only; extend contract before iOS/web")
-    if app.get("framework") not in {"flutter", "kotlin"}:
+    if not isinstance(app.get("framework"), str) or app["framework"] not in {"flutter", "kotlin"}:
         failures.append("app.framework must be flutter or kotlin")
     capabilities = payload.get("capabilities")
     if not isinstance(capabilities, dict):
         capabilities = {}
         failures.append("capabilities must be an object")
+    reject_unknown(capabilities, FEATURES, "capabilities", failures)
     for feature in FEATURES:
         if type(capabilities.get(feature)) is not bool:
             failures.append(f"capabilities.{feature} must be a boolean")
@@ -68,6 +78,10 @@ def check(manifest_path):
     if not isinstance(links, dict):
         links = {}
         failures.append("links must be an object")
+    reject_unknown(links, ("privacy_policy", "support", "account_deletion"),
+                   "links", failures)
+    if "account_deletion" not in links:
+        failures.append("links.account_deletion must exist (null if no accounts)")
     for key in ("privacy_policy", "support"):
         if not https(links.get(key)):
             failures.append(f"links.{key} must be a real HTTPS URL")
@@ -80,6 +94,7 @@ def check(manifest_path):
     if not isinstance(documents, dict):
         documents = {}
         failures.append("documents must be an object")
+    reject_unknown(documents, DOCS, "documents", failures)
     repository_root = manifest_path.parent.parent
     for key in DOCS:
         path = documents.get(key)
@@ -102,8 +117,9 @@ def check(manifest_path):
         if not isinstance(gate, dict):
             failures.append(f"gates.{name} must be an object")
             continue
+        reject_unknown(gate, ("status", "evidence"), "gates." + name, failures)
         status = gate.get("status")
-        if status not in STATES:
+        if not isinstance(status, str) or status not in STATES:
             failures.append(f"gates.{name}.status invalid")
             continue
         applies = name in REQUIRED or capabilities.get(CONDITIONAL.get(name)) is True
@@ -111,6 +127,8 @@ def check(manifest_path):
             failures.append(f"gates.{name} cannot be NOT_APPLICABLE")
         if not applies and status != "NOT_APPLICABLE":
             failures.append(f"gates.{name} must be NOT_APPLICABLE when feature is false")
+        if "evidence" not in gate:
+            failures.append(f"gates.{name}.evidence required even if inapplicable")
         evidence = gate.get("evidence", [])
         if not isinstance(evidence, list) or not all(isinstance(s, str) and s.strip() for s in evidence):
             failures.append(f"gates.{name}.evidence must be a list of nonempty references")
