@@ -19,7 +19,7 @@ Roles:
 1. Inspect the app's current Product Bible, manifests, SDKs, source and release documents. Reuse rather than replace already working privacy screens, billing/consent flows and store assets.
 2. Copy the example shape from the pilot app (riccardopinato/180FlipCharge/release-kit/manifest.json) or create a new manifest conforming to manifest.schema.json.
 3. Populate feature flags as DECLARATIONS, not verified claims. For a conditional module that is absent use NOT_APPLICABLE only when its feature flag is false.
-4. Link current documentation and the real public HTTPS privacy URL; put unknown review results under NOT_VERIFIED (or BLOCKED with reason).
+4. Link current documents and genuinely published URLs when known. If a link or in-app document is not yet available, use explicit JSON `null` with the corresponding gate `NOT_VERIFIED`/`BLOCKED`; never insert a dummy public URL. Required keys must remain present. A PASS requires its linked URL/document to exist and non-empty evidence; the checker does not verify the legal or runtime truth of those references.
 5. Run from a checkout of this Core repository:
    python3 release-kit/v1/check_manifest.py /path/to/app/release-kit/manifest.json
 6. Run --require-ready only as a completeness preflight. Even an all-PASS manifest is NOT Play certification: verify evidence, exact AAB, device runs and Play Console separately.
@@ -46,3 +46,7 @@ Related authorities: golden/release/GOLDEN_RELEASE_REALITY_PHYSICAL_VALIDATION_v
 Official references:
 - https://support.google.com/googleplay/android-developer/answer/10144311
 - https://support.google.com/googleplay/android-developer/answer/10787469
+
+## Unresolved inputs (v1 compatible extension)
+
+`links.privacy_policy`, `links.support`, `links.account_deletion`, and every `documents.*` reference may be JSON `null` when they do not yet exist. This is a declared gap, not acceptance. `--require-ready` still fails for applicable gates without PASS and evidence. Do not treat GitHub source documentation as a published user-facing privacy policy. All existing non-null v1 manifests remain valid.
