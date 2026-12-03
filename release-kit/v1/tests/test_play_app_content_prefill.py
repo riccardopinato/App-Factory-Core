@@ -51,7 +51,7 @@ class PlayAppContentDrafts(unittest.TestCase):
         for item in ("Purchase history", "AdMob", "UMP", "Play Billing"):
             self.assertIn(item, self.providers)
         self.assertIn("NON INVIATA A GOOGLE", self.prefill)
-        self.assertIn("NON INVIATE", self.providers.upper() if "NON INVIATE" in self.providers.upper() else "NON INVIATE")
+        self.assertIn("non compila Google Play Console", self.providers)
 
     def test_store_title_short_and_full_are_within_play_limits(self):
         # The character counts next to each heading are audited independently.
