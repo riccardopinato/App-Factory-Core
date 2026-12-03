@@ -110,3 +110,6 @@ jobs:
         run: |
           python3 -m compileall -q capability/fasttrack4
           python3 -m unittest discover -s capability/fasttrack4 -p 'test_fasttrack4_*.py' -v
+
+      - name: Factory Release Kit v1 — fail-closed static manifest tests
+        run: python3 -m unittest discover -s release-kit/v1/tests -p 'test_*.py' -v
