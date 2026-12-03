@@ -137,6 +137,51 @@ class ManifestTests(unittest.TestCase):
         self.assertIn("HTTPS", result.stderr)
         self.assertNotIn("Traceback", result.stderr)
 
+    def test_explicit_missing_links_are_pending_not_fake(self):
+        self.data["links"]["privacy_policy"] = None
+        self.data["links"]["support"] = None
+        result = self.run_check()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("NOT READY", result.stdout)
+        self.assertEqual(self.run_check("--require-ready").returncode, 1)
+
+    def test_explicit_null_documents_pending(self):
+        self.data["documents"]["privacy_in_app"] = None
+        self.data["documents"]["store_listing"] = None
+        self.assertEqual(self.run_check().returncode, 0)
+
+    def test_pass_requires_privacy_url(self):
+        self.data["links"]["privacy_policy"] = None
+        self.data["gates"]["privacy_public"] = {
+            "status": "PASS", "evidence": ["case-123"]
+        }
+        result = self.run_check()
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("requires links.privacy_policy", result.stderr)
+
+    def test_pass_requires_in_app_source(self):
+        self.data["documents"]["privacy_in_app"] = None
+        self.data["gates"]["privacy_in_app"] = {
+            "status": "PASS", "evidence": ["case-123"]
+        }
+        result = self.run_check()
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("requires documents.privacy_in_app", result.stderr)
+
+    def test_conditional_account_deletion_missing_is_pending(self):
+        self.data["capabilities"]["accounts"] = True
+        self.data["links"]["account_deletion"] = None
+        self.data["gates"]["account_deletion"]["status"] = "NOT_VERIFIED"
+        result = self.run_check()
+        self.assertEqual(result.returncode, 0)
+        self.assertIn("account_deletion=NOT_VERIFIED", result.stdout)
+
+    def test_missing_link_key_still_invalid(self):
+        del self.data["links"]["support"]
+        result = self.run_check()
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("links.support must exist", result.stderr)
+
 
 if __name__ == "__main__":
     unittest.main()

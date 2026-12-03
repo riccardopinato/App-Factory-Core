@@ -88,16 +88,11 @@ def check(manifest_path):
         failures.append("links must be an object")
     reject_unknown(links, ("privacy_policy", "support", "account_deletion"),
                    "links", failures)
-    if "account_deletion" not in links:
-        failures.append("links.account_deletion must exist (null if no accounts)")
-    for key in ("privacy_policy", "support"):
-        if not https(links.get(key)):
-            failures.append(f"links.{key} must be a real HTTPS URL")
-    deletion = links.get("account_deletion")
-    if capabilities.get("accounts") is True and not https(deletion):
-        failures.append("accounts require links.account_deletion HTTPS URL")
-    if deletion is not None and not https(deletion):
-        failures.append("links.account_deletion must be HTTPS or null")
+    for key in ("privacy_policy", "support", "account_deletion"):
+        if key not in links:
+            failures.append(f"links.{key} must exist (null if unresolved)")
+        elif links[key] is not None and not https(links[key]):
+            failures.append(f"links.{key} must be HTTPS or null")
     documents = payload.get("documents")
     if not isinstance(documents, dict):
         documents = {}
@@ -106,10 +101,13 @@ def check(manifest_path):
     repository_root = manifest_path.parent.parent
     for key in DOCS:
         path = documents.get(key)
-        if not relative_file(path):
-            failures.append(f"documents.{key} must be a repo-relative file path")
-        elif not (repository_root / path).is_file():
-            failures.append(f"documents.{key} file not found: {path}")
+        if key not in documents:
+            failures.append(f"documents.{key} must exist (null if unavailable)")
+        elif path is not None:
+            if not relative_file(path):
+                failures.append(f"documents.{key} must be a repo-relative file path or null")
+            elif not (repository_root / path).is_file():
+                failures.append(f"documents.{key} file not found: {path}")
     gates = payload.get("gates")
     if not isinstance(gates, dict):
         gates = {}
@@ -142,6 +140,19 @@ def check(manifest_path):
             failures.append(f"gates.{name}.evidence must be a list of nonempty references")
         if status == "PASS" and not evidence:
             failures.append(f"gates.{name} PASS requires evidence references")
+        # A missing destination or source document may remain unresolved, not PASS.
+        required_link = {"privacy_public": "privacy_policy",
+                         "support_contact": "support",
+                         "account_deletion": "account_deletion"}.get(name)
+        required_doc = {"privacy_in_app": "privacy_in_app",
+                        "data_safety": "data_inventory",
+                        "store_listing": "store_listing",
+                        "signed_release": "release_checklist"}.get(name)
+        if applies and status == "PASS":
+            if required_link and not https(links.get(required_link)):
+                failures.append(f"gates.{name} PASS requires links.{required_link}")
+            if required_doc and not relative_file(documents.get(required_doc)):
+                failures.append(f"gates.{name} PASS requires documents.{required_doc}")
         if applies and status != "PASS":
             pending.append(f"{name}={status}")
     return failures, pending
