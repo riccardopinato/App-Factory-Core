@@ -42,3 +42,30 @@ TasteAI official AGP manifest merger and runtime classpath have been collected i
 Policy references: [Google Play Data safety](https://support.google.com/googleplay/android-developer/answer/10787469), [all files access](https://support.google.com/googleplay/android-developer/answer/10467955), [Android selected photos](https://developer.android.com/about/versions/14/changes/partial-photo-video-access). Vendor policy approval is separate from application source review.
 
 **Evidence discipline:** same-source CI PASS does not certify runtime; different commit/build/variant -> different artifact identity. SHA-256 values above were recomputed from actual ZIP APK/AAB members, not merely copied from CI text files.
+
+
+## Verified 2026-12-04 closure — supersedes older pending-status statements above
+
+**Factory source pinned for this continuation:** `a4f737391aea6addbc30a6da413d6685c9e37bc0` (Master v27, Golden Index v31). Earlier entries remain historical observations; the final outcome is below. This update is **evidence-only**, not a Play production release.
+
+### Android Omni Cleaner — new exact main artifact
+
+- Main source: `59bbe00dd50e03b589b3826d545c1cd5fb3d5aae` ([PR #96](https://github.com/riccardopinato/Android-Omni-Cleaner/pull/96) merged). **Postmerge [Android CI 47223053670](https://github.com/riccardopinato/Android-Omni-Cleaner/actions/runs/47223053670) PASS**: full main Gradle verification, Phase 3 evidence capture and artifact upload all completed successfully.
+- Immutable workflow artifact: `OmniCleaner-phase3-qa-59bbe00dd50e03b589b3826d545c1cd5fb3d5aae` (GitHub artifact ID `15784265509`). Source and workflow SHAs match main in `PROVENANCE.txt`; `variant=release-unsigned-QA-ads-not-production` and `signing=NOT_VERIFIED`.
+- APK `OmniCleaner-UNSIGNED-QA.apk`: SHA-256 `c451fc07fc697543d6b400946d841b4f11de7942b1817fe82023e451335a0baa`, **4,977,594 bytes**.
+- AAB `OmniCleaner-UNSIGNED-QA.aab`: SHA-256 `e67d466702f4e86111eac00dc77cc7e964229a152a1cbeb23cf817f47385517d`, **10,057,607 bytes**.
+- **18 APK `uses-permission` names**, recomputed from actual workflow `APK_PERMISSIONS.txt`. Main AGP merger confirms `MANAGE_EXTERNAL_STORAGE` and `READ_MEDIA_VISUAL_USER_SELECTED` originate in the application manifest; `AD_ID` and ad-services permissions from `com.google.android.gms:play-services-ads-api:25.5.0`; `BILLING` from `com.android.billingclient:billing:9.1.0`; dynamic receiver permission from `androidx.core:core:1.18.0`.
+- Source review of `BentoScanRuntime.kt`: user-enqueued filesystem scan foreground service has `dataSync` type, no `BOOT_COMPLETED` launch and an `onTimeout` callback that interrupts the scanner and stops service. These are **source-only** observations, not proof on Android 15/16 hardware or proof of permission declaration approval. Android's `dataSync` budget and timeout must be tested on-device.
+- Prior PR-head APK `5dd58ce8...` is historical and **must not** be presented as the current main APK. **Unsigned QA artifacts cannot be treated as installable, production-signed release evidence.**
+
+### Other apps / concurrent-source boundary
+
+- App Factory Core [PR #172](https://github.com/riccardopinato/App-Factory-Core/pull/172) merged at `a4f737391aea6addbc30a6da413d6685c9e37bc0`; exact PR CI and postmerge [main validation 47223573246](https://github.com/riccardopinato/App-Factory-Core/actions/runs/47223573246) **PASS**.
+- Battery Guard `86666e9678ecd2765283d263f05b0190b3b9afb1`, TasteAI `3f9cd5d7abfe477f828396ae1dd99c4450b31923` and Rotate 180° `7de721f33b3013d19c48d20ee719988f232a90c8` remain the inspected main source SHAs with previous PASS evidence; their computed artifact hashes are in the table above.
+- **Send to PC is maintained in a separate chat and remains READ-ONLY in this workstream.** Its GitHub `main` advanced to `2ddff373dacd0150f0eda792fdf4d70ee26d8986` after the older `f143d19...` evidence. The 9 permissions and older APK hash above apply **only to the historical `f143d19...` build**, not to the new Send to PC main. No Send to PC source, workflow or manifest was modified by this continuation.
+
+### Current release verdict / next verification
+
+**CI/source evidence complete for this 4-app scoped snapshot; Store Ready NOT_VERIFIED (5/5), Play Data safety NOT_VERIFIED (5/5).** No production release signature or external Play permission approval is inferred. Continue with the [exact-artifact physical QA runbook](PHASE3_PHYSICAL_VALIDATION_RUNBOOK_2026-12-04.md) for the four apps in scope. Send to PC's physical/runtime work belongs to its separate chat.
+
+Current policy references: [Google Play All-files access](https://support.google.com/googleplay/android-developer/answer/10467955), [Play Data safety and SDK responsibility](https://support.google.com/googleplay/android-developer/answer/10787469), [Android foreground-service types](https://developer.android.com/develop/background-work/services/fgs/service-types), [Android 15 foreground-service timeouts](https://developer.android.com/develop/background-work/services/fgs/timeout).
