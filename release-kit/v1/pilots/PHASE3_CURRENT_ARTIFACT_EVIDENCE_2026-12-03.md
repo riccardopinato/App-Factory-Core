@@ -83,3 +83,30 @@ squash-merged.
 Sources: [Google Play Data safety](https://support.google.com/googleplay/android-developer/answer/10787469),
 [Android manifest merger](https://developer.android.com/build/manage-manifests),
 [Google Play all-files access](https://support.google.com/googleplay/android-developer/answer/10467955).
+
+## Integration reconciliation (snapshot 2026-12-03 22:47 UTC)
+
+- Core tooling PR #170 merged: `d7da721efa63245cb10db13458823af503ee0c73`,
+  post-merge exact-main CI PASS.
+- Send to PC #39 merged: `f143d19beddaa214dcd97077c48b8d2a104fe287`,
+  [main CI 47219273014](https://github.com/riccardopinato/Send-to-pc/actions/runs/47219273014) PASS.
+- Rotate 180° #23 merged: `7de721f33b3013d19c48d20ee719988f232a90c8`,
+  [main CI 47219565311](https://github.com/riccardopinato/180FlipCharge/actions/runs/47219565311) PASS.
+- TasteAI #13 merged: `3f9cd5d7abfe477f828396ae1dd99c4450b31923`,
+  [main CI 47219835376](https://github.com/riccardopinato/TasteAI/actions/runs/47219835376)
+  pending/in progress at observation; PR-head QA artifact is **not** main's APK.
+- Battery Guard #20 merged: `86666e9678ecd2765283d263f05b0190b3b9afb1`,
+  [main CI 47220655560](https://github.com/riccardopinato/Battery_Guard/actions/runs/47220655560)
+  in progress; the older source `cc323191...` APK is no longer exact current-main.
+- Omni Cleaner #95 merged: `746463000c01177ffd815a7cf31d84d1236a367f`.
+  **Post-merge main CI 47220531399 FAIL:** Phase 3 collector attempted to read
+  release APK before main-only Gradle assembly. PR CI had an earlier build step,
+  which explains the branch-specific failure; **not** a permissions/Gradle feature failure.
+  [Hotfix PR #96](https://github.com/riccardopinato/Android-Omni-Cleaner/pull/96)
+  reorders the main-only build before evidence collection. Its exact-head CI and
+  post-merge main CI must pass before this issue can be called resolved.
+
+**Immutable source warning:** This report captures observations at the exact
+listed SHAs and workflow runs. Subsequent squash merges and rebuilds invalidate
+any claim that a previous APK checksum represents current `main`. Production
+signing, SDK data flows, physical QA and Play Data safety remain NOT_VERIFIED.
