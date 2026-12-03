@@ -80,6 +80,44 @@ class ManifestTests(unittest.TestCase):
         self.data["documents"]["data_inventory"] = "docs/nonexistent.md"
         self.assertEqual(self.run_check().returncode, 2)
 
+    def test_missing_nullable_account_deletion_key_rejected(self):
+        del self.data["links"]["account_deletion"]
+        result = self.run_check()
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("account_deletion must exist", result.stderr)
+
+    def test_missing_evidence_in_inapplicable_gate_rejected(self):
+        del self.data["gates"]["ads_consent"]["evidence"]
+        result = self.run_check()
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("evidence required", result.stderr)
+
+    def test_unknown_top_level_property_rejected(self):
+        self.data["surprise"] = True
+        result = self.run_check()
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("Unexpected manifest field", result.stderr)
+
+    def test_unknown_nested_property_rejected(self):
+        self.data["app"]["unreviewed"] = True
+        result = self.run_check()
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("Unexpected app field", result.stderr)
+
+    def test_array_gate_status_is_invalid_not_pending(self):
+        self.data["gates"]["signed_release"]["status"] = ["PASS"]
+        result = self.run_check("--require-ready")
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("status invalid", result.stderr)
+        self.assertNotIn("Traceback", result.stderr)
+
+    def test_array_framework_is_invalid_not_exception(self):
+        self.data["app"]["framework"] = ["kotlin"]
+        result = self.run_check()
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("app.framework", result.stderr)
+        self.assertNotIn("Traceback", result.stderr)
+
 
 if __name__ == "__main__":
     unittest.main()
