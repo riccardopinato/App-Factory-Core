@@ -1,0 +1,240 @@
+{
+  "schema_version": 1,
+  "portal": "App Factory — Legal Portal",
+  "release_status": "STAGING_ONLY",
+  "factory_baseline": "b2ccbf651e27dcd27055e1bde00853df1e972a10",
+  "apps": [
+    {
+      "slug": "rotate-180",
+      "name": "Rotate 180°",
+      "repository": "riccardopinato/180FlipCharge",
+      "commit": "05efa9b4876f5fb681317451d6097ff5a72fba52",
+      "source": "app/src/main/java/com/flipcharge/app/PrivacyPolicyActivity.kt",
+      "package_id": "com.flipcharge.app",
+      "sections": [
+        {
+          "heading": "Finalità e dati locali",
+          "paragraphs": [
+            "La documentazione dell'app descrive una utility che gestisce l'orientamento dello schermo. Sul dispositivo sono usate preferenze di rotazione, eccezioni per le app, lingua e stato del servizio e della ricarica."
+          ]
+        },
+        {
+          "heading": "Permessi Android",
+          "paragraphs": [
+            "Le funzioni documentate comprendono overlay, accesso facoltativo ai dati d'uso per le eccezioni, notifiche, servizio in primo piano e ripristino dei controlli dopo riavvio."
+          ]
+        },
+        {
+          "heading": "Trasmissione e servizi esterni",
+          "paragraphs": [
+            "Il documento privacy integrato nell'app non riporta account né SDK pubblicitari nel perimetro esaminato. L'effettivo comportamento del bundle finale e di eventuali dipendenze deve essere ricontrollato prima di pubblicare una dichiarazione definitiva."
+          ]
+        },
+        {
+          "heading": "Conservazione e backup",
+          "paragraphs": [
+            "Le preferenze restano memorizzate sul dispositivo. L'inventario Data safety storico segnala che il backup Android può coinvolgere preferenze: modalità di ripristino e cancellazione devono essere verificate sull'artefatto destinato alla distribuzione."
+          ]
+        }
+      ],
+      "open_gates": [
+        "Identità legale del titolare e contatto effettivo",
+        "Verifica dati d'uso, elenco app e flussi di backup nell'AAB finale",
+        "Verifica HTTP dell'informativa Vercel già documentata e allineamento con il testo in-app",
+        "Data safety e verifiche su dispositivo"
+      ],
+      "state": "DRAFT_NOT_PUBLISHABLE",
+      "legal_operator": null,
+      "privacy_contact": null,
+      "effective_date": null,
+      "review_reference": null,
+      "publication_url": null
+    },
+    {
+      "slug": "send-to-pc",
+      "name": "Send to PC",
+      "repository": "riccardopinato/Send-to-pc",
+      "commit": "f89ef6ddb4e72178c39345e9c0c51854337074f9",
+      "source": "PRIVACY.md",
+      "package_id": "com.riccardopinato.inviaalpc",
+      "sections": [
+        {
+          "heading": "Trasferimenti sulla rete locale",
+          "paragraphs": [
+            "Secondo la documentazione tecnica, l'app trasferisce file, fotografie, testi e link tra telefono e browser del PC sulla rete locale, senza un cloud proprietario per i contenuti. La sorgente dalla v1.20 prevede TLS 1.2/1.3 e un certificato locale self-signed con impronta SHA-256 visibile."
+          ]
+        },
+        {
+          "heading": "Pubblicità e consenso",
+          "paragraphs": [
+            "Sono documentati Google AdMob e UMP. I relativi SDK possono usare connessioni Internet separate dal trasferimento locale e trattare identificatori, dati diagnostici e interazioni secondo la configurazione reale di rilascio."
+          ]
+        },
+        {
+          "heading": "Dati memorizzati",
+          "paragraphs": [
+            "La documentazione elenca cronologia dei trasferimenti, preferenze e informazioni sui PC fidati, con controlli per eliminare cronologia e revocare dispositivi fidati."
+          ]
+        },
+        {
+          "heading": "Permessi e servizi",
+          "paragraphs": [
+            "La rete serve al collegamento LAN e, se configurati, ai servizi pubblicitari. Il trasferimento usa un servizio in primo piano durante le sessioni attive. L'app non richiede un account."
+          ]
+        }
+      ],
+      "open_gates": [
+        "Verifica fisica HTTPS LAN/fingerprint e assenza di payload HTTP sul bundle finale",
+        "Contatto privacy/supporto e pagina pubblica effettivamente raggiungibile",
+        "Inventario SDK AdMob/UMP e dichiarazione Data safety finale",
+        "Prove browser, consenso, rete e aggiornamento installato"
+      ],
+      "state": "DRAFT_NOT_PUBLISHABLE",
+      "legal_operator": null,
+      "privacy_contact": null,
+      "effective_date": null,
+      "review_reference": null,
+      "publication_url": null
+    },
+    {
+      "slug": "battery-guard",
+      "name": "Battery Guard",
+      "repository": "riccardopinato/Battery_Guard",
+      "commit": "557652aebd2b8fa9cf8517ea1e094bb654adc197",
+      "source": "PRIVACY_POLICY.md",
+      "package_id": "com.riccardopinato.batteryguard",
+      "sections": [
+        {
+          "heading": "Misure della batteria",
+          "paragraphs": [
+            "L'app usa sul dispositivo livello di carica, stato di ricarica e, quando Android li rende disponibili, corrente, tensione, temperatura e altri parametri. Storia delle sessioni, test Charge Doctor, stime Battery Health Lab e preferenze sono documentati come dati locali."
+          ]
+        },
+        {
+          "heading": "Pubblicità e acquisti",
+          "paragraphs": [
+            "La versione gratuita può usare Google AdMob e il consenso UMP. Battery Guard Pro è documentato come acquisto una tantum tramite Google Play, con cache locale dell'abilitazione e ripristino della proprietà. La verifica affidabile dei purchase token resta un requisito non completato."
+          ]
+        },
+        {
+          "heading": "Ricerca volontaria di informazioni sul dispositivo",
+          "paragraphs": [
+            "La documentazione Data safety della v1.8 descrive una ricerca opzionale online delle specifiche: il modello Android può essere inviato a servizi esterni quando l'utente avvia esplicitamente la funzione. Non va descritto il prodotto come completamente privo di rete."
+          ]
+        },
+        {
+          "heading": "Backup e monitoraggio",
+          "paragraphs": [
+            "La documentazione descrive Auto Backup disattivato e regole che escludono dati dell'app dai backup. Un servizio foreground supporta il monitoraggio della batteria e le notifiche; il suo comportamento va verificato su dispositivi reali."
+          ]
+        }
+      ],
+      "open_gates": [
+        "Contatto e privacy policy HTTPS pubblica",
+        "Verifica provider del lookup specifiche e disclosure effettiva",
+        "Verifica acquisti Play sul backend affidabile e test Premium",
+        "Consenso UMP e autorizzazione FGS specialUse",
+        "Data safety e QA fisica Samsung/Xiaomi"
+      ],
+      "state": "DRAFT_NOT_PUBLISHABLE",
+      "legal_operator": null,
+      "privacy_contact": null,
+      "effective_date": null,
+      "review_reference": null,
+      "publication_url": null
+    },
+    {
+      "slug": "android-omni-cleaner",
+      "name": "Android Omni Cleaner",
+      "repository": "riccardopinato/Android-Omni-Cleaner",
+      "commit": "a8011698684139dd73b2c9f13a42cd3524b0167b",
+      "source": "PRIVACY_POLICY.md",
+      "package_id": "com.riccardopinato.omnicleaner",
+      "sections": [
+        {
+          "heading": "Analisi dei file sul dispositivo",
+          "paragraphs": [
+            "La bozza sorgente descrive l'analisi locale di percorsi, dimensioni, date, hash di duplicati, metadata MediaStore ed EXIF. La pulizia richiede revisione dell'utente e non deve essere descritta come rimozione automatica garantita."
+          ]
+        },
+        {
+          "heading": "Permessi sensibili",
+          "paragraphs": [
+            "La modalità Deep Cleaning può chiedere facoltativamente l'accesso a tutti i file quando necessario. Sono documentati anche i permessi per foto e video e l'uso del Cestino Android per i media selezionati."
+          ]
+        },
+        {
+          "heading": "Conservazione e Safe Trash",
+          "paragraphs": [
+            "Safe Trash può conservare copie recuperabili in memoria condivisa nascosta, che possono sopravvivere a disinstallazione e reinstallazione. Tali dati occupano spazio fino a ripristino o eliminazione definitiva; non equivalgono a backup cloud."
+          ]
+        },
+        {
+          "heading": "Pubblicità e acquisti",
+          "paragraphs": [
+            "Le integrazioni documentate comprendono Google Mobile Ads, UMP e Billing Google Play per Premium. Il comportamento reale di consenso, concessione Premium, revoche e assenza di pubblicità per utenti Premium richiede prove su build e provider finali."
+          ]
+        }
+      ],
+      "open_gates": [
+        "Nome legale del titolare, email e data di efficacia ancora mancanti nella bozza",
+        "Dichiarazione e approvazione MANAGE_EXTERNAL_STORAGE se applicabile",
+        "Verifica privacy degli SDK Google e Data safety sull'AAB finale",
+        "QA Safe Trash e cancellazioni, identità di firma RC2, Play Internal Testing"
+      ],
+      "state": "DRAFT_NOT_PUBLISHABLE",
+      "legal_operator": null,
+      "privacy_contact": null,
+      "effective_date": null,
+      "review_reference": null,
+      "publication_url": null
+    },
+    {
+      "slug": "tasteai",
+      "name": "TasteAI",
+      "repository": "riccardopinato/TasteAI",
+      "commit": "7127b4c4cb857ddf116856aff0d2db0da564afb0",
+      "source": "docs/PRIVACY_ARCHITECTURE.md",
+      "package_id": "com.riccardopinato.tasteai",
+      "sections": [
+        {
+          "heading": "Ricette e dati locali",
+          "paragraphs": [
+            "Catalogo ricette, ricerca, preferiti, impostazioni e funzioni Anti-Waste sono descritti come utilizzabili senza account. Il core non richiede un modello di IA cloud e non include pesi LLM nella base dell'app."
+          ]
+        },
+        {
+          "heading": "Accesso Google e backup opzionale",
+          "paragraphs": [
+            "Quando configurato, Google Sign-In è facoltativo. Un backup richiesto dall'utente può utilizzare l'area riservata dell'app su Google Drive e includere ID delle ricette preferite, preferenze di unità e lingua e timestamp."
+          ]
+        },
+        {
+          "heading": "Acquisti e SDK",
+          "paragraphs": [
+            "TasteAI Plus utilizza RevenueCat quando è configurata la relativa chiave SDK. Stato degli abbonamenti o altri prodotti dipende da configurazione ed evidenza del negozio: la bozza non è prova di offerte o prezzi attivi."
+          ]
+        },
+        {
+          "heading": "Dati, cancellazione e supporto",
+          "paragraphs": [
+            "Prima della pubblicazione occorre chiarire il ruolo di Google Sign-In rispetto agli account dell'app, documentare dati e trattamenti degli SDK, modalità di eliminazione dei backup remoti e recapiti privacy effettivi."
+          ]
+        }
+      ],
+      "open_gates": [
+        "Informativa pubblica e titolare/contatto effettivo",
+        "Classificazione account ed eventuale cancellazione account/dati",
+        "Verifica privacy del backup Drive e SDK RevenueCat",
+        "Configurazione OAuth, pagamenti, QA e Data safety finale",
+        "Scheda Play Store ancora non documentata"
+      ],
+      "state": "DRAFT_NOT_PUBLISHABLE",
+      "legal_operator": null,
+      "privacy_contact": null,
+      "effective_date": null,
+      "review_reference": null,
+      "publication_url": null
+    }
+  ]
+}
