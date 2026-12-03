@@ -44,3 +44,37 @@ Documentation: [Google Play Data safety](https://support.google.com/googleplay/a
 ## Five-app pilot
 
 See [Phase 3 source baseline](pilots/PHASE3_SOURCE_BASELINE_2026-12-03.md). This is a risk-triage record only. AppLab remains owner of exact-artifact, physical-runtime and release certification evidence. No published policy, Console field or app manifest is changed by this tool.
+
+## Phase 3.1 — permission origin correlation (candidate)
+
+The read-only `attribute_manifest_permissions.py` correlates the **literal** official Android
+`aapt2 dump permissions` results with variant-specific AGP manifest merger decision
+entries. It never guesses an SDK origin or equates manifest permissions with data collection.
+Android documents the merger decision report at
+`app/build/outputs/logs/manifest-merger-<variant>-report.txt`.
+
+```bash
+python3 release-kit/v1/attribute_manifest_permissions.py \
+  --apk /path/to/EXACT.apk --aapt2 /path/to/aapt2 \
+  --merger-report /path/to/manifest-merger-release-report.txt \
+  --variant release --source-sha VERIFIED_40_HEX_SHA \
+  --output /tmp/permission-origin.json
+```
+
+For offline triage without the Android SDK, replace `--apk` with
+`--permissions-dump /path/to/APK_PERMISSIONS.txt`. This explicitly reports
+`AAPT2_TEXT_ONLY` and **does not** hash or bind the source APK. Supply the actual
+APK when possible, and verify CI `PROVENANCE.txt`, run/source SHA, APK hash,
+build variant, signing lane and build contract independently.
+
+An origin is a **build-time AGP report entry**, not proof that the SDK invoked an
+API or collected/shared user data. `UNRESOLVED` is a valid result, including when
+the merger report is absent or its syntax is not recognized. Any
+`merger_report_permissions_not_in_apk` must be manually reconciled for removals,
+conditional nodes or variant mismatches. Do not copy QA APK conclusions to a
+differently signed production artifact.
+
+The five pilot consumer CI workflows can retain exact-source QA artifacts and
+raw reports without enabling live ads, credentials or Play publication.
+Source hashes must be checked against each app's own GitHub Actions run;
+an open PR is not assumed merged until exact-head CI PASS.
