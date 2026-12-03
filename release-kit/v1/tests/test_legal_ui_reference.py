@@ -1,7 +1,7 @@
 import unittest
 from pathlib import Path
 
-HERE = Path(__file__).resolve().parents[2] / "ui"
+HERE = Path(__file__).resolve().parents[1] / "ui"
 
 
 class InAppLegalReferenceTest(unittest.TestCase):

@@ -72,7 +72,7 @@ class FactoryLegalAccessTile extends StatelessWidget {
                     TextButton.icon(
                       onPressed: () async {
                         await Clipboard.setData(
-                          ClipboardData(text: supportUrl),
+                          ClipboardData(text: supportUrl!),
                         );
                         if (context.mounted) {
                           ScaffoldMessenger.of(context).showSnackBar(
