@@ -50,3 +50,7 @@ Official references:
 ## Unresolved inputs (v1 compatible extension)
 
 `links.privacy_policy`, `links.support`, `links.account_deletion`, and every `documents.*` reference may be JSON `null` when they do not yet exist. This is a declared gap, not acceptance. `--require-ready` still fails for applicable gates without PASS and evidence. Do not treat GitHub source documentation as a published user-facing privacy policy. All existing non-null v1 manifests remain valid.
+
+## Phase 2 native privacy/support access
+
+Platform-neutral, **REFERENCE_ONLY** Kotlin/Compose and Flutter UI patterns, with safe contact-link handling and no invented privacy URLs: [`ui/README.md`](ui/README.md). Product-specific UI and approved legal publishing remain separate gates.
