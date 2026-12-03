@@ -118,6 +118,25 @@ class ManifestTests(unittest.TestCase):
         self.assertIn("app.framework", result.stderr)
         self.assertNotIn("Traceback", result.stderr)
 
+    def test_boolean_contract_version_rejected(self):
+        self.data["release_kit_version"] = True
+        result = self.run_check()
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("release_kit_version", result.stderr)
+
+    def test_short_application_id_rejected(self):
+        self.data["app"]["application_id"] = "x"
+        result = self.run_check()
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("at least 3 characters", result.stderr)
+
+    def test_malformed_https_url_rejected_not_crash(self):
+        self.data["links"]["support"] = "https://["
+        result = self.run_check()
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("HTTPS", result.stderr)
+        self.assertNotIn("Traceback", result.stderr)
+
 
 if __name__ == "__main__":
     unittest.main()
