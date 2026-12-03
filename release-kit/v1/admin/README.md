@@ -12,6 +12,14 @@ Factory baseline di questa preparazione: `2be1278f5b7b2f8abc1d791d26f7469525527e
 4. **Manifest per-app esistente** — `release-kit/manifest.json` in ciascuna app resta il riferimento dello stato delle dichiarazioni. Non alterarne i PASS/NOT_VERIFIED senza prove. La scheda centrale fotografa ciò che è documentato e segnala i vuoti.
 5. **Handoff Play Console** — l'utente titolare deve effettuare/approvare personalmente identità, trader, pagamenti, dati fiscali, dichiarazioni ufficiali, copyright, eventuali verifiche, consensi e submission. Registrare solo l'esito documentato, non screenshot con dati personali nel repo.
 
+## Dossier precompilati del 04/12/2026 — SOLO burocrazia
+
+- [Schede App content delle cinque app](PLAY_APP_CONTENT_PREFILL_2026-12-04.md): bozze di dichiarazione Annunci, Accesso, Pubblico/IARC, Financial/Health, Data safety, account deletion, con snapshot SHA e risposte **esplicitamente non inviate**. Send to PC in sola lettura.
+- [Sportello fornitori per Data safety](DATA_SAFETY_PROVIDER_DESK_2026-12-04.md): questionario riutilizzabile per Ads/UMP, Billing, RevenueCat, Google Sign-In/Drive e lookup; **0/5 risposte certificate in Play Console**.
+- [TasteAI Store IT — bozza](TASTEAI_STORE_IT_DRAFT.md): titolo, descrizione breve e lunga entro i limiti Play, fondate sulle funzionalità documentate, da approvare prima di copiarle.
+
+**Nessun test telefonico o build, nessuna modifica alle app, nessun accesso alla Play Console, nessuna policy pubblicata.** Google richiede anche conferma **per ciascuna app** dello stato di professionista quando l'account dichiara tale stato. Lo status e le eventuali informazioni di contatto pubblico restano decisioni dell'editore.
+
 ## Ordine burocratico suggerito (indipendente dai test sui dispositivi)
 
 | Momento | Preparabile centralmente | Conferma esterna richiesta |
