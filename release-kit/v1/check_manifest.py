@@ -29,9 +29,15 @@ def reject_unknown(obj, allowed, where, failures):
 
 
 def https(value):
-    parsed = urlparse(value) if isinstance(value, str) else None
-    return bool(parsed and parsed.scheme == "https" and parsed.netloc and
-                not parsed.username and not parsed.password)
+    if not isinstance(value, str):
+        return False
+    try:
+        parsed = urlparse(value)
+        return bool(parsed.scheme == "https" and parsed.netloc and
+                    not parsed.username and not parsed.password and
+                    not any(ch.isspace() for ch in value))
+    except ValueError:
+        return False
 
 
 def relative_file(value):
@@ -51,7 +57,7 @@ def check(manifest_path):
         return ["Manifest must be an object"], []
     reject_unknown(payload, ("release_kit_version", "app", "capabilities",
                              "links", "documents", "gates"), "manifest", failures)
-    if payload.get("release_kit_version") != 1:
+    if type(payload.get("release_kit_version")) is not int or payload["release_kit_version"] != 1:
         failures.append("release_kit_version must be 1")
     app = payload.get("app")
     if not isinstance(app, dict):
@@ -62,6 +68,8 @@ def check(manifest_path):
     for key in ("name", "repository", "platform", "application_id"):
         if not isinstance(app.get(key), str) or not app[key].strip():
             failures.append(f"app.{key} must be a nonempty string")
+        elif key in ("repository", "application_id") and len(app[key]) < 3:
+            failures.append(f"app.{key} must be at least 3 characters")
     if app.get("platform") != "android":
         failures.append("v1 supports android only; extend contract before iOS/web")
     if not isinstance(app.get("framework"), str) or app["framework"] not in {"flutter", "kotlin"}:
