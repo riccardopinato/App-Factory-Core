@@ -110,3 +110,12 @@ jobs:
         run: |
           python3 -m compileall -q capability/fasttrack4
           python3 -m unittest discover -s capability/fasttrack4 -p 'test_fasttrack4_*.py' -v
+
+      - name: Factory Release Kit v1 — fail-closed static manifest tests
+        run: python3 -m unittest discover -s release-kit/v1/tests -p 'test_*.py' -v
+
+      - name: Validate five-app legal portal staging and no-publish controls
+        run: |
+          python3 release-kit/legal-portal/build.py --check
+          python3 -m unittest discover -s release-kit/legal-portal/tests -p 'test_*.py' -v
+          python3 release-kit/legal-portal/build.py --preview --out "$RUNNER_TEMP/legal-portal-draft-preview"

@@ -1,0 +1,281 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/riccardopinato/App-Factory-Core/blob/main/release-kit/v1/manifest.schema.json",
+  "title": "App Factory Release Kit v1 declaration (not certification)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "release_kit_version",
+    "app",
+    "capabilities",
+    "links",
+    "documents",
+    "gates"
+  ],
+  "properties": {
+    "release_kit_version": {
+      "const": 1
+    },
+    "app": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "repository",
+        "platform",
+        "framework",
+        "application_id"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "repository": {
+          "type": "string",
+          "minLength": 3
+        },
+        "platform": {
+          "const": "android"
+        },
+        "framework": {
+          "enum": [
+            "flutter",
+            "kotlin"
+          ]
+        },
+        "application_id": {
+          "type": "string",
+          "minLength": 3
+        }
+      }
+    },
+    "capabilities": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "accounts",
+        "ads",
+        "in_app_purchases",
+        "cloud_sync",
+        "foreground_service",
+        "sensitive_permissions"
+      ],
+      "properties": {
+        "accounts": {
+          "type": "boolean"
+        },
+        "ads": {
+          "type": "boolean"
+        },
+        "in_app_purchases": {
+          "type": "boolean"
+        },
+        "cloud_sync": {
+          "type": "boolean"
+        },
+        "foreground_service": {
+          "type": "boolean"
+        },
+        "sensitive_permissions": {
+          "type": "boolean"
+        }
+      }
+    },
+    "links": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "privacy_policy",
+        "support",
+        "account_deletion"
+      ],
+      "properties": {
+        "privacy_policy": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "uri",
+              "pattern": "^https://"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "support": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "uri",
+              "pattern": "^https://"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "account_deletion": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "uri",
+              "pattern": "^https://"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "documents": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "privacy_in_app",
+        "data_inventory",
+        "release_checklist",
+        "store_listing"
+      ],
+      "properties": {
+        "privacy_in_app": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "data_inventory": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "release_checklist": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "store_listing": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "gates": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "privacy_public",
+        "privacy_in_app",
+        "data_safety",
+        "permission_disclosures",
+        "support_contact",
+        "signed_release",
+        "physical_qa",
+        "store_listing",
+        "store_assets",
+        "play_console",
+        "account_deletion",
+        "ads_consent",
+        "billing_verification",
+        "fgs_declaration"
+      ],
+      "properties": {
+        "privacy_public": {
+          "$ref": "#/$defs/gate"
+        },
+        "privacy_in_app": {
+          "$ref": "#/$defs/gate"
+        },
+        "data_safety": {
+          "$ref": "#/$defs/gate"
+        },
+        "permission_disclosures": {
+          "$ref": "#/$defs/gate"
+        },
+        "support_contact": {
+          "$ref": "#/$defs/gate"
+        },
+        "signed_release": {
+          "$ref": "#/$defs/gate"
+        },
+        "physical_qa": {
+          "$ref": "#/$defs/gate"
+        },
+        "store_listing": {
+          "$ref": "#/$defs/gate"
+        },
+        "store_assets": {
+          "$ref": "#/$defs/gate"
+        },
+        "play_console": {
+          "$ref": "#/$defs/gate"
+        },
+        "account_deletion": {
+          "$ref": "#/$defs/gate"
+        },
+        "ads_consent": {
+          "$ref": "#/$defs/gate"
+        },
+        "billing_verification": {
+          "$ref": "#/$defs/gate"
+        },
+        "fgs_declaration": {
+          "$ref": "#/$defs/gate"
+        }
+      }
+    }
+  },
+  "$defs": {
+    "gate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "evidence"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "NOT_VERIFIED",
+            "BLOCKED",
+            "FAIL",
+            "PASS",
+            "NOT_APPLICABLE"
+          ]
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    }
+  }
+}

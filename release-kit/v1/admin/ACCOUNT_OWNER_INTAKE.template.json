@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "document_status": "UNFILLED_TEMPLATE_DO_NOT_SUBMIT",
+  "owner_scope": "ONE_PUBLISHER_ACCOUNT_REUSABLE_ACROSS_ALL_APPS",
+  "prepared_on": "2026-12-04",
+  "note": "Non committare valori di identità privata, documenti, indirizzi, telefono personale, IBAN, P.IVA/codice fiscale, credenziali o dettagli del profilo pagamenti. Questo template contiene solo campi/indicatori da verificare separatamente.",
+  "account": {
+    "account_type": null,
+    "account_created_after_2023_11_13": null,
+    "identity_verification_status": "NOT_VERIFIED",
+    "developer_public_name_confirmed": false,
+    "developer_public_email_verified": false,
+    "developer_contact_channels_verified": false,
+    "app_support_contact_channel_confirmed": false,
+    "public_privacy_contact_channel_confirmed": false,
+    "public_website_or_policy_host_confirmed": false,
+    "verified_console_evidence_ref": null
+  },
+  "eea_uk_trader": {
+    "classification": null,
+    "classification_basis_reviewed": false,
+    "declaration_in_play_console": "NOT_VERIFIED",
+    "due_date": "2027-02-01",
+    "terms_of_service_needed": null,
+    "public_phone_and_address_display_implications_reviewed": false,
+    "evidence_ref": null
+  },
+  "commercial": {
+    "sale_of_paid_apps_planned": null,
+    "in_app_purchases_planned": null,
+    "payment_profile_verified": "NOT_VERIFIED",
+    "tax_and_payout_details_reviewed_outside_git": false,
+    "payout_owner_identity_verified": "NOT_VERIFIED",
+    "evidence_ref": null
+  },
+  "market_and_content": {
+    "intended_distribution_countries_confirmed": false,
+    "content_language_support_confirmed": false,
+    "account_level_policy_notices_reviewed": false,
+    "eligible_for_conditional_12_tester_requirement": null,
+    "closed_testing_requirement_ownership_noted": false
+  },
+  "security": {
+    "no_personal_or_financial_documents_in_repository": true,
+    "no_google_account_passwords_or_otp_in_repository": true,
+    "no_google_play_credentials_or_keystores_in_repository": true,
+    "evidence_should_use_sanitized_non_sensitive_refs": true
+  }
+}
