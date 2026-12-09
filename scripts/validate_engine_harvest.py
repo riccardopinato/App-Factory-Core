@@ -67,19 +67,28 @@ def main() -> None:
                     "scoped Golden must state evidence and negative boundary: " + ident)
         if index_version == 29:
             require(len(registered) == 61, "v29 scoped index must have 61 Goldens")
-        elif index_version in (30, 31):
+        elif index_version in (30, 31, 32):
             # v31 accepts one explicitly registered product-owned design CANDIDATE.
             # Preserve the 62 legacy entries rather than weakening the count gate.
-            expected = 62 if index_version == 30 else 63
+            expected = {30: 62, 31: 63, 32: 64}[index_version]
             require(len(registered) == expected,
                     f"v{index_version} scoped index must have {expected} Goldens")
-            if index_version == 31:
+            if index_version >= 31:
                 design = registered.get("product_owned_design_system")
                 require(isinstance(design, dict)
                         and design["path"] == "golden/ui/GOLDEN_PRODUCT_OWNED_DESIGN_SYSTEM_v1_DRAFT.txt"
                         and design["status"] == "DRAFT / CANDIDATE — NON COPY-READY"
                         and design["admission_level"] == "CANDIDATE",
                         "product-owned design Golden must remain non-copy-ready")
+            if index_version == 32:
+                release = registered.get("store_release_readiness")
+                require(isinstance(release, dict)
+                        and release["path"] == "golden/release/GOLDEN_STORE_RELEASE_READINESS_v1_DRAFT.txt"
+                        and release["status"] == "DRAFT / PROCESS CANDIDATE — NON COPY-READY"
+                        and release["admission_level"] == "CANDIDATE",
+                        "v32 store-readiness Golden must remain a candidate")
+                require(release["path"].rsplit("/", 1)[-1] in index,
+                        "v32 store-readiness Golden missing from index")
             rea = registered.get("rea_cli_reverse_intelligence")
             require(isinstance(rea, dict), "missing REA CLI Golden in v30/v31")
             expected = ("COPY-READY PROCESS", "COPY_READY") if index_version == 30 else (
