@@ -25,6 +25,13 @@ class StoreReadinessControls(unittest.TestCase):
         mapped = [c["manifest_gate"] for c in controls if "manifest_gate" in c]
         self.assertEqual(len(mapped), 14)
         self.assertEqual(len(set(mapped)), 14)
+        self.assertEqual(set(mapped), {
+            "privacy_public", "privacy_in_app", "data_safety",
+            "permission_disclosures", "support_contact", "signed_release",
+            "physical_qa", "store_listing", "store_assets", "play_console",
+            "account_deletion", "ads_consent", "billing_verification",
+            "fgs_declaration",
+        })
 
 if __name__ == "__main__":
     unittest.main()

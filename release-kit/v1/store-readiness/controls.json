@@ -184,8 +184,7 @@
     {
       "id": "FUN-07",
       "group": "Functional QA",
-      "title": "Aggiornamento senza perdita dati",
-      "manifest_gate": "physical_qa"
+      "title": "Aggiornamento senza perdita dati"
     },
     {
       "id": "FUN-08",
@@ -391,7 +390,8 @@
     {
       "id": "AND-08",
       "group": "Compatibility & distribution",
-      "title": "Versioni OS e OEM pertinenti collaudati"
+      "title": "Versioni OS e OEM pertinenti collaudati",
+      "manifest_gate": "physical_qa"
     },
     {
       "id": "AND-09",
