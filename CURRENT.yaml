@@ -10,7 +10,7 @@ master:
   modular_manifest: v27/candidate/MODULE_MAP.json
 
 golden_index:
-  version: 31
+  version: 32
   status: CURRENT
   path: golden/GOLDEN_INDEX_CURRENT.txt
   versioned_path: golden/GOLDEN_COMPONENTS_INDEX_v31.txt

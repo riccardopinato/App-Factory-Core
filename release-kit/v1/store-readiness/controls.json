@@ -1,0 +1,563 @@
+{
+  "schema_version": 1,
+  "authority": "ADVISORY_CHECKLIST_ONLY",
+  "catalog_id": "STORE_RELEASE_READINESS_100_V1",
+  "groups": [
+    {
+      "id": "SEC",
+      "name": "Security"
+    },
+    {
+      "id": "PRI",
+      "name": "Privacy & compliance"
+    },
+    {
+      "id": "FUN",
+      "name": "Functional QA"
+    },
+    {
+      "id": "PER",
+      "name": "Performance"
+    },
+    {
+      "id": "UXA",
+      "name": "UX & accessibility"
+    },
+    {
+      "id": "DAT",
+      "name": "Data integrity"
+    },
+    {
+      "id": "AND",
+      "name": "Compatibility & distribution"
+    },
+    {
+      "id": "STR",
+      "name": "Store submission"
+    },
+    {
+      "id": "MON",
+      "name": "Monetization"
+    },
+    {
+      "id": "OPS",
+      "name": "Release operations"
+    }
+  ],
+  "controls": [
+    {
+      "id": "SEC-01",
+      "group": "Security",
+      "title": "Nessun segreto nel codice o nell'APK"
+    },
+    {
+      "id": "SEC-02",
+      "group": "Security",
+      "title": "Dipendenze senza vulnerabilità critiche note"
+    },
+    {
+      "id": "SEC-03",
+      "group": "Security",
+      "title": "Analisi statica di sicurezza pertinente"
+    },
+    {
+      "id": "SEC-04",
+      "group": "Security",
+      "title": "Archiviazione sicura dei dati sensibili"
+    },
+    {
+      "id": "SEC-05",
+      "group": "Security",
+      "title": "Autenticazione e autorizzazione verificate dove presenti"
+    },
+    {
+      "id": "SEC-06",
+      "group": "Security",
+      "title": "Connessioni sicure e certificati validati"
+    },
+    {
+      "id": "SEC-07",
+      "group": "Security",
+      "title": "Input non attendibili gestiti"
+    },
+    {
+      "id": "SEC-08",
+      "group": "Security",
+      "title": "Log senza dati personali o segreti"
+    },
+    {
+      "id": "SEC-09",
+      "group": "Security",
+      "title": "Chiavi e firma gestite in sicurezza"
+    },
+    {
+      "id": "SEC-10",
+      "group": "Security",
+      "title": "Componenti esportati e intent verificati"
+    },
+    {
+      "id": "PRI-01",
+      "group": "Privacy & compliance",
+      "title": "Informativa privacy pubblica HTTPS",
+      "manifest_gate": "privacy_public"
+    },
+    {
+      "id": "PRI-02",
+      "group": "Privacy & compliance",
+      "title": "Informativa privacy accessibile nell'app",
+      "manifest_gate": "privacy_in_app"
+    },
+    {
+      "id": "PRI-03",
+      "group": "Privacy & compliance",
+      "title": "Inventario SDK e flussi dati effettivi"
+    },
+    {
+      "id": "PRI-04",
+      "group": "Privacy & compliance",
+      "title": "Data Safety coerente con release reale",
+      "manifest_gate": "data_safety"
+    },
+    {
+      "id": "PRI-05",
+      "group": "Privacy & compliance",
+      "title": "Consenso annunci applicabile verificato",
+      "manifest_gate": "ads_consent"
+    },
+    {
+      "id": "PRI-06",
+      "group": "Privacy & compliance",
+      "title": "Tracking e identificatori soggetti a consenso"
+    },
+    {
+      "id": "PRI-07",
+      "group": "Privacy & compliance",
+      "title": "Conservazione e cancellazione dati documentate"
+    },
+    {
+      "id": "PRI-08",
+      "group": "Privacy & compliance",
+      "title": "Cancellazione account se applicabile",
+      "manifest_gate": "account_deletion"
+    },
+    {
+      "id": "PRI-09",
+      "group": "Privacy & compliance",
+      "title": "Permessi minimi e informative contestuali",
+      "manifest_gate": "permission_disclosures"
+    },
+    {
+      "id": "PRI-10",
+      "group": "Privacy & compliance",
+      "title": "Portabilità/esportazione se prevista"
+    },
+    {
+      "id": "FUN-01",
+      "group": "Functional QA",
+      "title": "Avvio a freddo riuscito"
+    },
+    {
+      "id": "FUN-02",
+      "group": "Functional QA",
+      "title": "Navigazione principale verificata"
+    },
+    {
+      "id": "FUN-03",
+      "group": "Functional QA",
+      "title": "Funzioni principali con esiti attesi"
+    },
+    {
+      "id": "FUN-04",
+      "group": "Functional QA",
+      "title": "Schermate di errore e recupero"
+    },
+    {
+      "id": "FUN-05",
+      "group": "Functional QA",
+      "title": "Comportamento offline coerente"
+    },
+    {
+      "id": "FUN-06",
+      "group": "Functional QA",
+      "title": "Nuova installazione corretta"
+    },
+    {
+      "id": "FUN-07",
+      "group": "Functional QA",
+      "title": "Aggiornamento senza perdita dati",
+      "manifest_gate": "physical_qa"
+    },
+    {
+      "id": "FUN-08",
+      "group": "Functional QA",
+      "title": "Validazione moduli e input"
+    },
+    {
+      "id": "FUN-09",
+      "group": "Functional QA",
+      "title": "Integrazioni native testate se presenti"
+    },
+    {
+      "id": "FUN-10",
+      "group": "Functional QA",
+      "title": "Nessun crash bloccante in scenari critici"
+    },
+    {
+      "id": "PER-01",
+      "group": "Performance",
+      "title": "Tempo avvio accettabile sul target"
+    },
+    {
+      "id": "PER-02",
+      "group": "Performance",
+      "title": "Crash e ANR analizzati"
+    },
+    {
+      "id": "PER-03",
+      "group": "Performance",
+      "title": "Memoria entro limiti ragionevoli"
+    },
+    {
+      "id": "PER-04",
+      "group": "Performance",
+      "title": "CPU senza lavoro superfluo"
+    },
+    {
+      "id": "PER-05",
+      "group": "Performance",
+      "title": "Occupazione disco e cache controllate"
+    },
+    {
+      "id": "PER-06",
+      "group": "Performance",
+      "title": "Consumo batteria in background misurato se pertinente"
+    },
+    {
+      "id": "PER-07",
+      "group": "Performance",
+      "title": "Rete e timeout gestiti"
+    },
+    {
+      "id": "PER-08",
+      "group": "Performance",
+      "title": "Asset compressi senza degradare qualità"
+    },
+    {
+      "id": "PER-09",
+      "group": "Performance",
+      "title": "Lavori pesanti non bloccano UI"
+    },
+    {
+      "id": "PER-10",
+      "group": "Performance",
+      "title": "Verifica dispositivi meno potenti"
+    },
+    {
+      "id": "UXA-01",
+      "group": "UX & accessibility",
+      "title": "Navigazione accessibile e semantica"
+    },
+    {
+      "id": "UXA-02",
+      "group": "UX & accessibility",
+      "title": "TalkBack/VoiceOver dove applicabile"
+    },
+    {
+      "id": "UXA-03",
+      "group": "UX & accessibility",
+      "title": "Dimensioni testo dinamiche"
+    },
+    {
+      "id": "UXA-04",
+      "group": "UX & accessibility",
+      "title": "Contrasto colore sufficiente"
+    },
+    {
+      "id": "UXA-05",
+      "group": "UX & accessibility",
+      "title": "Stati vuoto/caricamento/errore chiari"
+    },
+    {
+      "id": "UXA-06",
+      "group": "UX & accessibility",
+      "title": "Traduzioni e formati locali coerenti"
+    },
+    {
+      "id": "UXA-07",
+      "group": "UX & accessibility",
+      "title": "Layout su schermi supportati"
+    },
+    {
+      "id": "UXA-08",
+      "group": "UX & accessibility",
+      "title": "Target tocco e gesture accessibili"
+    },
+    {
+      "id": "UXA-09",
+      "group": "UX & accessibility",
+      "title": "Screenshot con contenuti reali"
+    },
+    {
+      "id": "UXA-10",
+      "group": "UX & accessibility",
+      "title": "Animazioni e movimento ridotto rispettati"
+    },
+    {
+      "id": "DAT-01",
+      "group": "Data integrity",
+      "title": "Migrazioni dati verificate"
+    },
+    {
+      "id": "DAT-02",
+      "group": "Data integrity",
+      "title": "Rollback/recupero dopo errore"
+    },
+    {
+      "id": "DAT-03",
+      "group": "Data integrity",
+      "title": "Ripristino backup verificato se previsto"
+    },
+    {
+      "id": "DAT-04",
+      "group": "Data integrity",
+      "title": "Cancellazioni reversibili dove promesso"
+    },
+    {
+      "id": "DAT-05",
+      "group": "Data integrity",
+      "title": "Operazioni ripetute idempotenti quando necessario"
+    },
+    {
+      "id": "DAT-06",
+      "group": "Data integrity",
+      "title": "Isolamento dati fra account/spazi"
+    },
+    {
+      "id": "DAT-07",
+      "group": "Data integrity",
+      "title": "Conflitti sincronizzazione gestiti se presenti"
+    },
+    {
+      "id": "DAT-08",
+      "group": "Data integrity",
+      "title": "Integrità dopo interruzioni/crash"
+    },
+    {
+      "id": "DAT-09",
+      "group": "Data integrity",
+      "title": "Compatibilità dati tra versioni"
+    },
+    {
+      "id": "DAT-10",
+      "group": "Data integrity",
+      "title": "Copia locale/backup coerente con privacy"
+    },
+    {
+      "id": "AND-01",
+      "group": "Compatibility & distribution",
+      "title": "Target SDK e requisiti piattaforma verificati"
+    },
+    {
+      "id": "AND-02",
+      "group": "Compatibility & distribution",
+      "title": "Compilazione release riproducibile"
+    },
+    {
+      "id": "AND-03",
+      "group": "Compatibility & distribution",
+      "title": "Permessi e API native compatibili"
+    },
+    {
+      "id": "AND-04",
+      "group": "Compatibility & distribution",
+      "title": "Package e firma identici al canale previsto",
+      "manifest_gate": "signed_release"
+    },
+    {
+      "id": "AND-05",
+      "group": "Compatibility & distribution",
+      "title": "Hash esatto artefatto e fonte associati"
+    },
+    {
+      "id": "AND-06",
+      "group": "Compatibility & distribution",
+      "title": "ABI e configurazioni supportate"
+    },
+    {
+      "id": "AND-07",
+      "group": "Compatibility & distribution",
+      "title": "Orientamento e dimensioni schermo"
+    },
+    {
+      "id": "AND-08",
+      "group": "Compatibility & distribution",
+      "title": "Versioni OS e OEM pertinenti collaudati"
+    },
+    {
+      "id": "AND-09",
+      "group": "Compatibility & distribution",
+      "title": "Foreground service dichiarato se applicabile",
+      "manifest_gate": "fgs_declaration"
+    },
+    {
+      "id": "AND-10",
+      "group": "Compatibility & distribution",
+      "title": "Permessi speciali giustificati se presenti"
+    },
+    {
+      "id": "STR-01",
+      "group": "Store submission",
+      "title": "Scheda Store conforme e coerente",
+      "manifest_gate": "store_listing"
+    },
+    {
+      "id": "STR-02",
+      "group": "Store submission",
+      "title": "Asset grafici Store conformi",
+      "manifest_gate": "store_assets"
+    },
+    {
+      "id": "STR-03",
+      "group": "Store submission",
+      "title": "Privacy e termini obbligatori presenti"
+    },
+    {
+      "id": "STR-04",
+      "group": "Store submission",
+      "title": "Contatto supporto verificato",
+      "manifest_gate": "support_contact"
+    },
+    {
+      "id": "STR-05",
+      "group": "Store submission",
+      "title": "Dichiarazioni Data Safety controllate"
+    },
+    {
+      "id": "STR-06",
+      "group": "Store submission",
+      "title": "Dichiarazione annunci reale"
+    },
+    {
+      "id": "STR-07",
+      "group": "Store submission",
+      "title": "Pubblico target e contenuti approvati"
+    },
+    {
+      "id": "STR-08",
+      "group": "Store submission",
+      "title": "Classificazione età verificata"
+    },
+    {
+      "id": "STR-09",
+      "group": "Store submission",
+      "title": "Stato Play Console/App Store dimostrato",
+      "manifest_gate": "play_console"
+    },
+    {
+      "id": "STR-10",
+      "group": "Store submission",
+      "title": "Distribuzione interna e installazione testate"
+    },
+    {
+      "id": "MON-01",
+      "group": "Monetization",
+      "title": "Acquisti validati nel canale Store se presenti",
+      "manifest_gate": "billing_verification"
+    },
+    {
+      "id": "MON-02",
+      "group": "Monetization",
+      "title": "Ripristino acquisti verificato"
+    },
+    {
+      "id": "MON-03",
+      "group": "Monetization",
+      "title": "Revoca/rimborso entitlements corretti"
+    },
+    {
+      "id": "MON-04",
+      "group": "Monetization",
+      "title": "Protezione privilegi Premium"
+    },
+    {
+      "id": "MON-05",
+      "group": "Monetization",
+      "title": "Consenso ads applicato dove necessario"
+    },
+    {
+      "id": "MON-06",
+      "group": "Monetization",
+      "title": "Rimozione ads Pro se promessa"
+    },
+    {
+      "id": "MON-07",
+      "group": "Monetization",
+      "title": "SDK annunci e identificativi produzione corretti"
+    },
+    {
+      "id": "MON-08",
+      "group": "Monetization",
+      "title": "Errori acquisto e rete gestiti"
+    },
+    {
+      "id": "MON-09",
+      "group": "Monetization",
+      "title": "Test sandbox o internal test eseguiti"
+    },
+    {
+      "id": "MON-10",
+      "group": "Monetization",
+      "title": "Prezzi e disclosure commerciali coerenti"
+    },
+    {
+      "id": "OPS-01",
+      "group": "Release operations",
+      "title": "Canale assistenza attivo"
+    },
+    {
+      "id": "OPS-02",
+      "group": "Release operations",
+      "title": "Telemetria conforme privacy se presente"
+    },
+    {
+      "id": "OPS-03",
+      "group": "Release operations",
+      "title": "Crash reporting configurato se presente"
+    },
+    {
+      "id": "OPS-04",
+      "group": "Release operations",
+      "title": "Alert operativi proporzionati"
+    },
+    {
+      "id": "OPS-05",
+      "group": "Release operations",
+      "title": "Note di rilascio corrispondenti alle funzioni"
+    },
+    {
+      "id": "OPS-06",
+      "group": "Release operations",
+      "title": "Registro cambiamenti e versione coerenti"
+    },
+    {
+      "id": "OPS-07",
+      "group": "Release operations",
+      "title": "Rollout controllato e piano arresto"
+    },
+    {
+      "id": "OPS-08",
+      "group": "Release operations",
+      "title": "Piano rollback/mitigazione"
+    },
+    {
+      "id": "OPS-09",
+      "group": "Release operations",
+      "title": "Comunicazione aggiornamenti privacy"
+    },
+    {
+      "id": "OPS-10",
+      "group": "Release operations",
+      "title": "Monitoraggio post-release previsto"
+    }
+  ]
+}
