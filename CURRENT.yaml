@@ -13,7 +13,7 @@ golden_index:
   version: 32
   status: CURRENT
   path: golden/GOLDEN_INDEX_CURRENT.txt
-  versioned_path: golden/GOLDEN_COMPONENTS_INDEX_v31.txt
+  versioned_path: golden/GOLDEN_COMPONENTS_INDEX_v32.txt
 
 golden_registry:
   version: 2
