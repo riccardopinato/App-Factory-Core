@@ -33,5 +33,15 @@ class StoreReadinessControls(unittest.TestCase):
             "fgs_declaration",
         })
 
+
+    def test_play_2027_controls_are_stable_and_evidence_bound(self):
+        obj = json.loads(DATA.read_text(encoding="utf-8"))
+        by_id = {c["id"]: c for c in obj["controls"]}
+        self.assertIn("P90", by_id["PER-03"]["title"])
+        self.assertIn("Android vitals", by_id["PER-03"]["title"])
+        self.assertIn("DEX", by_id["PER-08"]["title"])
+        self.assertEqual(len(obj["controls"]), 100)
+        self.assertEqual(sum("manifest_gate" in c for c in obj["controls"]), 14)
+
 if __name__ == "__main__":
     unittest.main()
