@@ -1,0 +1,59 @@
+GOLDEN ON-DEVICE AI MODEL ADMISSION — PROPOSTA NON REGISTRATA
+Version: 0.1 PROPOSAL — 2026-12-10
+Status: DRAFT PREPARATORY / NOT A GOLDEN / NOT COPY-READY
+Factory baseline: 24971bfc4913d4d9be399c138185fb089e30c970
+
+1. MISSION
+Admit one specific local model and minimal runtime/adapter into one approved
+app, with rigorous evidence on source/weights/license, input preprocessing,
+CPU/GPU footprint, memory, reliability, safety and actual device behavior.
+It is an optional model-admission contract, NOT a global AI dependency.
+
+2. AUTHORITIES / EXISTING COMPONENTS
+App-Factory-AI-Models is the model catalog. Existing Golden Offline Content
+Packs governs downloaded model assets. Immutable Build Test Artifact governs
+source/build/model identities. Golden Single Donor Capability Admission governs
+E0-E5 and CERTIFIED DONOR. Product Bible/privacy governs actual integration.
+App-Factory-Engines is reference discovery only.
+
+3. MODEL PASSPORT (ONE PER MODEL AND VARIANT)
+- TAI-ID and exact task; official publisher, original checkpoint URL, SHA256,
+  size, version/date, labels/tokenizer/preprocessing/postprocessing.
+- Runtime code/source SHA, adapter source/test paths and artifact identity.
+- License and commercial redistribution rights separately for engine, weight,
+  labels, fixture and dependency; unknown licenses block redistribution.
+- Device/ABI, RAM peak, startup/inference latency, CPU/GPU/network off,
+  16 KB native/ZIP requirements if applicable, thermal/battery behavior.
+- Model bytes plus native runtime and incremental release APK/AAB size measured
+  separately; the <10 MB TinyAI-library intake threshold is NOT a universal
+  APK size or legal certification threshold.
+- Privacy (input data origin, personal vs public), local-only guarantee,
+  output retention, permissions, consent and fallback with no model.
+- Known failure cases and out-of-scope uses, confidence and human override.
+
+4. EVIDENCE AND ADMISSION GATES
+E0 candidate. E1 immutable source/weights and provenance. E2 tests exist.
+E3 successful functional tests and exact-head CI for specified platform and
+fixture ONLY. E4 actual phone/OS/ABI/artifact and agreed user scenario.
+E5 independent consumer with pinned adapter and its own tests. License,
+product and Store approval are orthogonal; no E3->E4 automatic promotion.
+An Android emulator pass is not equivalent to physical device. A Linux
+CPU result never proves Android behavior.
+
+5. SAFE ASSEMBLY
+- Select only one needed model/variant, reuse appropriate native adapter.
+- Prefer lazy and optional load, bounded requests/concurrency, cancellation
+  and explicit memory release; no network, weights download or paid API
+  without approval.
+- Verify SHA256 and compatibility before activation, version pins, integrity
+  and rollback on failure; protect app-owned data from pack purge.
+- Verify behavior under offline, denial, corruption, interruption and battery
+  constraints; show honest user-facing limitations.
+- No automatic binary import across all apps or silent ML entitlement.
+
+6. ADMISSION / PROMOTION
+Candidate promotion to Core Golden Registry requires validated consumer
+contract and independent source evidence, with Core PR/CI and generated v27
+fallback. No immediate Golden/admission_level change here.
+Current models library: 52 catalog entries, 40 narrow Linux E3 and ZERO E4/E5
+as observed on 2026-12-10. No all-model certification.
