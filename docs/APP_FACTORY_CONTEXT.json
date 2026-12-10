@@ -3,10 +3,10 @@
   "sources": [
     {
       "branch": "main",
-      "commit_date": "2026-11-27T15:43:09Z",
+      "commit_date": "2026-12-09T16:23:36Z",
       "purpose": "QA e affidabilità",
       "repository": "riccardopinato/AppLab",
-      "sha": "7d5ab8e6b026c7a06002a084e4d46452b3f004ef"
+      "sha": "cf329aad4093f0cb671db5b13dc0b2c93b5ff5b6"
     },
     {
       "branch": "main",
