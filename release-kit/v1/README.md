@@ -54,3 +54,22 @@ Official references:
 ## Phase 2 native privacy/support access
 
 Platform-neutral, **REFERENCE_ONLY** Kotlin/Compose and Flutter UI patterns, with safe contact-link handling and no invented privacy URLs: [`ui/README.md`](ui/README.md). Product-specific UI and approved legal publishing remain separate gates.
+
+## Google Play — memoria e ottimizzazione DEX (policy 09/12/2026)
+
+Dal 15 febbraio 2027 Google Play valuta P90 di memoria (anonymous RSS +
+swap, bitmap) in Android vitals e ottimizzazione del codice DEX per app/giochi
+oltre soglie applicabili. Le soglie di RAM sono per categoria, stato app e
+fascia RAM; quelle DEX sono >10 MB per app e >50 MB per giochi, con >=25%
+per metrica di optimization/shrinking/obfuscation disponibile in Play Console.
+
+Riferimenti:
+- https://support.google.com/googleplay/android-developer/answer/19029379
+- https://support.google.com/googleplay/android-developer/answer/18852573
+
+Esecuzione senza lavoro inutile: per sviluppo normale mantenere source-only;
+nella fase di release, usare il preflight opzionale
+release-kit/v1/product-quality-2027/inspect_artifact.py su AAB/APK esatto,
+quindi verificare App bundle explorer e Android vitals. Nessun risultato dello
+script concede PASS per PER-03/PER-08 né STORE_READY. Dettagli operativi:
+release-kit/v1/product-quality-2027/README.md.
