@@ -1,3 +1,7 @@
+## 2026-12-09 — Store Release Readiness v1 (candidate)
+- Nuova Golden candidate: 100 controlli con mapping dei 14 gate Release Kit v1, senza aggiungere una seconda autorità trusted.
+- Golden Index v32 e Registry aggiornati in modo coerente; AppLab consumer separato; nessun PASS Store implicito.
+
 # Changelog
 
 ## 2026-11-29 — Deploy Hub: reconciliation after Web/APK delivery

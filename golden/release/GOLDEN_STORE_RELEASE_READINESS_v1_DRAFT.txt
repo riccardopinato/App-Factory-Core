@@ -1,0 +1,48 @@
+GOLDEN STORE RELEASE READINESS — v1 DRAFT
+Versione: 1.0 — 09/12/2026
+Stato: DRAFT / PROCESS CANDIDATE — NON COPY-READY
+Categoria: release
+Factory baseline d'origine: 814302aedbe1c2de8b7890b7a901ecb7211ef47e
+
+1. MISSIONE
+Una vista trasversale dei 100 controlli pre-pubblicazione per Android/iOS, con
+applicabilità risk-based, riferimenti all'evidenza e responsabilità esplicite.
+Catalogo machine-readable: release-kit/v1/store-readiness/controls.json.
+
+2. AUTHORITIES / EXTEND BEFORE DUPLICATE
+- Release Kit v1 è l'autorità delle dichiarazioni per-app e dei 14 gate di
+  privacy, permessi, firma e Play; non duplicare il manifest o la validazione.
+- AppLab GOLDEN_APPLAB_QA_CERTIFICATION_v1 e release_assurance.py sono autorità
+  trusted per source/runtime/assurance; questa Golden non genera CERTIFIED.
+- RELEASE_REALITY_PHYSICAL_VALIDATION e IMMUTABLE_BUILD_TEST_ARTIFACT dettano
+  identità immutabile, requisiti fisici e separazione dei livelli.
+- PRODUCT_BIBLE e release gate della singola app determinano scope e severità.
+- La Console dello Store e le attestazioni esterne restano prove separate.
+
+3. CONTROLLO EVIDENZA
+Stati ammessi: PASS | FAIL | BLOCKED | NOT_VERIFIED | NOT_APPLICABLE.
+Ogni PASS richiede prova effettiva legata a repository/SHA e, per artefatti,
+hash della build e autorità del verificatore. Un PASS dichiarato nel manifest
+è soltanto DECLARED_PASS finché non è verificato indipendentemente.
+N/A richiede motivazione applicativa verificabile. L'assenza di prove non è PASS.
+Le policy Store e i requisiti legali necessitano verifica ufficiale aggiornata.
+Conservare FAIL/BLOCKED/NOT_VERIFIED invece di trasformarli in punteggi ottimistici.
+
+4. CHECKLIST E DASHBOARD
+Catalogo: 10 domini, 10 controlli per dominio, 100 ID stabili. Gli ID sono
+un inventario di revisione, NON 100 requisiti obbligatori identici per ogni app.
+La vista AppLab restituisce per app copertura, non verificati, blocchi,
+evidenze e prossime azioni. Nessun numero 100/100 è certificazione Store:
+GO solo dopo tutti i gate applicabili e le attestazioni indipendenti.
+Non introdurre un punteggio di certificazione concorrente a Release Assurance.
+
+5. BOOTSTRAP/ADOZIONE
+Ingestion dal manifest release-kit/manifest.json esistente (nessuna migrazione
+forzata), controllo diff fonte/ref con SHA effettivo, readiness report versionato,
+dashboard senza segreti, estensione progressiva alle app con manifest reale.
+App senza manifest: ONBOARDING_PENDING, non assumere campi o N/A.
+
+6. PROMOZIONE
+Resta CANDIDATE fino a un pilota consumatore con test deterministici, esecuzione
+di AppLab sul contratto completo e verifica della correttezza dei confini di
+autorità. Due adozioni indipendenti e prove ulteriori prima di CERTIFIED PROCESS.
