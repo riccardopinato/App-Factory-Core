@@ -46,3 +46,60 @@ App senza manifest: ONBOARDING_PENDING, non assumere campi o N/A.
 Resta CANDIDATE fino a un pilota consumatore con test deterministici, esecuzione
 di AppLab sul contratto completo e verifica della correttezza dei confini di
 autorità. Due adozioni indipendenti e prove ulteriori prima di CERTIFIED PROCESS.
+
+7. POLICY GOOGLE PLAY 2027 — MEMORIA E DEX (10/12/2026)
+
+Provenienza e authority:
+- Google Play Developer Program announcement, 09/12/2026:
+  https://support.google.com/googleplay/android-developer/answer/19029379
+- Requisiti e tabelle correnti (da verificare nuovamente prima della release):
+  https://support.google.com/googleplay/android-developer/answer/18852573
+- Scadenze ufficiali:
+  https://support.google.com/googleplay/android-developer/table/12921780
+
+Dal 15/02/2027 i requisiti Google Play possono incidere sulla visibilita,
+sugli aggiornamenti e sulle nuove installazioni di app e giochi non conformi.
+Non attribuire enforcement gia avvenuto per singola app senza notifica ufficiale.
+
+MEMORIA (PER-03):
+- Google valuta il percentile P90 giornaliero su finestra mobile di 7 giorni
+  in Android vitals per (anonymous RSS + swap) e per memoria bitmap.
+- Le soglie dipendono da categoria app/gioco, fascia RAM, stato del processo
+  (foreground, user-perceived service, background, cached) e metrica.
+- Il monitoraggio memoria vale per smartphone/tablet, con dati Android 16+
+  quando disponibili; non esiste un unico limite numerico globale.
+- Una cattura profiler/emulatore e un alert locale aiutano a fare triage,
+  ma non costituiscono prova del P90 di Play Console.
+- App con gallerie/canvas/immagini: esaminare decode/downsampling, dimensione
+  cache bitmap, release in background/onTrimMemory, lifecycle e low-RAM/OEM.
+- Senza dati Android vitals pertinenti: NOT_VERIFIED, non PASS o N/A automatico.
+
+DEX (PER-08):
+- App con >10 MB di DEX e giochi con >50 MB di DEX: Google Play richiede
+  almeno 25% per ciascuna metrica DISPONIBILE di obfuscation, optimization,
+  shrinking secondo App bundle explorer. Requisito su tutti i form factor.
+- R8 e raccomandato ma non obbligatorio per nome; il flag minifyEnabled=true
+  da solo NON dimostra le percentuali del bundle distribuito.
+- Analizzare DEX del candidato AAB per triage con
+  release-kit/v1/product-quality-2027/inspect_artifact.py. La somma ZIP
+  uncompressed e una STIMA, non il dato ufficiale App bundle explorer.
+- Verificare nel bundle caricato l'effettiva dimensione DEX e le metriche
+  disponibili di optimization/shrinking/obfuscation; non inventare quelle N/A.
+- Se mancano bundle firmato, snapshot App bundle explorer o valori misurati:
+  NOT_VERIFIED. Non interpretare "stima sotto 10 MB" come certificazione.
+
+PROVE / INTEGRAZIONE:
+- Associare repository, source SHA, package, variante, bundle SHA-256,
+  versionCode, timestamp, ambiente, link/esportazione Play Console.
+- RAM: P90, dispositivo/fascia RAM, app state, metrica, periodo e soglia
+  ufficiale applicabile. DEX: dimensione e percentuali per metrica disponibili.
+- Nessun nuovo gate certificativo concorrente ai 14 Release Kit: PER-03 e
+  PER-08 restano tra i 100 ID stabili di Store Readiness e AppLab consumer.
+- Non generare APK/AAB, emulatori o test fisici in ogni PR source-only:
+  profilare on demand al release gate o su evidenza di regressione.
+- La policy Deceptive Behavior chiarisce con efficacia immediata gli esempi
+  di uso illecito di sigilli governativi; controllare asset/metadata se
+  pertinenti, senza imporre un gate grafico inutile a tutte le app.
+
+Stato di questo addendum: PROCESS CANDIDATE. Fonte policy verificata in data
+10/12/2026; nessuna conformita di app o Play Console e stata provata.
