@@ -1,0 +1,50 @@
+MASTER v27 ADDENDA — CHANGE PLAN ONLY (NOT APPLIED)
+Prepared 2026-12-10 | Factory baseline 24971bfc4913d4d9be399c138185fb089e30c970
+Do NOT copy this file into the active Master, CURRENT, Registry or Index
+without reconciling A/B/C PR outcomes and full validation.
+
+1) Authority/execution + capability sync (Master Core §2–§3 and
+v27/candidate/modules/00-authority-execution.txt):
+- Retain three per-app axes: technical evidence, documented product decision,
+  and scoped completion. Keep historical CAP associations; no duplicated IDs.
+- Compare HEAD only as a discovery witness. Changed HEAD invalidates previous
+  exact-head proof, but does not itself mean feature regression/deletion.
+- Closed CAP in one consumer does not automatically close other consumers.
+- Continue requiring explicit authorization for writes outside catalog-only
+  Capability command.
+
+2) Delivery/verification (v27/candidate/modules/60-delivery-verification.txt):
+- A Store Release Kit source pin MUST be distinguished from an independently
+  authenticated *recent* source HEAD observation; a newer HEAD means
+  STALE_SOURCE_PIN_PENDING_REVIEW until reprojected and checked.
+- Release Kit manifest, AppLab P2 advisory source document probe, physical
+  device, signed artifact and Play Console all have separate authority.
+- Preserve World Days owner HOLD, conditional permission/Ads/Billing gates,
+  and official Play policy freshness at time of publication.
+
+3) Foundation/reuse (v27/candidate/modules/10-foundation-reuse.txt):
+- Source donor / test present / successful CI / device / consumer adoption
+  are separate evidence; no blanket promotion of an entire donor repository.
+- Drift Core shared canvas is distinct from Gallery local MediaStore paging
+  and user-private thumbnail caches; no rights or data leakage between apps.
+- Product-owned Design-App references remain first; no additional default UI.
+
+4) Local model (v27/candidate/modules/50-monetization-ai.txt):
+- Before optional model import, require per-model hash, weight/adapter licenses,
+  memory/ABI/page-size, release APK delta and data privacy.
+- Linux E3 is never physical Android E4, or independent consumer E5.
+- No automatic download of external weights, paid API, new cloud provider or
+  SDK/global model dependency. Optional TinyAI remains product-scoped.
+
+5) Integration and test order
+- Wait for A: catalog source inventory + CAP evidence/decision delta.
+- Wait for B: AppLab PR #256 and anti-drift checker exact-head CI.
+- Wait for C: Engines PR #4 and new-source admission gate results.
+- Then amend the 4 v27 modules, regenerate fallback with
+  `python3 scripts/build_v27_fallback.py --write`, check it and execute
+  `python3 scripts/validate_factory.py`. Update Golden Index/Registry only
+  if independently admitted; sync generated docs/manifest in same Core PR.
+- Never edit v26.8 immutable snapshot or CURRENT merely to bump versions.
+
+CURRENT.yaml / Golden Registry / Golden Index / Master / fallback / validator:
+UNCHANGED BY THIS PREPARATORY DRAFT.

@@ -1,0 +1,56 @@
+GOLDEN FLUTTER TOOLCHAIN COMPATIBILITY — PROPOSTA NON REGISTRATA
+Version: 0.1 PROPOSAL — 2026-12-10
+Status: DRAFT PREPARATORY / NOT A GOLDEN / NOT COPY-READY
+Factory baseline: 24971bfc4913d4d9be399c138185fb089e30c970
+
+1. MISSION
+Provide a cross-app reproducible upgrade/readiness contract for Flutter + Dart,
+Android Gradle Plugin, Gradle, Kotlin/JDK, compile/target/min SDK and native
+dependencies. Keep each product's independently approved stack and identity.
+
+2. REUSE BEFORE DUPLICATE
+Existing Golden CI/Release, Immutable Build Artifact, Android Signing,
+AppLab QA and Product-Owned Design System remain authoritative in their
+respective scopes. This candidate records TOOLCHAIN COMPATIBILITY, not
+Store release authority, signing identity, theme, a Flutter version mandate,
+or a replacement build pipeline.
+
+3. REQUIRED IMMUTABLE INPUTS
+- App repo, exact 40-character source SHA, and current Product Bible/roadmap.
+- Flutter/Dart, Gradle, AGP, Kotlin, JDK, Android SDK/NDK, compile/target/min
+  SDK, platform-specific plugin versions and build flavor.
+- pubspec.lock, Gradle dependency resolution and native ABI inventory.
+- Signing mode without keys, build-contract fingerprint, baseline source and
+  output artifact hash/size; include package/applicationId continuity.
+- Golden/donor versions consumed and release-kit manifest identity.
+
+4. CHECKS
+A. Establish old and proposed supported toolchain from official sources.
+   Newer is not automatically safer; changes need an exact app requirement.
+B. Dependency compatibility and code-generation/analyzer clean; no
+   incompatible Android API/permission behavior.
+C. Verify test suites on the same checkout/toolchain; compare release ARM64
+   sizes and startup/memory only with comparable fixtures.
+D. For JNI/AAR/ELF, inspect ABI and 16 KB memory-page compatibility where
+   applicable, plus ZIP packaging and physical-device behavior separately.
+E. Check 360dp, long locale/text, insets, storage permissions, offline and
+   upgrade/install data preservation according to the product.
+F. Produce before/after source, run URL, artifact SHA256, toolchain fingerprint,
+   test scope and limitations; no promotion from static PASS to physical PASS.
+G. If SDK/AGP upgrade breaks an app, HOLD that consumer; do not globally
+   overwrite packages or downgrade its declared runtime behavior.
+
+5. EXIT / ADMISSION
+Remain PROPOSAL until at least two independent Flutter consumers have pinned
+before/after toolchain matrices, CI exact-head and signed/not-signed artifact
+identity as applicable. Separate physical QA for native ABI and upgrade/data.
+Core Registry/Index admission requires separate authorized PR and green
+scripts/validate_factory.py + generated v27 fallback synchronization.
+
+6. NON-GOALS
+No mandatory Flutter SDK version, no public Play upload, no automatic package
+migration, no global dependency pinning, and no implication of platform
+compliance from a README or empty test workflow.
+
+Candidate consumer pilots: GalleryDrift, Art Drift, World Days, Anna's Diary.
+Exact set must be based on affected toolchain and Product Bible.
