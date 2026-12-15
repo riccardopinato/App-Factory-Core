@@ -291,3 +291,14 @@ open-to-merge windows, and #233 overlaps #234/#235. Parallel PR windows
 must not be counted as independent active-work samples. Historic Anna
 active time remains `ACTIVE_WORK_BASELINE_NOT_MEASURED`. No causal v27
 speedup is demonstrated.
+
+
+## Optional Model Observatory — manual, no API
+
+Use MODEL_OBSERVATIONS.json in this directory, initially empty. Append one observation per significant task/configuration; do not log chat text, credentials, private repo metadata, or personal data in this public repository. Use stable non-sensitive IDs and public GitHub evidence links only. Model and effort labels are manually observed, not inferred from PR metadata. Record exact task starting source SHA and Factory SHA; use the same task ID only for the same specification, acceptance tests and starting scope. Run comparisons in isolated environments without reusing the other model's answer. The validator checks structure, not authenticity or task equivalence.
+
+Fields: id, task_id, repo, source_sha, factory_sha, category (ui/bugfix/feature/refactor/audit/content/release/other), model, effort, surface (Chat/Work/Codex), outcome (PASS/FAIL/BLOCKED/NOT_VERIFIED), reworks (number of correction cycles), elapsed_seconds (observed task elapsed time, not active coding), context_chars (actual measured selected input characters, not tokens), quota, evidence_url (public GitHub PR/commit/run in the observed repo). Use null for unmeasured optional metrics. PASS requires actual scoped acceptance evidence; reworks=0 is not PASS by itself.
+
+Quota is null unless the user can observe used percentages before and after the task in the same window, without concurrent consumption or resets. If available, record {window: weekly/5h/other, before_pct, after_pct, isolated: true, same_window: true}. Use consumed percentage points, not remaining allowance; coarse zero delta is not free usage. Do not mix windows, purchased credits, API token rates or plans. Compare only under the same plan and quota regime; use separate local ledgers for different regimes. Keep the public ledger empty until explicit non-sensitive observations are available. No automated quota readout. No synthetic observations in the real ledger.
+
+Run python3 scripts/test_model_observatory.py and python3 scripts/summarize_v27_delivery.py --models --json. The default delivery report remains unchanged. Group reports are descriptive, matched tasks require identical repo, starting SHA, Factory SHA, category and surface; task ID encodes identical specification/rubric. No ranking or causal speedup is inferred. Start with one paired UI task and one paired audit, then expand only if needed. No paid API.
