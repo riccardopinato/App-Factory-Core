@@ -193,9 +193,14 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--ledger", type=Path, default=DEFAULT)
     parser.add_argument("--json", action="store_true")
+    parser.add_argument("--models", action="store_true", help="Include optional manual model observations")
+    parser.add_argument("--model-ledger", type=Path, default=DEFAULT.with_name("MODEL_OBSERVATIONS.json"))
     args = parser.parse_args()
     result = summarize(json.loads(args.ledger.read_text(encoding="utf-8")))
-    if args.json:
+    if args.models:
+        import model_observatory
+        result["model_observatory"] = model_observatory.summarize(json.loads(args.model_ledger.read_text(encoding="utf-8")))
+    if args.json or args.models:
         print(json.dumps(result, indent=2, ensure_ascii=False))
     else:
         print("Factory delivery evidence:", result["total_observations"], "merged PR records")
