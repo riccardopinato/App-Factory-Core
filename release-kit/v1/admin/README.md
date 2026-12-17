@@ -12,6 +12,14 @@ Factory baseline di questa preparazione: `2be1278f5b7b2f8abc1d791d26f7469525527e
 4. **Manifest per-app esistente** — `release-kit/manifest.json` in ciascuna app resta il riferimento dello stato delle dichiarazioni. Non alterarne i PASS/NOT_VERIFIED senza prove. La scheda centrale fotografa ciò che è documentato e segnala i vuoti.
 5. **Handoff Play Console** — l'utente titolare deve effettuare/approvare personalmente identità, trader, pagamenti, dati fiscali, dichiarazioni ufficiali, copyright, eventuali verifiche, consensi e submission. Registrare solo l'esito documentato, non screenshot con dati personali nel repo.
 
+## Estensione del 17/12/2026 — 25 app
+
+La [matrice amministrativa esistente](PLAY_CONSOLE_ADMIN_MATRIX_2026-12-04.md)
+contiene ora le 25 righe operative, le cinque bozze differenziali della prima
+ondata, il percorso unico di evidenza per variante e il passaggio proprietario.
+I cinque dossier del 04/12 e le cinque bozze del Legal Portal restano
+storici/staging: nessun avanzamento implicito, nessun invio in Console.
+
 ## Dossier precompilati del 04/12/2026 — SOLO burocrazia
 
 - [Schede App content delle cinque app](PLAY_APP_CONTENT_PREFILL_2026-12-04.md): bozze di dichiarazione Annunci, Accesso, Pubblico/IARC, Financial/Health, Data safety, account deletion, con snapshot SHA e risposte **esplicitamente non inviate**. Send to PC in sola lettura.
