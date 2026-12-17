@@ -5,11 +5,11 @@
 Contratto centrale: `release-kit/v1/`; fonte Factory: `CURRENT.yaml`. Baseline di preparazione: `b2ccbf651e27dcd27055e1bde00853df1e972a10`.
 
 ## Contenuto
-- `catalog.json`: cinque schede prodotto derivate dalle rispettive fonti GitHub a commit fissato; campi legali non inventati, `null`.
+- `catalog.json`: sei schede prodotto derivate dalle rispettive fonti GitHub a commit fissato; campi legali non inventati, `null`.
 - `build.py`: validazione strutturale e **preview locale soltanto**, in HTML responsive senza JavaScript, immagini, cookie, storage o chiamate di rete.
 - `tests/`: test fail-closed, nomi/commit, HTML escaping, robots NOINDEX, blocco pubblicazione.
 - `HOSTING_AUDIT_2026-12-03.md`: stato host esistenti e gate esterni.
-- Nessun webhook, workflow Pages/Vercel, API o modifica runtime alle cinque app.
+- Nessun webhook, workflow Pages/Vercel, API o modifica runtime alle app.
 
 ## Esecuzione
 ```bash
@@ -21,6 +21,16 @@ python3 release-kit/legal-portal/build.py --preview --out /tmp/app-factory-legal
 `--preview` crea solo una copia **esplicitamente indicata come bozza interna non pubblicabile**. La destinazione deve trovarsi fuori dal repo Git e deve essere assente prima dell'esecuzione.
 
 `--publish` è *intenzionalmente vietato in Fase 1*, anche se i record venissero modificati. La fase successiva dovrà introdurre una pipeline di approvazione per-app, verifica HTTPS e deployment separato.
+
+## PDF Unifier: sostituzione del link non disponibile (preparazione soltanto)
+
+La proposta usa `pdf-unifier.html` della preview locale e la bozza sorgente
+immutabile indicata nel catalogo. Non è un URL Console e non corregge ancora
+il link in-app. Il titolare sceglie una destinazione HTTPS esistente e approva
+titolare, contatto, testo, data e comportamento dei dati sul candidato.
+Dopo autorizzazione distinta alla pubblicazione, verificare GET 200 senza login,
+testo approvato e apertura in-app sul candidato esatto; poi aggiornare i
+riferimenti Console. Qui non viene abilitato alcun deploy.
 
 ## Perché non copiare direttamente su un dominio
 Le policy attuali sono incomplete o richiedono riscontri sull'exact-AAB. Pubblicare un file con dati legali `null` o un testo apparentemente definitivo sarebbe fuorviante. Un `READY` provider non è prova legale, Play o di disponibilità HTTP.

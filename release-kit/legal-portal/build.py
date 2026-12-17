@@ -10,7 +10,7 @@ import sys
 HERE = Path(__file__).resolve().parent
 REPO_ROOT = HERE.parents[1]
 EXPECTED_SLUGS = {"rotate-180", "send-to-pc", "battery-guard",
-                  "android-omni-cleaner", "tasteai"}
+                  "android-omni-cleaner", "tasteai", "pdf-unifier"}
 LEGAL_NULL = ("legal_operator", "privacy_contact", "effective_date",
               "review_reference", "publication_url")
 FIELDS = {"slug", "name", "repository", "commit", "source", "package_id",
@@ -113,7 +113,7 @@ def check_catalog(data):
         ):
             problems.append(f"{tag}.source unsafe")
     if seen != EXPECTED_SLUGS:
-        problems.append("exactly the five approved app slugs are required")
+        problems.append("exactly the six staging app slugs are required")
     return problems
 
 def esc(value):
@@ -158,7 +158,7 @@ def page(app):
 def index(apps):
     blocks = [
         "<h1>Portale legale — anteprime interne</h1>",
-        '<p class="muted">Cinque bozze per verifica documentale. Nessuna è pronta per pubblicazione.</p>',
+        '<p class="muted">Sei bozze per verifica documentale. Nessuna è pronta per pubblicazione.</p>',
     ]
     for app in apps:
         blocks.append(
@@ -194,7 +194,7 @@ def main():
         if args.out:
             print("INVALID: --check must not specify output", file=sys.stderr)
             return 2
-        print("PASS: five source-scoped drafts; PUBLICATION BLOCKED; no legal compliance implied")
+        print("PASS: six source-scoped drafts; PUBLICATION BLOCKED; no legal compliance implied")
         return 0
     if not args.out:
         print("INVALID: --preview requires --out", file=sys.stderr)

@@ -72,14 +72,15 @@ class PlayAdminDeskSafety(unittest.TestCase):
         self.assertTrue(all(len(row) == 7 for row in rows))
         self.assertTrue(all(row[-1] == "NON_VERIFICATO_IN_CONSOLE" for row in rows))
         pinned = [row for row in rows if "/blob/" in row[2]]
-        self.assertEqual(len(pinned), 23)
+        self.assertEqual(len(pinned), 24)
         for row in pinned:
             self.assertRegex(row[2], r"/blob/[0-9a-f]{40}/release-kit/manifest\.json")
             self.assertRegex(row[3], r"^[SN?] / [SN?] / [SN?] / [SN?]$")
 
-    def test_unavailable_historical_and_held_rows_remain_distinct(self):
+    def test_candidate_historical_and_held_rows_remain_distinct(self):
         rows = {row[1]: row for row in self._operating_rows()}
-        self.assertEqual(rows["CamperBoss"][3], "? / ? / ? / ?")
+        self.assertIn("pull/34", rows["CamperBoss"][2])
+        self.assertIn("non su main", rows["CamperBoss"][2])
         self.assertIn("Storico", rows["Send to PC"][2])
         self.assertIn("SOLO LETTURA", rows["Send to PC"][5])
         for app, hold in (("GalleryDrift", "NO-GO"), ("Cooking Anime", "HOLD"),

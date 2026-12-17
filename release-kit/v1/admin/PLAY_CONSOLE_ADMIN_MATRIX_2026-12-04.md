@@ -46,8 +46,8 @@ secondo registro. Il perimetro è quello dell’audit delle 25 app; escluse altr
 app, prototipi e il duplicato storico FrameLab `app-fotografia`. Non è un audit
 del codice, e non modifica i manifest per-app.
 
-**23/25 manifest letti a SHA esatto**; 1 manifest non disponibile alla fonte
-(CamperBoss), 1 riga storica non riletta (Send to PC fuori perimetro).
+**24/25 manifest letti a SHA esatto**: 23 da main, 1 dalla PR CamperBoss #34 non integrata.
+Send to PC resta una riga storica non riletta, fuori perimetro.
 Ads/IAP/account/sync sono dichiarazioni della fonte, non attestazioni della
 variante distribuita. `?` = non verificato, `S`/`N` = dichiarato sì/no.
 Listing = percorso dichiarato nella fonte, non verifica del materiale. Pagina
@@ -70,7 +70,7 @@ manifest non prova che manchi una pagina altrove.
 | 12 | Pockara | [`e382bb3`](https://github.com/riccardopinato/Pocket-Guard/blob/e382bb303b7548b45fc6a00b340f7ace784a4681/release-kit/manifest.json) | N / S / N / N | `release-kit/PLAY_LISTING_DRAFT.md` | Entitlement, FGS e variante senza scorciatoie QA | NON_VERIFICATO_IN_CONSOLE |
 | 13 | Deskland | [`b569319`](https://github.com/riccardopinato/Adaptive-Landscape-Android/blob/b5693197e3e6643fae963df57f00998080a1752d/release-kit/manifest.json) | N / N / N / N | `release-kit/PLAY_LISTING_DRAFT.md` | GPU, librerie native e licenze degli asset | NON_VERIFICATO_IN_CONSOLE |
 | 14 | TasteAI | [`65a41cc`](https://github.com/riccardopinato/TasteAI/blob/65a41ccfbc8df0bc248dab5e42f872aa689b13db/release-kit/manifest.json) | N / S / S / S | `docs/PLAY_LISTING_DRAFT.md` | Account/Drive, RevenueCat e applicabilità della cancellazione | NON_VERIFICATO_IN_CONSOLE |
-| 15 | CamperBoss | [`fe3b10d`](https://github.com/riccardopinato/CamperBoss/tree/fe3b10d435e120cc952a90cd6bc06c66b6b2521a) — manifest non ottenuto | ? / ? / ? / ? | Non verificato | Inventario e target da attestare sul binario | NON_VERIFICATO_IN_CONSOLE |
+| 15 | CamperBoss | [`d44f40b`](https://github.com/riccardopinato/CamperBoss/blob/d44f40b611da31fbed4a0c13e8be9a1fd96c0106/release-kit/manifest.json) — [PR #34](https://github.com/riccardopinato/CamperBoss/pull/34), non su main | N / N / N / N | Non indicato | Inventario e target da attestare sul binario; i dati della PR non certificano main | NON_VERIFICATO_IN_CONSOLE |
 | 16 | Battery Guard | [`5577e91`](https://github.com/riccardopinato/Battery_Guard/blob/5577e915c2758ed57ffe88266e8d77ec8a97edf5/release-kit/manifest.json) | S / S / N / N | `PLAY_STORE_LISTING.md` | Acquisti, Ads/consenso, lookup e FGS; salute della batteria ≠ salute umana | NON_VERIFICATO_IN_CONSOLE |
 | 17 | Notes Ecosistema | [`0e201bd`](https://github.com/riccardopinato/Notes-Ecosistema/blob/0e201bd7ddbd36bfd13af9f23734dff5d2046370/release-kit/manifest.json) | N / N / S / S | `release-kit/PLAY_LISTING_DRAFT.md` | Continuità dati/OAuth e cancellazione account se applicabile | NON_VERIFICATO_IN_CONSOLE |
 | 18 | CashMate AI | [`af32524`](https://github.com/riccardopinato/CashMateAI/blob/af32524df48e7ed5c95438dd913f92259f1cd35b/release-kit/manifest.json) | N / N / S / S | `release-kit/PLAY_LISTING_DRAFT.md` | Migrazione/sicurezza dati e funzioni finanziarie | NON_VERIFICATO_IN_CONSOLE |
@@ -142,6 +142,39 @@ key e certificato Play App Signing; non registrare chiavi o credenziali.
   Il modulo Data safety ha un'esenzione per app esclusivamente nel track
   interno, non per test chiusi: [Google Play: Data safety](https://support.google.com/googleplay/android-developer/answer/10787469).
   Nessuna attivazione, pubblicazione, deploy, nuova firma o rimozione HOLD.
+
+### B.5 — Risposte precompilabili e registro dei blocchi, fase 2
+
+**S = dichiarazione sorgente; A = osservato nell’artefatto indicato;
+B = bozza da validare sul candidato; O = decisione/prova del proprietario.**
+Le risposte sotto non sono state inserite nella Console. La fonte per-app
+rimane il fascicolo release esistente; questa vista raccoglie soltanto i delta
+e il responsabile del prossimo blocco, senza duplicare inventari o controlli.
+
+| App | Annunci / accesso revisore | Data Safety / permessi: risposta in bozza o fatto | Prossima prova che sblocca il campo |
+|---|---|---|---|
+| Rotate 180° | S: nessun Ads/IAP/account nel manifest citato. B: accesso senza account; prezzo app non è IAP. | B: separare notifiche/servizio persistente dal trattamento dei dati; niente dichiarazione «nessuna raccolta» senza verifica variante. | O: verificare firma Play, modello a pagamento/paesi; confermare testo e dichiarazione del servizio sul candidato. |
+| Tabletop Motion Alarm | S: nessun Ads/IAP/account nel manifest citato. B: istruzioni al revisore senza account con sensori disponibili. | B: sensori e allarme locale; distinguere elaborazione locale da raccolta, notifiche e comportamento a schermo bloccato. | Collaudo fisico falsi allarmi/consumi; O: verificare firma Play separata da INTERNAL e dare assenso alle dichiarazioni. |
+| PDF Unifier | A/S: AAB QA con Google Mobile Ads; sorgente usa identificativi di test e inizializza/carica annunci. B: accesso senza account; UMP non dimostrato. | A: Android backup abilitato sull'AAB QA; regole e restore da verificare. B: documenti SAF/OCR e condivisione avviata dall’utente distinti dal traffico SDK. | Chiudere privacy HTTPS + in-app, UMP/SDK e backup; bozza [P0 nel Legal Portal](../../legal-portal/README.md), non pubblicata. |
+| GalleryDrift | S: nessun Ads/IAP/account nel manifest citato. B: il revisore deve poter usare album con accesso parziale o negato. | B: distinguere accesso a foto, analisi locale e metriche SDK, inclusi ML Kit e trasporto dati; niente claim su funzioni tenute in HOLD. | Prova su accesso parziale/revocato e inventario runtime; O: validare permessi e due certificati Play distinti. |
+| FrameLab | S: nessun Ads/IAP/account nel manifest citato. B: percorso offline Esplora/Dettaglio/Archivio, senza credenziali. | A: manifest QA senza policy esplicita di backup. B: nota, raccolta e preferito offline non dimostrano esclusione da backup/trasferimento Android. | Provare restore e trasferimento; O: approvare licenze, screenshot reali e firma del candidato commerciale. |
+
+**Campi ancora O per tutte:** pubblico effettivo e questionario IARC; Financial e
+Health da compilare anche se la risposta finale è «nessuna funzionalità»;
+cancellazione account solo dopo verifica che l’app consenta o meno la creazione
+di un account; contatto pubblico, link privacy HTTPS, store listing, diritti,
+firma/Play, e conferma delle effettive dichiarazioni Ads e Data Safety. Il
+vecchio URL di PDF Unifier risponde HTTP 404: il render locale non lo sostituisce
+e non può essere inserito in Console.
+
+**Controllo policy (17/12/2026):** confermate la data trader
+[1 febbraio 2027](https://support.google.com/googleplay/android-developer/answer/17594752)
+e la data Product Requirements memoria/DEX
+[15 febbraio 2027](https://support.google.com/googleplay/android-developer/answer/19029379).
+Per nuove app/aggiornamenti smartphone è in vigore il
+[target 36 dal 31 agosto 2026](https://support.google.com/googleplay/android-developer/answer/11926878);
+verificare le eccezioni form factor sul candidato e non ipotizzare un termine
+API 37. Nessun aggiornamento necessario alle soglie o date canoniche.
 
 ## C. Pratiche da preparare per OGNI singola scheda Google Play
 
