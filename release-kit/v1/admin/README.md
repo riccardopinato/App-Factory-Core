@@ -8,9 +8,17 @@ Factory baseline di questa preparazione: `2be1278f5b7b2f8abc1d791d26f7469525527e
 
 1. **Dossier unico dell'editore** — `ACCOUNT_OWNER_INTAKE.template.json`: tipo account Play, denominazione e contatti pubblici, dati di identità già verificati, profilo per pagamenti, eventuale posizione fiscale e status trader/non-trader, supporto, paesi di vendita. NON inserire nel repository nome legale privato, telefono, indirizzo, documenti d'identità, IBAN, chiavi o credenziali. Il template rimane con valori `null` finché l'utente non conferma su canale appropriato.
 2. **Scheda per ciascuna app** — `PLAY_CONSOLE_ADMIN_MATRIX_2026-12-04.md`: privacy policy, accesso/revisore, annunci, pubblico e contenuti, IARC, sicurezza dei dati, cancellazione account se pertinente, dichiarazioni salute/finanza, permessi soggetti a policy, scheda Store/contatti e release metadata. Riutilizzare i dati comuni, **non** riciclare risposte per una seconda app se differiscono comportamenti o SDK.
-3. **Portale privacy esistente** — `release-kit/legal-portal/` resta `STAGING_ONLY`, con cinque bozze `DRAFT_NOT_PUBLISHABLE`; non creare un secondo portale, non inventare URL, non pubblicare policy incomplete o sovrascrivere una privacy policy già in produzione.
+3. **Portale privacy esistente** — `release-kit/legal-portal/` resta `STAGING_ONLY`, con sei bozze `DRAFT_NOT_PUBLISHABLE`; non creare un secondo portale, non inventare URL, non pubblicare policy incomplete o sovrascrivere una privacy policy già in produzione.
 4. **Manifest per-app esistente** — `release-kit/manifest.json` in ciascuna app resta il riferimento dello stato delle dichiarazioni. Non alterarne i PASS/NOT_VERIFIED senza prove. La scheda centrale fotografa ciò che è documentato e segnala i vuoti.
 5. **Handoff Play Console** — l'utente titolare deve effettuare/approvare personalmente identità, trader, pagamenti, dati fiscali, dichiarazioni ufficiali, copyright, eventuali verifiche, consensi e submission. Registrare solo l'esito documentato, non screenshot con dati personali nel repo.
+
+## Estensione del 17/12/2026 — 25 app
+
+La [matrice amministrativa esistente](PLAY_CONSOLE_ADMIN_MATRIX_2026-12-04.md)
+contiene ora le 25 righe operative, le cinque bozze differenziali della prima
+ondata, il percorso unico di evidenza per variante e il passaggio proprietario.
+I cinque dossier del 04/12 restano storici. Il Legal Portal include anche la
+bozza PDF Unifier in staging: nessun URL pubblico o invio in Console.
 
 ## Dossier precompilati del 04/12/2026 — SOLO burocrazia
 

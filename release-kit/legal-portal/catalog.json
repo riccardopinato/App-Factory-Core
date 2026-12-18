@@ -235,6 +235,45 @@
       "effective_date": null,
       "review_reference": null,
       "publication_url": null
+    },
+    {
+      "slug": "pdf-unifier",
+      "name": "PDF Unifier",
+      "repository": "riccardopinato/PDF-Unifier",
+      "commit": "ea5295bd2a1f7118c662fbd229c8027451ba4cc0",
+      "source": "release-kit/PRIVACY_DATA_SAFETY_DRAFT.md",
+      "package_id": "com.aistudio.pdfunifier.bkmwzq",
+      "state": "DRAFT_NOT_PUBLISHABLE",
+      "legal_operator": null,
+      "privacy_contact": null,
+      "effective_date": null,
+      "review_reference": null,
+      "publication_url": null,
+      "sections": [
+        {
+          "heading": "Documenti selezionati e risultati",
+          "paragraphs": [
+            "La bozza sorgente descrive l’uso dei documenti o delle immagini scelti nel selettore Android per l’operazione richiesta, le copie temporanee, la cronologia, i segnalibri e la posizione di lettura. Salvataggio e condivisione scelti dall’utente vanno distinti da qualsiasi dato trattato dagli SDK."
+          ]
+        },
+        {
+          "heading": "Pubblicità, consenso e servizi",
+          "paragraphs": [
+            "Il sorgente integra Google Mobile Ads con identificativi di test e richieste di banner; non risulta dimostrato un flusso UMP. Inventariare SDK e traffico della variante esatta, inclusi ML Kit e dipendenze Firebase, senza dedurre invio dei PDF o assenza di raccolta dal solo esame dei pacchetti."
+          ]
+        },
+        {
+          "heading": "Backup e gestione dati",
+          "paragraphs": [
+            "Il candidato QA abilita il backup Android. Verificare che cosa venga effettivamente conservato, escluso o trasferito, con procedure separate per backup cloud e trasferimento tra dispositivi. Convalidare i controlli di cancellazione e distinguere i file esportati da cronologia, segnalibri e posizione."
+          ]
+        }
+      ],
+      "open_gates": [
+        "Confermare titolare, recapito pubblico, data di efficacia e revisione del testo.",
+        "Verificare su candidato esatto backup, retention, controlli utente, inventario SDK e consenso pubblicitario.",
+        "Il link privacy corrente non è disponibile. Scegliere esclusivamente una destinazione HTTPS esistente approvata; verificare GET 200, accesso senza login, coerenza e apertura in-app prima della Console."
+      ]
     }
   ]
 }

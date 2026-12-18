@@ -1,4 +1,4 @@
-"""Fail-closed tests for the five private drafts and inert preview generator."""
+"""Fail-closed tests for the six staging drafts and inert preview generator."""
 import json
 from pathlib import Path
 import subprocess
@@ -26,7 +26,7 @@ class LegalPortalTests(unittest.TestCase):
             cmd += ["--catalog", str(self.copy)]
         return subprocess.run(cmd, capture_output=True, text=True, check=False)
 
-    def test_exact_five_drafts_check(self):
+    def test_exact_six_drafts_check(self):
         response = self.run_build("--check")
         self.assertEqual(response.returncode, 0, response.stderr)
         self.assertIn("PUBLICATION BLOCKED", response.stdout)
@@ -36,7 +36,7 @@ class LegalPortalTests(unittest.TestCase):
         response = self.run_build("--preview", "--out", str(output))
         self.assertEqual(response.returncode, 0, response.stderr)
         pages = list(output.glob("*.html"))
-        self.assertEqual(len(pages), 6)
+        self.assertEqual(len(pages), 7)
         for page in pages:
             txt = page.read_text(encoding="utf-8")
             self.assertIn("noindex,nofollow,noarchive", txt)
@@ -44,6 +44,25 @@ class LegalPortalTests(unittest.TestCase):
             self.assertNotIn("<script", txt)
         self.assertEqual((output / "robots.txt").read_text(encoding="utf-8"),
                          "User-agent: *\nDisallow: /\n")
+
+    def test_pdf_unifier_is_rendered_but_not_publishable(self):
+        pdf = [app for app in self.data["apps"] if app["slug"] == "pdf-unifier"]
+        self.assertEqual(len(pdf), 1)
+        self.assertEqual(pdf[0]["repository"], "riccardopinato/PDF-Unifier")
+        self.assertEqual(pdf[0]["source"], "release-kit/PRIVACY_DATA_SAFETY_DRAFT.md")
+        self.assertEqual(pdf[0]["state"], "DRAFT_NOT_PUBLISHABLE")
+        for field in ("legal_operator", "privacy_contact", "effective_date",
+                      "review_reference", "publication_url"):
+            self.assertIsNone(pdf[0][field])
+        out = self.root / "preview"
+        self.assertEqual(self.run_build("--preview", "--out", str(out)).returncode, 0)
+        rendered = (out / "pdf-unifier.html").read_text(encoding="utf-8")
+        self.assertIn("com.aistudio.pdfunifier.bkmwzq", rendered)
+        self.assertIn("noindex,nofollow,noarchive", rendered)
+        self.assertIn(pdf[0]["commit"], rendered)
+        self.assertNotIn("blogspot.com", rendered)
+        self.data["apps"].remove(pdf[0])
+        self.assertEqual(self.run_build("--check", modified=True).returncode, 2)
 
     def test_never_publish_even_if_requested(self):
         output = self.root / "public"
