@@ -240,7 +240,7 @@
       "slug": "pdf-unifier",
       "name": "PDF Unifier",
       "repository": "riccardopinato/PDF-Unifier",
-      "commit": "e1c522878d4827d452992c55bcf7db2065d57a5e",
+      "commit": "ea5295bd2a1f7118c662fbd229c8027451ba4cc0",
       "source": "release-kit/PRIVACY_DATA_SAFETY_DRAFT.md",
       "package_id": "com.aistudio.pdfunifier.bkmwzq",
       "state": "DRAFT_NOT_PUBLISHABLE",
