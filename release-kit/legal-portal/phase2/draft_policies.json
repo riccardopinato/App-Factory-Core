@@ -1,0 +1,264 @@
+{
+  "schema_version": 2,
+  "state": "DRAFT_NOT_PUBLISHABLE",
+  "apps": [
+    {
+      "slug": "tabletop-motion-alarm",
+      "name": "Tabletop Motion Alarm",
+      "repository": "riccardopinato/Tabletop-Motion-Alarm",
+      "source_sha": "ff6987f83463ff1a506d503edcaf01aa4d0afa89",
+      "apk_sha256": "110b996334c65bc78a699a8af7dd188e78750af771265556671b5107633f1399",
+      "aab_sha256": "efd9b4bad65cb39a437c8cd0671dd0f396ce8edaf2d69de6c619287bd87c035c",
+      "package_id": "com.riccardopinato.tabletopalarm",
+      "version_name": "1.0.0",
+      "version_code": 6,
+      "candidate_evidence_url": "https://github.com/riccardopinato/Tabletop-Motion-Alarm/actions/runs/51571714670",
+      "signing_scope": "INTERNAL",
+      "legal_operator": "Riccardo Pinato",
+      "privacy_contact": "riccardo121296@gmail.com",
+      "effective_date": null,
+      "review_reference": null,
+      "publication_url": null,
+      "open_gates": [
+        "Riesaminare e approvare il testo IT/EN per l'esatto artefatto destinato allo Store, verificando firma Play, manifest, SDK, comportamento e backup. Candidata INTERNAL: non ancora caricata su Play, collaudo fisico parziale; non equiparare le evidenze alla certificazione Store.",
+        "Fonte immutabile: https://github.com/riccardopinato/Tabletop-Motion-Alarm/blob/ff6987f83463ff1a506d503edcaf01aa4d0afa89/release-kit/PRIVACY_POLICY_DRAFT.md ; manifest: https://github.com/riccardopinato/Tabletop-Motion-Alarm/blob/ff6987f83463ff1a506d503edcaf01aa4d0afa89/app/src/main/AndroidManifest.xml ; regole backup/trasferimento: https://github.com/riccardopinato/Tabletop-Motion-Alarm/tree/ff6987f83463ff1a506d503edcaf01aa4d0afa89/app/src/main/res/xml",
+        "Verificare fisicamente sensori, torcia, notifica/FGS specialUse, disarmo, cancellazione cronologia e dati locali, widget, force-lock/revoca e ripristino/trasferimento Android. Non promettere cifratura del backup, riuscita del ripristino o assenza di errori di scrittura.",
+        "Il nome e l'email sono confermati; prima della finalizzazione attestare effettivo trattamento della corrispondenza di assistenza e degli eventuali dati accesso/hosting, finalità, eventuali destinatari/trasferimenti, base giuridica per i trattamenti personali pertinenti, tempi/criteri di conservazione e diritti, senza inventare o pubblicare dettagli privati non autorizzati.",
+        "Confermare identità sviluppatore in Console, approvazione per-app, data di efficacia e URL HTTPS pubblico stabile (senza login/geofiltri, non modificabile dagli utenti), testo e link in-app coerenti con il candidato, dichiarazioni Data Safety e FGS. Nessun Publisher ID AdMob necessario per questa versione priva di annunci."
+      ],
+      "policy": {
+        "it": {
+          "title": "Informativa sulla privacy – Tabletop Motion Alarm",
+          "sections": [
+            {
+              "heading": "Titolare e contatti",
+              "paragraphs": [
+                "Titolare: Riccardo Pinato. Per assistenza e richieste relative alla privacy: riccardo121296@gmail.com."
+              ]
+            },
+            {
+              "heading": "Funzioni e autorizzazioni",
+              "paragraphs": [
+                "Quando attivi l'allarme, l'app usa l'accelerometro e, se presente, il giroscopio per rilevare gli spostamenti. Durante il monitoraggio il servizio in primo piano pubblica una notifica secondo le impostazioni Android. A seconda delle tue scelte può emettere un suono, vibrare o azionare la torcia.",
+                "Il permesso Fotocamera serve alla torcia, anche nella prova hardware: l'app non acquisisce foto, video, audio né posizione. Le autorizzazioni sono gestibili nelle impostazioni Android."
+              ]
+            },
+            {
+              "heading": "Sicurezza e memoria locale",
+              "paragraphs": [
+                "Il PIN viene verificato sul dispositivo mediante un valore derivato e un sale, senza conservarlo in chiaro. La biometria facoltativa è gestita da Android; l'app riceve l'esito, non le impronte o le immagini del volto.",
+                "Preferenze e dati di verifica del PIN rimangono sul dispositivo fino a modifica o rimozione. Per riprendere una sessione interrotta sullo stesso avvio l'app memorizza fase, tempi, calibrazione e uscite consentite. Al disarmo richiede la rimozione dello stato; un errore di scrittura può impedirla."
+              ]
+            },
+            {
+              "heading": "Cronologia e cancellazione",
+              "paragraphs": [
+                "L'app conserva al massimo gli ultimi 200 eventi, con identificativo, orario, tipo e dettagli che possono includere letture sintetiche dei sensori. Puoi utilizzare il comando di cancellazione nella schermata Eventi; un errore di memorizzazione può impedire il completamento della cancellazione.",
+                "Dopo il disarmo puoi eliminare i dati locali tramite la funzione Cancella dati/archiviazione dell'app nelle impostazioni Android. Perderai anche PIN, preferenze e cronologia."
+              ]
+            },
+            {
+              "heading": "Widget e blocco schermo facoltativo",
+              "paragraphs": [
+                "Il widget consente di iniziare il conto alla rovescia attraverso le normali verifiche dell'app. Solo se abiliti il blocco nelle impostazioni e concedi l'autorizzazione Android di amministratore del dispositivo, l'app può richiedere il blocco schermo dopo un nuovo armamento visibile completato. Non cambia il PIN di sistema, non cancella dati, non nasconde la notifica del servizio e non usa altre politiche amministrative.",
+                "Android può richiedere il PIN, la password o la sequenza del dispositivo per riaprire lo schermo. L'autorizzazione si può revocare dal Profilo dell'app o dalle impostazioni Android; rimuovila prima di disinstallare. Il consenso è memorizzato localmente."
+              ]
+            },
+            {
+              "heading": "Backup e trasferimento",
+              "paragraphs": [
+                "Secondo le impostazioni del dispositivo Android può salvare o trasferire il file delle preferenze, per esempio sensibilità e scelta della biometria. Nell'AAB INTERNAL esaminata, le regole includono solo le preferenze delle impostazioni ed escludono dati di verifica PIN, cronologia, stato di sessione e consenso al blocco. Il backup è gestito dal sistema operativo, non da un server dell'app; la riuscita e la conservazione dipendono da Android e dal servizio utilizzato. La cancellazione locale non rimuove automaticamente copie di backup gestite separatamente. Non è garantita una particolare modalità di cifratura del backup."
+              ]
+            },
+            {
+              "heading": "Trasmissione, acquisto e assistenza",
+              "paragraphs": [
+                "Nella versione esaminata non sono previsti account propri o pubblicità; il pacchetto Android verificato staticamente non dichiara il permesso Internet e non sono stati rilevati SDK pubblicitari o di analisi d'uso. Le informazioni dell'allarme sono gestite localmente, non inviate direttamente a un server dell'app. Il sistema operativo e Google Play hanno informative proprie. Per l'eventuale distribuzione a pagamento Google Play gestisce l'acquisto; la cancellazione locale non rimuove i registri d'acquisto di Google Play.",
+                "Se ci contatti tramite email, il recapito del mittente e il contenuto della richiesta servono per gestirla. Evita di inviare dati non necessari. Non esiste un account dell'app da cancellare; puoi utilizzare il contatto per richieste sui dati e per esercitare gli eventuali diritti applicabili, anche relativamente alla corrispondenza di assistenza."
+              ]
+            },
+            {
+              "heading": "Modifiche",
+              "paragraphs": [
+                "Questa informativa deve essere riallineata prima della distribuzione di una versione che modifichi permessi, dati trattati, trasmissione o conservazione."
+              ]
+            }
+          ]
+        },
+        "en": {
+          "title": "Privacy Policy – Tabletop Motion Alarm",
+          "sections": [
+            {
+              "heading": "Controller and contact",
+              "paragraphs": [
+                "Controller: Riccardo Pinato. For support and privacy requests: riccardo121296@gmail.com."
+              ]
+            },
+            {
+              "heading": "Features and permissions",
+              "paragraphs": [
+                "When you arm the alarm, the app uses the accelerometer and, if available, the gyroscope to detect movement. During monitoring the foreground service posts a notification subject to Android settings. Depending on your choices, it may sound an alarm, vibrate or switch on the torch.",
+                "Camera permission controls the torch, including the hardware test. The app does not take pictures, record audio or video, or use your location. Permissions can be managed in Android settings."
+              ]
+            },
+            {
+              "heading": "Local security and storage",
+              "paragraphs": [
+                "The app checks your PIN on the device using a derived value and salt, without storing it in plain text. Android handles optional biometric authentication; the app receives the outcome, not fingerprints or face images.",
+                "Preferences and PIN verification data remain on the device until changed or removed. To recover an interrupted session within the same device boot, the app stores the session phase, timing, calibration values and permitted alerts. It requests removal of the session state on disarm; a storage failure may prevent removal."
+              ]
+            },
+            {
+              "heading": "History and deletion",
+              "paragraphs": [
+                "The app keeps up to the latest 200 events with an identifier, timestamp, type and details that may include summary sensor readings. Use the clear-history action in the Events screen; a storage error may prevent completion of deletion.",
+                "After disarming, you can remove local app data using the clear storage option in Android settings. This also removes the PIN, preferences and history."
+              ]
+            },
+            {
+              "heading": "Widget and optional screen lock",
+              "paragraphs": [
+                "The widget can start the countdown through the app's normal checks. Only if you enable screen lock in settings and grant Android device-administrator permission may the app request a system screen lock after a new visible arming session completes. It does not change the device PIN, erase data, conceal the foreground-service notification or use other administrator policies.",
+                "Android may require the device PIN, password or pattern to unlock. You can revoke permission in the app Profile or Android settings; remove it before uninstalling. Consent is stored locally."
+              ]
+            },
+            {
+              "heading": "Backup and transfer",
+              "paragraphs": [
+                "Depending on device settings, Android may back up or transfer the preferences file, for example sensitivity and the biometric option. The reviewed INTERNAL AAB rules include only the settings preferences and exclude PIN verification material, event history, session state and screen-lock consent. Backups are managed by the operating system, not an app server; success and retention depend on Android and the chosen service. Clearing local app data does not automatically remove separate backup copies. No particular backup encryption mode is guaranteed."
+              ]
+            },
+            {
+              "heading": "Data transfer, purchase and support",
+              "paragraphs": [
+                "The reviewed version provides no separate app account or advertising. Static inspection of the Android package found no Internet permission and no identifiable advertising or usage analytics SDK. Alarm information is handled locally, not sent directly to an app server. Android and Google Play have their own policies. For a paid distribution, Google Play handles payment; clearing local app data does not remove Google Play purchase records.",
+                "If you contact us by email, the sender address and request contents are used to handle your inquiry. Avoid sending unnecessary data. There is no app account to delete. Use the contact above for data requests or any applicable rights, including those relating to support correspondence."
+              ]
+            },
+            {
+              "heading": "Updates",
+              "paragraphs": [
+                "This notice must be updated before distributing a version that changes relevant permissions, data handling, transfer or retention."
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "slug": "rotate-180",
+      "name": "Rotate 180°",
+      "repository": "riccardopinato/180FlipCharge",
+      "source_sha": "f24811273af09c8dffe596480f9b0ac4e8be43e6",
+      "apk_sha256": "76530ae3a2b302d82b237ebf29c13f272633fd1a43ecda9de4c5d2ad0a8215d5",
+      "aab_sha256": "c6cbed680271b89e0b49136d74d0b525cd83682ad80e42f5370fda6802ea54cb",
+      "package_id": "com.flipcharge.app",
+      "version_name": "0.8.4",
+      "version_code": 14,
+      "candidate_evidence_url": "https://github.com/riccardopinato/180FlipCharge/actions/runs/51565866838",
+      "signing_scope": "INTERNAL",
+      "legal_operator": "Riccardo Pinato",
+      "privacy_contact": "riccardo121296@gmail.com",
+      "effective_date": null,
+      "review_reference": null,
+      "publication_url": null,
+      "open_gates": [
+        "Riesaminare e approvare il testo IT/EN per l'esatto artefatto destinato allo Store, verificando firma Play, manifest, SDK, comportamento e backup. Candidata INTERNAL non caricata su Play; collaudo fisico ancora da verificare.",
+        "Fonte immutabile: https://github.com/riccardopinato/180FlipCharge/blob/f24811273af09c8dffe596480f9b0ac4e8be43e6/app/src/main/java/com/flipcharge/app/PrivacyPolicyActivity.kt ; manifest https://github.com/riccardopinato/180FlipCharge/blob/f24811273af09c8dffe596480f9b0ac4e8be43e6/app/src/main/AndroidManifest.xml . Il documento in-app precedente rimanda al GitHub del progetto e all'URL Vercel storico: allineare realmente il testo e il contatto finale, mantenendo eventuale URL esistente o reindirizzamento verificato.",
+        "Verificare fisicamente overlay, Accesso utilizzo facoltativo, applicazioni avviabili/eccezioni, STOP, operatività dopo riavvio e revoca permessi; backup Android consentito nel pacchetto, ma nessuna prova empirica di ripristino/trasferimento o cifratura; non equiparare la build al collaudo.",
+        "Il nome e l'email sono confermati; prima della finalizzazione attestare effettivo trattamento della corrispondenza di assistenza e degli eventuali dati accesso/hosting, finalità, eventuali destinatari/trasferimenti, base giuridica per i trattamenti personali pertinenti, tempi/criteri di conservazione e diritti, senza inventare o pubblicare dettagli privati non autorizzati.",
+        "Confermare identità sviluppatore Console, approvazione per-app, data di efficacia e URL HTTPS pubblico stabile (senza login/geofiltri, non modificabile dagli utenti), testo e link in-app coerenti con il candidato, dichiarazioni Data Safety e FGS. Nessun Publisher ID AdMob necessario per questa versione priva di annunci."
+      ],
+      "policy": {
+        "it": {
+          "title": "Informativa sulla privacy – Rotate 180°",
+          "sections": [
+            {
+              "heading": "Titolare e contatti",
+              "paragraphs": [
+                "Titolare: Riccardo Pinato. Per assistenza e richieste relative alla privacy: riccardo121296@gmail.com."
+              ]
+            },
+            {
+              "heading": "Dati e finalità sul dispositivo",
+              "paragraphs": [
+                "Rotate 180° è un'utilità di orientamento dello schermo utilizzabile senza account. Utilizza le preferenze di rotazione manuale e automatica, lingua, automazione durante la ricarica e stato del servizio e della ricarica.",
+                "Mostra l'elenco delle applicazioni avviabili per consentirti di scegliere le eccezioni; solo se concedi l'accesso facoltativo ai dati d'uso, verifica quale app è in primo piano per rispettare le eccezioni scelte."
+              ]
+            },
+            {
+              "heading": "Permessi Android",
+              "paragraphs": [
+                "La visualizzazione sopra altre app usa un elemento non interattivo per richiedere l'orientamento. Il servizio in primo piano mantiene attiva la funzione scelta e la notifica offre il comando STOP. L'autorizzazione di avvio consente di tentare il ripristino dei controlli dopo riavvio o aggiornamento, nei limiti Android. Puoi gestire le autorizzazioni dalle impostazioni Android; non è necessario concedere l'accesso ai dati d'uso per utilizzare l'app senza eccezioni."
+              ]
+            },
+            {
+              "heading": "Backup, conservazione e cancellazione",
+              "paragraphs": [
+                "L'app consente i meccanismi di backup Android. In base alle impostazioni del sistema e del servizio di backup, Android può salvare o trasferire preferenze, comprese le eccezioni. Il backup è gestito dal sistema operativo, non da un server dell'app; disponibilità, durata e ripristino dipendono dal sistema e dal fornitore. Gestiscilo tramite le impostazioni Android e del tuo servizio di backup.",
+                "Le preferenze e le eccezioni rimangono sul dispositivo fino a modifica, cancellazione dei dati o disinstallazione. Eventuali copie di backup sono gestite separatamente: la cancellazione dei dati locali non le rimuove necessariamente."
+              ]
+            },
+            {
+              "heading": "Trasmissione, acquisto e assistenza",
+              "paragraphs": [
+                "Nella versione esaminata non sono previsti account propri o pubblicità; il pacchetto Android verificato staticamente non dichiara il permesso Internet e non sono stati rilevati SDK pubblicitari o di analisi d'uso. Le preferenze, la lista delle applicazioni e le osservazioni d'uso sono elaborate localmente, non inviate direttamente a un server dell'app. Android e Google Play hanno informative proprie. Per l'eventuale distribuzione a pagamento Google Play gestisce l'acquisto; la cancellazione locale non rimuove i suoi registri.",
+                "Se ci contatti tramite email, il recapito del mittente e il contenuto della richiesta servono per gestirla. Evita di inviare dati non necessari. Non esiste un account dell'app da cancellare; per richieste sui dati o per esercitare gli eventuali diritti applicabili, anche relativamente alla corrispondenza di assistenza, puoi usare il contatto sopra."
+              ]
+            },
+            {
+              "heading": "Modifiche",
+              "paragraphs": [
+                "Questa informativa deve essere riallineata prima della distribuzione di una versione che modifichi permessi, dati trattati, trasmissione o conservazione."
+              ]
+            }
+          ]
+        },
+        "en": {
+          "title": "Privacy Policy – Rotate 180°",
+          "sections": [
+            {
+              "heading": "Controller and contact",
+              "paragraphs": [
+                "Controller: Riccardo Pinato. For support and privacy requests: riccardo121296@gmail.com."
+              ]
+            },
+            {
+              "heading": "On-device data and purposes",
+              "paragraphs": [
+                "Rotate 180° is an on-device screen-orientation utility without an app account. It uses manual and automatic rotation, language, charging automation and service/charging state preferences.",
+                "It displays launchable apps to select exclusions; only if optional Usage Access is granted, it checks the foreground app to apply your chosen exclusions."
+              ]
+            },
+            {
+              "heading": "Android permissions",
+              "paragraphs": [
+                "A non-interactive overlay requests orientation. The foreground service maintains selected behavior and provides a STOP notification action. The boot permission attempts to restore enabled controls after restart or update, subject to Android limits. Manage permissions in Android settings; Usage Access is not needed to use the app without exclusions."
+              ]
+            },
+            {
+              "heading": "Backup, retention and deletion",
+              "paragraphs": [
+                "The app permits Android system backup. Depending on Android and backup service settings, the system may back up or transfer preferences, including app exclusions. Backups are managed by the operating system, not an app server; availability, retention and restore depend on the system and provider. Manage them through Android and your backup service settings.",
+                "Settings and exclusions remain on the device until modified, app data is cleared or the app is uninstalled. Backup copies are managed separately: removing local app data does not necessarily remove them."
+              ]
+            },
+            {
+              "heading": "Data transfer, purchase and support",
+              "paragraphs": [
+                "The reviewed version provides no separate app account or advertising. Static inspection of the Android package found no Internet permission and no identifiable advertising or usage analytics SDK. Preferences, launchable app information and usage observations are processed locally, not sent directly to an app server. Android and Google Play have their own policies. For a paid distribution, Google Play handles payment; clearing local app data does not remove its purchase records.",
+                "If you contact us by email, the sender address and request contents are used to handle your inquiry. Avoid sending unnecessary data. There is no app account to delete. Use the contact above for data requests or any applicable rights, including those relating to support correspondence."
+              ]
+            },
+            {
+              "heading": "Updates",
+              "paragraphs": [
+                "This notice must be updated before distributing a version that changes relevant permissions, data handling, transfer or retention."
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
