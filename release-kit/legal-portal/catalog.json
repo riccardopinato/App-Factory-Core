@@ -235,6 +235,162 @@
       "effective_date": null,
       "review_reference": null,
       "publication_url": null
+    },
+    {
+      "slug": "pdf-unifier",
+      "name": "PDF Unifier",
+      "repository": "riccardopinato/PDF-Unifier",
+      "commit": "ea5295bd2a1f7118c662fbd229c8027451ba4cc0",
+      "source": "release-kit/PRIVACY_DATA_SAFETY_DRAFT.md",
+      "package_id": "com.aistudio.pdfunifier.bkmwzq",
+      "state": "DRAFT_NOT_PUBLISHABLE",
+      "legal_operator": null,
+      "privacy_contact": null,
+      "effective_date": null,
+      "review_reference": null,
+      "publication_url": null,
+      "sections": [
+        {
+          "heading": "Documenti selezionati e risultati",
+          "paragraphs": [
+            "La bozza sorgente descrive l’uso dei documenti o delle immagini scelti nel selettore Android per l’operazione richiesta, le copie temporanee, la cronologia, i segnalibri e la posizione di lettura. Salvataggio e condivisione scelti dall’utente vanno distinti da qualsiasi dato trattato dagli SDK."
+          ]
+        },
+        {
+          "heading": "Pubblicità, consenso e servizi",
+          "paragraphs": [
+            "Il sorgente integra Google Mobile Ads con identificativi di test e richieste di banner; non risulta dimostrato un flusso UMP. Inventariare SDK e traffico della variante esatta, inclusi ML Kit e dipendenze Firebase, senza dedurre invio dei PDF o assenza di raccolta dal solo esame dei pacchetti."
+          ]
+        },
+        {
+          "heading": "Backup e gestione dati",
+          "paragraphs": [
+            "Il candidato QA abilita il backup Android. Verificare che cosa venga effettivamente conservato, escluso o trasferito, con procedure separate per backup cloud e trasferimento tra dispositivi. Convalidare i controlli di cancellazione e distinguere i file esportati da cronologia, segnalibri e posizione."
+          ]
+        }
+      ],
+      "open_gates": [
+        "Confermare titolare, recapito pubblico, data di efficacia e revisione del testo.",
+        "Verificare su candidato esatto backup, retention, controlli utente, inventario SDK e consenso pubblicitario.",
+        "Il link privacy corrente non è disponibile. Scegliere esclusivamente una destinazione HTTPS esistente approvata; verificare GET 200, accesso senza login, coerenza e apertura in-app prima della Console."
+      ]
+    },
+    {
+      "slug": "tabletop-motion-alarm",
+      "name": "Tabletop Motion Alarm",
+      "repository": "riccardopinato/Tabletop-Motion-Alarm",
+      "commit": "1098da8867a6f07a0a9afcda48c9e71b0adb78e8",
+      "source": "release-kit/PRIVACY_POLICY_DRAFT.md",
+      "package_id": "com.riccardopinato.tabletopalarm",
+      "sections": [
+        {
+          "heading": "Sensori, allarme e stato locale",
+          "paragraphs": [
+            "La bozza sorgente descrive l'uso dell'accelerometro e, se presente, del giroscopio durante una sessione armata. Notifica del servizio, suono, vibrazione e torcia dipendono da impostazioni, permessi e hardware. L'autorizzazione Fotocamera è descritta per la torcia, non per acquisire immagini, video o audio. Lo stato della sessione include tempi, calibrazione e uscite abilitate; la cronologia conserva al massimo 200 eventi, con dettagli che possono includere letture sintetiche dei sensori."
+          ]
+        },
+        {
+          "heading": "PIN, biometria e blocco schermo",
+          "paragraphs": [
+            "La verifica PIN è documentata come locale mediante valore derivato e sale; la biometria è gestita da Android e l'app riceve l'esito. Il blocco schermo è facoltativo, richiede consenso e concessione Android di amministratore del dispositivo e può essere richiesto soltanto dopo un nuovo armamento visibile. Non modifica il PIN di sistema né cancella dati; l'autorizzazione è revocabile. La richiesta non prova il blocco effettivo su un telefono."
+          ]
+        },
+        {
+          "heading": "Backup, controllo dei dati e acquisto",
+          "paragraphs": [
+            "Le regole sorgente prevedono che Android possa salvare o trasferire le preferenze, con esclusioni per verifica PIN, cronologia, stato di sessione e consenso al blocco. Verificare le regole del bundle effettivo. La documentazione distingue cancellazione della cronologia e dei dati locali, eventuali copie gestite da Android e registri di acquisto gestiti da Google Play; non dichiara account propri o pubblicità nel candidato sorgente."
+          ]
+        }
+      ],
+      "open_gates": [
+        "Confermare identità, recapito pubblico, data, revisione e URL HTTPS approvato.",
+        "Verificare il candidato commerciale esatto, merged manifest, SDK, backup/trasferimento, retention e cancellazione.",
+        "Provare sensori/output, notifiche, widget, blocco e revoca amministratore su dispositivi; accertare dichiarazione FGS, disclosure Android e Data safety."
+      ],
+      "state": "DRAFT_NOT_PUBLISHABLE",
+      "legal_operator": null,
+      "privacy_contact": null,
+      "effective_date": null,
+      "review_reference": null,
+      "publication_url": null
+    },
+    {
+      "slug": "framelab",
+      "name": "FrameLab",
+      "repository": "riccardopinato/FrameLab-Google-AI-Studio",
+      "commit": "081ac96f6b2a06888c7a5022e4174f940970e133",
+      "source": "release-kit/DATA_SAFETY_SOURCE_MATRIX.md",
+      "package_id": "com.framelab.framelab",
+      "sections": [
+        {
+          "heading": "Apprendimento fotografico e uso locale",
+          "paragraphs": [
+            "La matrice sorgente descrive preferenze fotografiche, livello e attrezzatura, contenuti salvati, raccolte, note e stati di completamento. La prova QA storica ha riaperto profilo, nota e raccolta nello stesso archivio SQLite privato su emulatore offline; non dimostra backup, restore cloud o trasferimento tra telefoni."
+          ]
+        },
+        {
+          "heading": "Conservazione, backup e controllo",
+          "paragraphs": [
+            "Il database documentato usa lo storage applicativo Android e non una directory no_backup. Il manifest QA storico non esplicita allowBackup, fullBackupContent o dataExtractionRules: il backup o trasferimento gestito da Android dipende dal candidato, dal dispositivo e dalla configurazione. Prima della release verificare conservazione, cancellazione e possibilità di recupero, senza attribuire l'export editoriale ai dati utente."
+          ]
+        },
+        {
+          "heading": "Servizi, immagini e contenuti",
+          "paragraphs": [
+            "L'MVP documentato non dichiara flussi attivi di account, pubblicità, acquisti o upload di foto. L'assenza di telemetria di dipendenze indirette e di trasferimenti non si inferisce dall'offline; verificare inventario SDK e comportamento della variante effettiva. I checksum dei contenuti non provano titolarità, diritti o revisione editoriale."
+          ]
+        }
+      ],
+      "open_gates": [
+        "Confermare identità, recapito pubblico, data, revisione e URL HTTPS approvato.",
+        "Evidenze sul candidato AAB commerciale, dipendenze, permessi, traffico e log, gestione dei dati e cancellazione.",
+        "Provare backup cloud e trasferimento Android separatamente dalla riapertura locale; approvare diritti dei contenuti e Data safety."
+      ],
+      "state": "DRAFT_NOT_PUBLISHABLE",
+      "legal_operator": null,
+      "privacy_contact": null,
+      "effective_date": null,
+      "review_reference": null,
+      "publication_url": null
+    },
+    {
+      "slug": "gallerydrift",
+      "name": "Gallery Drift",
+      "repository": "riccardopinato/GalleryDrift",
+      "commit": "d4700765af336ec5673f00737f8777cba064a104",
+      "source": "README.md",
+      "package_id": "com.riccardopinato.gallerydrift",
+      "sections": [
+        {
+          "heading": "Foto locali e accesso ai media",
+          "paragraphs": [
+            "Il sorgente documenta la scelta delle cartelle da parte dell'utente dopo l'autorizzazione Android, con foto, metadati, preferiti, pan/zoom e consultazione dell'album. Distinguere l'accesso tecnico concesso da Android, inclusa la selezione parziale, dalla scelta delle cartelle nell'app; la sola selezione in-app non dimostra il rispetto di una policy sui permessi."
+          ]
+        },
+        {
+          "heading": "Ricerca e analisi locale",
+          "paragraphs": [
+            "La ricerca documentata comprende nome file, cartella e analisi visiva facoltativa avviata dall'utente mediante ML Kit. Le etichette generiche sono indicizzate localmente e l'indice può essere cancellato; non è un riconoscimento universale di persone o luoghi. Non dedurre assenza di telemetria o trasferimenti degli SDK indiretti, né backup disattivato, senza riscontro sulla build distribuita."
+          ]
+        },
+        {
+          "heading": "Cestino, conservazione e controllo",
+          "paragraphs": [
+            "Il documento descrive lo spostamento della foto nel cestino Android con conferma esplicita tramite photo_manager, subordinato a permessi e comportamento del dispositivo. L'indice visivo, la cache, i preferiti e le impostazioni richiedono riscontri su conservazione e cancellazione. Le funzioni G2, AI Lab e cestino evoluto ancora proposte non vanno descritte come attive."
+          ]
+        }
+      ],
+      "open_gates": [
+        "Confermare identità, recapito pubblico, data, revisione e URL HTTPS approvato; il riepilogo in-app non è la policy pubblica.",
+        "Verificare merged manifest, permessi media e necessità accesso ampio, SDK ML Kit/dipendenze, rete, backup e retention sul candidato esatto.",
+        "Provare accesso negato, parziale e revocato, conferma cestino e cancellazione indice; mantenere NO-GO fino alle evidenze fisiche e Store."
+      ],
+      "state": "DRAFT_NOT_PUBLISHABLE",
+      "legal_operator": null,
+      "privacy_contact": null,
+      "effective_date": null,
+      "review_reference": null,
+      "publication_url": null
     }
   ]
 }
