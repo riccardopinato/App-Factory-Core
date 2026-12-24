@@ -58,6 +58,44 @@ class PlayAdminDeskSafety(unittest.TestCase):
         self.assertIn("NON", self.readme)
         self.assertIn("non", self.readme.lower())
 
+    def _operating_rows(self):
+        scope = self.matrix.split("### B.1 — Estensione operativa", 1)[1]
+        scope = scope.split("### B.2", 1)[0]
+        return [list(map(str.strip, line.strip("|").split("|")))
+                for line in scope.splitlines()
+                if line.startswith("| ") and line.split("|")[1].strip().isdigit()]
+
+    def test_extended_operating_matrix_has_25_unique_unverified_apps(self):
+        rows = self._operating_rows()
+        self.assertEqual([int(row[0]) for row in rows], list(range(1, 26)))
+        self.assertEqual(len({row[1] for row in rows}), 25)
+        self.assertTrue(all(len(row) == 7 for row in rows))
+        self.assertTrue(all(row[-1] == "NON_VERIFICATO_IN_CONSOLE" for row in rows))
+        pinned = [row for row in rows if "/blob/" in row[2]]
+        self.assertEqual(len(pinned), 24)
+        for row in pinned:
+            self.assertRegex(row[2], r"/blob/[0-9a-f]{40}/release-kit/manifest\.json")
+            self.assertRegex(row[3], r"^[SN?] / [SN?] / [SN?] / [SN?]$")
+
+    def test_candidate_historical_and_held_rows_remain_distinct(self):
+        rows = {row[1]: row for row in self._operating_rows()}
+        self.assertIn("pull/34", rows["CamperBoss"][2])
+        self.assertIn("non su main", rows["CamperBoss"][2])
+        self.assertIn("Storico", rows["Send to PC"][2])
+        self.assertIn("SOLO LETTURA", rows["Send to PC"][5])
+        for app, hold in (("GalleryDrift", "NO-GO"), ("Cooking Anime", "HOLD"),
+                          ("Art Drift", "NO-GO #31"),
+                          ("World Days", "OWNER_RELEASE_HOLD"),
+                          ("Phone Guard", "Differita")):
+            self.assertIn(hold, rows[app][5])
+
+    def test_owner_handoff_preserves_qa_and_play_boundary(self):
+        for phrase in ("upload key e Play App Signing",
+                       "non è un AAB commerciale",
+                       "12 tester opt-in per 14 giorni continui",
+                       "inspect_artifact.py", "audit_android_surface.py"):
+            self.assertIn(phrase, self.matrix)
+
     def test_deadline_and_authoritative_policy_sources_are_registered(self):
         self.assertEqual(self.data["eea_uk_trader"]["due_date"], "2027-02-01")
         for source in ("answer/17594752", "answer/9859455", "answer/10787469",

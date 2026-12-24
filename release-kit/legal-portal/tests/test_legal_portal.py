@@ -1,4 +1,4 @@
-"""Fail-closed tests for the five private drafts and inert preview generator."""
+"""Fail-closed tests for the nine staging drafts and inert preview generator."""
 import json
 from pathlib import Path
 import subprocess
@@ -26,7 +26,7 @@ class LegalPortalTests(unittest.TestCase):
             cmd += ["--catalog", str(self.copy)]
         return subprocess.run(cmd, capture_output=True, text=True, check=False)
 
-    def test_exact_five_drafts_check(self):
+    def test_exact_nine_drafts_check(self):
         response = self.run_build("--check")
         self.assertEqual(response.returncode, 0, response.stderr)
         self.assertIn("PUBLICATION BLOCKED", response.stdout)
@@ -36,7 +36,7 @@ class LegalPortalTests(unittest.TestCase):
         response = self.run_build("--preview", "--out", str(output))
         self.assertEqual(response.returncode, 0, response.stderr)
         pages = list(output.glob("*.html"))
-        self.assertEqual(len(pages), 6)
+        self.assertEqual(len(pages), 10)
         for page in pages:
             txt = page.read_text(encoding="utf-8")
             self.assertIn("noindex,nofollow,noarchive", txt)
@@ -44,6 +44,56 @@ class LegalPortalTests(unittest.TestCase):
             self.assertNotIn("<script", txt)
         self.assertEqual((output / "robots.txt").read_text(encoding="utf-8"),
                          "User-agent: *\nDisallow: /\n")
+
+    def test_pdf_unifier_is_rendered_but_not_publishable(self):
+        pdf = [app for app in self.data["apps"] if app["slug"] == "pdf-unifier"]
+        self.assertEqual(len(pdf), 1)
+        self.assertEqual(pdf[0]["repository"], "riccardopinato/PDF-Unifier")
+        self.assertEqual(pdf[0]["source"], "release-kit/PRIVACY_DATA_SAFETY_DRAFT.md")
+        self.assertEqual(pdf[0]["state"], "DRAFT_NOT_PUBLISHABLE")
+        for field in ("legal_operator", "privacy_contact", "effective_date",
+                      "review_reference", "publication_url"):
+            self.assertIsNone(pdf[0][field])
+        out = self.root / "preview"
+        self.assertEqual(self.run_build("--preview", "--out", str(out)).returncode, 0)
+        rendered = (out / "pdf-unifier.html").read_text(encoding="utf-8")
+        self.assertIn("com.aistudio.pdfunifier.bkmwzq", rendered)
+        self.assertIn("noindex,nofollow,noarchive", rendered)
+        self.assertIn(pdf[0]["commit"], rendered)
+        self.assertNotIn("blogspot.com", rendered)
+        self.data["apps"].remove(pdf[0])
+        self.assertEqual(self.run_build("--check", modified=True).returncode, 2)
+
+    def test_first_wave_candidates_are_source_scoped_and_required(self):
+        expected = {
+            "tabletop-motion-alarm": ("riccardopinato/Tabletop-Motion-Alarm",
+                "com.riccardopinato.tabletopalarm", "release-kit/PRIVACY_POLICY_DRAFT.md"),
+            "framelab": ("riccardopinato/FrameLab-Google-AI-Studio",
+                "com.framelab.framelab", "release-kit/DATA_SAFETY_SOURCE_MATRIX.md"),
+            "gallerydrift": ("riccardopinato/GalleryDrift",
+                "com.riccardopinato.gallerydrift", "README.md"),
+        }
+        original = self.data["apps"][:]
+        out = self.root / "first-wave-preview"
+        self.assertEqual(self.run_build("--preview", "--out", str(out)).returncode, 0)
+        for slug, (repository, package_id, source) in expected.items():
+            with self.subTest(slug=slug):
+                matches = [app for app in original if app["slug"] == slug]
+                self.assertEqual(len(matches), 1)
+                app = matches[0]
+                self.assertEqual((app["repository"], app["package_id"], app["source"]),
+                                 (repository, package_id, source))
+                self.assertEqual(app["state"], "DRAFT_NOT_PUBLISHABLE")
+                for field in ("legal_operator", "privacy_contact", "effective_date",
+                              "review_reference", "publication_url"):
+                    self.assertIsNone(app[field])
+                rendered = (out / f"{slug}.html").read_text(encoding="utf-8")
+                self.assertIn(package_id, rendered)
+                self.assertIn(app["commit"], rendered)
+                self.assertIn("noindex,nofollow,noarchive", rendered)
+                self.data["apps"] = [row for row in original if row["slug"] != slug]
+                self.assertEqual(self.run_build("--check", modified=True).returncode, 2)
+        self.data["apps"] = original
 
     def test_never_publish_even_if_requested(self):
         output = self.root / "public"
