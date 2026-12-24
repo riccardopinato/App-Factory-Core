@@ -164,8 +164,19 @@ Health da compilare anche se la risposta finale è «nessuna funzionalità»;
 cancellazione account solo dopo verifica che l’app consenta o meno la creazione
 di un account; contatto pubblico, link privacy HTTPS, store listing, diritti,
 firma/Play, e conferma delle effettive dichiarazioni Ads e Data Safety. Il
-vecchio URL di PDF Unifier risponde HTTP 404: il render locale non lo sostituisce
-e non può essere inserito in Console.
+vecchio URL di PDF Unifier risultava HTTP 404 nel controllo precedente: il render
+locale non lo sostituisce e non può essere inserito in Console.
+
+**Delta documentale — 24/12/2026:** il [Legal Portal in staging](../../legal-portal/README.md)
+copre tutte le cinque candidate (nove schede interne totali). Le tre nuove
+schede rimandano a:
+- [Tabletop Motion Alarm — bozza privacy, main 1098da8](https://github.com/riccardopinato/Tabletop-Motion-Alarm/blob/1098da8867a6f07a0a9afcda48c9e71b0adb78e8/release-kit/PRIVACY_POLICY_DRAFT.md)
+- [FrameLab — inventario dati, main 081ac96](https://github.com/riccardopinato/FrameLab-Google-AI-Studio/blob/081ac96f6b2a06888c7a5022e4174f940970e133/release-kit/DATA_SAFETY_SOURCE_MATRIX.md)
+- [Gallery Drift — comportamento documentato, main d470076](https://github.com/riccardopinato/GalleryDrift/blob/d4700765af336ec5673f00737f8777cba064a104/README.md)
+
+La matrice storica dei 25 manifest resta distinta dal delta di contenuto. Tutti
+i campi legali e gli URL delle bozze rimangono null; nessun PASS, dichiarazione
+Play, certificazione, modifica del prodotto o pubblicazione deriva dall'anteprima.
 
 **Controllo policy (17/12/2026):** confermate la data trader
 [1 febbraio 2027](https://support.google.com/googleplay/android-developer/answer/17594752)
