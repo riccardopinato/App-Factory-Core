@@ -9,6 +9,39 @@ import re
 ROOT = Path(__file__).resolve().parents[1]
 SHA = re.compile(r"^[0-9a-f]{40}$")
 
+# Explicit approved scoped IDs. An accidental addition/deletion in BOTH
+# files must not silently pass the consistency check.
+EXPECTED_DONOR_IDS = frozenset({
+    "anna_media",
+    "notes_links",
+    "wonderlog_merge",
+    "camper_backup",
+    "world_content_pack",
+    "cooking_catalog",
+    "battery_estimation",
+    "phone_security_policy",
+    "send_upload_bounds",
+    "trail_geo",
+    "frame_editorial",
+    "focus_score",
+    "focus_best_conditions",
+    "pocket_hysteresis",
+    "notification_dedup",
+    "notification_quiet_hours",
+    "taste_anti_waste",
+    "taste_retrieval",
+    "flip_classifier",
+    "tabletop_motion_threshold",
+    "frame_bundled_catalog_integrity",
+    "anna_same_isolate_restore_gc",
+    "taste_related_recipes",
+})
+REFRESHED_E3_IDS = frozenset({
+    "anna_media", "wonderlog_merge", "cooking_catalog", "send_upload_bounds",
+    "frame_bundled_catalog_integrity", "anna_same_isolate_restore_gc",
+    "taste_related_recipes",
+})
+
 
 def git_blob_sha(payload: bytes) -> str:
     return hashlib.sha1(b"blob " + str(len(payload)).encode() + bytes([0]) + payload).hexdigest()
@@ -28,11 +61,12 @@ def load():
     cache = json.loads((ROOT / "reuse/PASSPORTS.json").read_text(encoding="utf8"))
     recs = data["records"]
     ps = cache["passports"]
-    if len(recs) != 20 or len(ps) != 20:
-        raise ValueError("required 20 distinct scoped contracts/passports")
+    expected_count = len(EXPECTED_DONOR_IDS)
+    if len(recs) != expected_count or len(ps) != expected_count:
+        raise ValueError(f"required {expected_count} distinct scoped contracts/passports")
     ids = {r["id"] for r in recs}
-    if len(ids) != 20 or ids != {p["id"] for p in ps}:
-        raise ValueError("donor/passport IDs drift")
+    if ids != EXPECTED_DONOR_IDS or {p["id"] for p in ps} != EXPECTED_DONOR_IDS:
+        raise ValueError("donor/passport IDs drift or unapproved additions")
     for r, p in zip(recs, ps):
         if r["id"] != p["id"] or r["source_sha"] != p["source_sha"] or r["ci_url"] != p["ci_url"]:
             raise ValueError("index drift")
@@ -48,6 +82,16 @@ def load():
             raise ValueError("PASSPORT_SOURCE_OR_EVIDENCE_DRIFT: " + r["id"])
         if p.get("consumer_gate") != "FOCUSED_ADAPTER_TESTS; physical/provider/store only if in scope":
             raise ValueError("PASSPORT_CONSUMER_GATE_DRIFT: " + r["id"])
+        for metadata in ("previous_admissions", "dependency_blobs", "provenance_note"):
+            if p.get(metadata) != r.get(metadata):
+                raise ValueError("PASSPORT_PROVENANCE_DRIFT: " + r["id"] + ":" + metadata)
+        dependencies = r.get("dependency_blobs", [])
+        if not isinstance(dependencies, list):
+            raise ValueError("invalid dependency blob list")
+        for dep in dependencies:
+            path_inside(Path("/tmp/donor-checkout"), dep["path"])
+            if not SHA.fullmatch(dep["blob_sha"]):
+                raise ValueError("invalid dependency blob SHA")
 
         if not SHA.fullmatch(r["source_sha"]):
             raise ValueError("invalid source SHA")
@@ -59,6 +103,11 @@ def load():
                 raise ValueError("invalid blob SHA")
         for key in ("source_path", "test_path"):
             path_inside(Path("/tmp/donor-checkout"), r[key])
+        if r["id"] in REFRESHED_E3_IDS:
+            if r["evidence"] != "E3_EXACT_HEAD_TESTS" or r.get("status") != "CERTIFIED_DONOR_SCOPED":
+                raise ValueError("REFRESHED_DONOR_E3_SCOPE_DRIFT: " + r["id"])
+            if not isinstance(r.get("e3_admission"), dict):
+                raise ValueError("REFRESHED_DONOR_E3_PROOF_REQUIRED: " + r["id"])
         if r["evidence"] == "E3_EXACT_HEAD_TESTS":
             if not r["source_blob_sha"] or not r["test_blob_sha"]:
                 raise ValueError("E3 certificate requires both source and test fingerprint")
@@ -69,6 +118,14 @@ def load():
                         or not proof["test_blob_same_on_main"]
                         or p.get("e3_admission") != proof):
                     raise ValueError("E3 proof does not match source/Passport")
+                if r["id"] in REFRESHED_E3_IDS and (
+                        proof.get("run_status") != "completed"
+                        or proof.get("run_conclusion") != "success"
+                        or proof.get("source_file_sha1") != r["source_blob_sha"]
+                        or proof.get("test_file_sha1") != r["test_blob_sha"]
+                        or proof.get("consumer_e4") != "NOT_VERIFIED"
+                        or proof.get("scope_applies_to") != "SINGLE_SCOPED_FUNCTION_NOT_WHOLE_APP"):
+                    raise ValueError("E3 proof does not match source/Passport")
     return ps
 
 
@@ -77,6 +134,7 @@ def check_checkout(passport: dict, checkout: Path) -> str:
     if not a or not b:
         return "LEGACY_PASS: NEEDS_FIRST_FILE_PIN_NO_FAST_SKIP"
     pairs = [(passport["source_path"], a), (passport["test_path"], b)]
+    pairs.extend((dep["path"], dep["blob_sha"]) for dep in passport.get("dependency_blobs", []))
     for relative, blob in pairs:
         file = path_inside(checkout, relative)
         if not file.is_file() or git_blob_sha(file.read_bytes()) != blob:

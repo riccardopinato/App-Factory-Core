@@ -38,20 +38,20 @@ APPROVAL_FIELDS = {
     "review_reference", "publication_url", "gate_reviews", "approval_sha256",
 }
 
-# Verified INTERNAL candidates from the release evidence of 2026-12-24.
+# Verified INTERNAL candidates: Rotate 2026-12-24 and Tabletop 2026-12-25.
 # These pins identify the reviewed bytes only; they do not certify legal/Store
 # approval, backup/physical QA, or an eventual Play-signed artifact.
 CANDIDATES = {
     "tabletop-motion-alarm": {
         "name": "Tabletop Motion Alarm",
         "repository": "riccardopinato/Tabletop-Motion-Alarm",
-        "source_sha": "ff6987f83463ff1a506d503edcaf01aa4d0afa89",
-        "apk_sha256": "110b996334c65bc78a699a8af7dd188e78750af771265556671b5107633f1399",
-        "aab_sha256": "efd9b4bad65cb39a437c8cd0671dd0f396ce8edaf2d69de6c619287bd87c035c",
+        "source_sha": "23bf4c1457cae89de6f8b46e5755a3d6506ace53",
+        "apk_sha256": "db73cd45c9c30b31a9dd52f8152d5025cc4017e73eaaa1a14068068cbd1fd964",
+        "aab_sha256": "7a10826bc44b5fbd6aed7b7041a51da3d62d280c10bbb884bc718eff2768a79f",
         "package_id": "com.riccardopinato.tabletopalarm",
         "version_name": "1.0.0",
-        "version_code": 6,
-        "candidate_evidence_url": "https://github.com/riccardopinato/Tabletop-Motion-Alarm/actions/runs/51571714670",
+        "version_code": 7,
+        "candidate_evidence_url": "https://github.com/riccardopinato/Tabletop-Motion-Alarm/actions/runs/51722096834",
         "signing_scope": "INTERNAL",
     },
     "rotate-180": {
@@ -367,6 +367,157 @@ def make_files(approved):
     return files
 
 
+# Owner-authorized legal-site preparation is separate from application release.
+# External review references are syntax-validated, never authenticated here.
+SITE_ID = "rp-digital-legal-portal"
+SITE_ORIGIN = "https://rp-digital-legal-portal.web.app"
+SITE_STATE = "LEGAL_SITE_PREDEPLOY_REVIEWED_BY_OWNER"
+SITE_REFS = {"owner_deploy_approval_reference", "project_account_ownership_reference",
+             "hosting_configuration_reference", "hosting_terms_and_transfer_reference",
+             "first_release_and_rollback_reference"}
+APP_REFS = {"owner_final_text_approval_reference", "final_legal_review_reference",
+            "candidate_surface_review_reference", "previous_policy_compatibility_reference",
+            "support_gmail_retention_review_reference", "legal_basis_and_rights_review_reference"}
+RELEASE_IDENTITIES = {"source_sha", "apk_sha256", "aab_sha256", "candidate_evidence_url",
+                      "legal_operator", "privacy_contact"}
+FINAL_REPLACEMENTS = {
+    "it": (("La pagina pubblica dell'informativa è destinata a essere ospitata su Firebase Hosting (Google).",
+             "Questa informativa è ospitata su Firebase Hosting (Google)."),
+            ("la base giuridica proposta è", "la base giuridica è")),
+    "en": (("The public privacy notice is intended to be hosted on Firebase Hosting (Google).",
+             "This privacy notice is hosted on Firebase Hosting (Google)."),
+            ("the proposed legal basis is", "the legal basis is")),
+}
+
+
+def final_policy(draft):
+    policy = json.loads(json.dumps(draft["policy"], ensure_ascii=False))
+    for lang, replacements in FINAL_REPLACEMENTS.items():
+        sections = policy[lang]["sections"]
+        for old, new in replacements:
+            count = sum(p.count(old) for section in sections for p in section["paragraphs"])
+            require(count == 1, "final policy transformation is absent/ambiguous: " + lang)
+            for section in sections:
+                section["paragraphs"] = [p.replace(old, new) for p in section["paragraphs"]]
+    validate_policy(policy)
+    return policy
+
+
+def require_refs(record, names):
+    for name in sorted(names):
+        validate_review_reference(record[name])
+
+
+def validate_release_plan(packet, drafts):
+    keys(packet, {"schema_version", "state", "site", "records", "release_packet_sha256"}, "legal release packet")
+    require(packet["release_packet_sha256"] == canonical_sha256({k: v for k, v in packet.items()
+            if k != "release_packet_sha256"}), "legal release packet digest mismatch")
+    require(type(packet["schema_version"]) is int and packet["schema_version"] == 1,
+            "unsupported legal release packet version")
+    require(packet["state"] == SITE_STATE, "legal-site owner approval not declared")
+    site = packet["site"]
+    keys(site, {"project_id", "site_id", "origin", "plan", "hosting_service", "analytics_enabled"} | SITE_REFS,
+         "dedicated Spark review")
+    require(site["project_id"] == site["site_id"] == SITE_ID and site["origin"] == SITE_ORIGIN
+            and site["plan"] == "SPARK" and site["hosting_service"] == "FIREBASE_HOSTING"
+            and site["analytics_enabled"] is False, "wrong project/site/plan/provider/analytics")
+    require_refs(site, SITE_REFS)
+    records = packet["records"]
+    require(isinstance(records, list) and len(records) == len(CANDIDATES),
+            "the approved first release requires exactly both selected apps")
+    seen, approved = set(), []
+    for rec in records:
+        keys(rec, {"slug", "draft_sha256", "final_policy_sha256", "effective_date", "publication_url",
+                   "release_review_sha256"} | RELEASE_IDENTITIES | APP_REFS, "legal release record")
+        slug = plain(rec["slug"], "slug", 80)
+        require(slug in drafts and slug not in seen, "unknown/duplicate legal release app")
+        draft = drafts[slug]
+        require(rec["draft_sha256"] == canonical_sha256(draft), "draft changed since review")
+        policy = final_policy(draft)
+        require(rec["final_policy_sha256"] == canonical_sha256(policy), "final policy digest mismatch")
+        require(all(rec[field] == draft[field] for field in RELEASE_IDENTITIES), "candidate/owner evidence mismatch")
+        valid_date(rec["effective_date"])
+        require(rec["publication_url"] == SITE_ORIGIN + "/" + slug + ".html", "wrong exact public URL")
+        validate_publication_url(rec["publication_url"], slug)
+        require_refs(rec, APP_REFS)
+        sealed = {k: v for k, v in rec.items() if k != "release_review_sha256"}
+        require(rec["release_review_sha256"] == canonical_sha256(sealed), "release review digest mismatch")
+        seen.add(slug)
+        approved.append((draft, rec, policy))
+    require(seen == set(CANDIDATES), "missing app release record")
+    return sorted(approved, key=lambda x: x[0]["slug"])
+
+
+def public_document(title, contents):
+    return ("<!doctype html>\n<html lang=\"it\"><head><meta charset=\"utf-8\">\n"
+            "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n"
+            "<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; style-src 'self'; base-uri 'none'; form-action 'none'\">\n"
+            f'<link rel="stylesheet" href="style.css"><title>{esc(title)}</title></head>\n'
+            '<body><header><div class="container"><span class="brand">RP Digital · Privacy</span></div></header>\n'
+            f'<main class="container">{contents}</main></body></html>\n')
+
+
+def make_release_files(packet, approved):
+    files = {"style.css": phase1_globals()["CSS"], "robots.txt": "User-agent: *\nAllow: /\n"}
+    index = ['<h1>Informative sulla privacy / Privacy notices</h1>']
+    records = []
+    for draft, rec, policy in approved:
+        slug = draft["slug"]
+        parts = ['<nav><a href="index.html">Privacy notices</a></nav>', f'<h1>{esc(draft["name"])}</h1>',
+                 f'<p class="muted">{esc(draft["package_id"])} · {esc(draft["version_name"])} ({draft["version_code"]})</p>',
+                 f'<p>Data di efficacia / Effective date: {esc(rec["effective_date"])}</p>']
+        for lang in LOCALES:
+            parts.append(f'<section lang="{lang}"><h2>{esc(policy[lang]["title"])}</h2>')
+            for section in policy[lang]["sections"]:
+                paragraphs = "".join(f'<p>{esc(p)}</p>' for p in section["paragraphs"])
+                parts.append(f'<section class="card"><h3>{esc(section["heading"])}</h3>{paragraphs}</section>')
+            parts.append('</section>')
+        files[slug + ".html"] = public_document(draft["name"], "\n".join(parts))
+        index.append(f'<section class="card"><h2><a href="{slug}.html">{esc(draft["name"])}</a></h2></section>')
+        records.append({"slug": slug, "draft_sha256": rec["draft_sha256"],
+                        "final_policy_sha256": rec["final_policy_sha256"],
+                        "release_review_sha256": rec["release_review_sha256"],
+                        "source_sha": draft["source_sha"], "apk_sha256": draft["apk_sha256"],
+                        "aab_sha256": draft["aab_sha256"], "effective_date": rec["effective_date"],
+                        "publication_url": rec["publication_url"],
+                        "original_open_gates": draft["open_gates"]})
+    files["index.html"] = public_document("Privacy notices", "\n".join(index))
+    manifest = {"state": "LOCAL_LEGAL_SITE_PLAN_NOT_DEPLOYED", "site_origin": SITE_ORIGIN,
+                "review_packet_sha256": canonical_sha256(packet),
+                "exporter_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
+                "records": records, "files": {name: hashlib.sha256(value.encode("utf-8")).hexdigest()
+                                               for name, value in sorted(files.items())},
+                "approval_authenticity_verified": False, "deployment_performed": False,
+                "postdeploy_state": "PENDING_ANONYMOUS_HTTPS_AND_BYTES",
+                "app_release_state": "OPEN_PHYSICAL_PLAY_AND_APP_ALIGNMENT_NOT_CERTIFIED"}
+    return files, manifest
+
+
+def validate_public_receipt(receipt, manifest):
+    keys(receipt, {"state", "manifest_sha256", "hosting_release_reference", "review_reference", "checks"},
+         "observed public receipt")
+    require(receipt["state"] == "OBSERVED_PUBLIC_HTTPS", "no observed receipt declared")
+    require(receipt["manifest_sha256"] == canonical_sha256(manifest), "wrong exported manifest digest")
+    require_refs(receipt, {"hosting_release_reference", "review_reference"})
+    checks = receipt["checks"]
+    require(isinstance(checks, list) and len(checks) == len(manifest["files"]), "incomplete public file checks")
+    seen = set()
+    for item in checks:
+        keys(item, {"path", "url", "status", "body_sha256", "content_type", "anonymous", "tls_valid", "no_redirect"},
+             "public file check")
+        name = plain(item["path"], "public file path", 120)
+        require(name in manifest["files"] and name not in seen, "unknown/duplicate public file check")
+        require(item["url"] == SITE_ORIGIN + ("/" if name == "index.html" else "/" + name), "wrong observed URL")
+        require(type(item["status"]) is int and item["status"] == 200 and item["anonymous"] is True
+                and item["tls_valid"] is True and item["no_redirect"] is True, "HTTPS access not observed as required")
+        require(item["body_sha256"] == manifest["files"][name], "public bytes differ from approved export")
+        mime = "text/html" if name.endswith(".html") else ("text/css" if name.endswith(".css") else "text/plain")
+        require(isinstance(item["content_type"], str)
+                and item["content_type"].split(";", 1)[0].strip().lower() == mime, "wrong response media type")
+        seen.add(name)
+    require(seen == set(manifest["files"]), "missing observed file")
+
+
 def outside_repo(path, label):
     resolved = path.resolve()
     if resolved == REPO_ROOT or REPO_ROOT in resolved.parents:
@@ -438,6 +589,11 @@ def main(argv=None):
     mode.add_argument("--check-approval", action="store_true")
     mode.add_argument("--preview", action="store_true")
     mode.add_argument("--publish", action="store_true", help="always blocked")
+    mode.add_argument("--check-final-policy", action="store_true", help="print proposed final wording digests only")
+    mode.add_argument("--check-release", action="store_true")
+    mode.add_argument("--export-release", action="store_true", help="local static bytes only, not deploy")
+    mode.add_argument("--check-release-receipt", action="store_true")
+    parser.add_argument("--receipt", type=Path)
     parser.add_argument("--drafts", type=Path, default=HERE / "draft_policies.json")
     parser.add_argument("--approval", type=Path)
     parser.add_argument("--out", type=Path)
@@ -446,16 +602,45 @@ def main(argv=None):
         print("BLOCKED: Phase 2 preparation never publishes or deploys.", file=sys.stderr)
         return 3
     try:
-        if args.check_drafts:
-            require(args.approval is None and args.out is None, "--check-drafts takes no approval or output")
+        release_mode = args.check_release or args.export_release or args.check_release_receipt
+        canonical_drafts = args.drafts.resolve() == (HERE / "draft_policies.json").resolve()
+        if args.check_drafts or args.check_final_policy:
+            require(args.approval is None and args.out is None and args.receipt is None,
+                    "draft/final digest check takes no approval, receipt or output")
+        elif release_mode:
+            require(args.approval is not None, "external legal-site review packet required")
+            require((args.out is not None) == args.export_release, "only --export-release takes required --out")
+            require((args.receipt is not None) == args.check_release_receipt,
+                    "only --check-release-receipt takes required --receipt")
+            require(canonical_drafts, "release modes require canonical reviewed draft file")
         else:
             require(args.approval is not None, "external approval packet required")
+            require(args.receipt is None, "unexpected receipt input")
             require((args.out is not None) == args.preview, "only --preview takes required --out")
         drafts = validate_drafts(read_json(args.drafts), read_json(PORTAL / "catalog.json"))
         if args.check_drafts:
             for slug, draft in sorted(drafts.items()):
                 print(f"{slug} DRAFT_SHA256={canonical_sha256(draft)} POLICY_SHA256={canonical_sha256(draft['policy'])}")
             print("PASS: two source/candidate-scoped drafts; PUBLICATION BLOCKED")
+            return 0
+        if args.check_final_policy:
+            require(canonical_drafts, "final policy digest requires the canonical reviewed draft file")
+            for slug, draft in sorted(drafts.items()):
+                print(f"{slug} DRAFT_SHA256={canonical_sha256(draft)} FINAL_POLICY_SHA256={canonical_sha256(final_policy(draft))}")
+            print("PROPOSED FINAL WORDING ONLY: owner exact final review and real facts still required")
+            return 0
+        if release_mode:
+            packet = read_json(outside_repo(args.approval, "release review input"))
+            reviewed = validate_release_plan(packet, drafts)
+            files, manifest = make_release_files(packet, reviewed)
+            if args.check_release_receipt:
+                observed = read_json(outside_repo(args.receipt, "public receipt input"))
+                validate_public_receipt(observed, manifest)
+                print("RECEIPT CONSISTENT: external observations not authenticated; app release gates remain OPEN")
+                return 0
+            if args.export_release:
+                write_preview(args.out, files)
+            print(json.dumps(manifest, ensure_ascii=False, sort_keys=True))
             return 0
         approval_path = outside_repo(args.approval, "approval input")
         approved = validate_approvals(read_json(approval_path), drafts)

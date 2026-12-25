@@ -6,13 +6,13 @@
       "slug": "tabletop-motion-alarm",
       "name": "Tabletop Motion Alarm",
       "repository": "riccardopinato/Tabletop-Motion-Alarm",
-      "source_sha": "ff6987f83463ff1a506d503edcaf01aa4d0afa89",
-      "apk_sha256": "110b996334c65bc78a699a8af7dd188e78750af771265556671b5107633f1399",
-      "aab_sha256": "efd9b4bad65cb39a437c8cd0671dd0f396ce8edaf2d69de6c619287bd87c035c",
+      "source_sha": "23bf4c1457cae89de6f8b46e5755a3d6506ace53",
+      "apk_sha256": "db73cd45c9c30b31a9dd52f8152d5025cc4017e73eaaa1a14068068cbd1fd964",
+      "aab_sha256": "7a10826bc44b5fbd6aed7b7041a51da3d62d280c10bbb884bc718eff2768a79f",
       "package_id": "com.riccardopinato.tabletopalarm",
       "version_name": "1.0.0",
-      "version_code": 6,
-      "candidate_evidence_url": "https://github.com/riccardopinato/Tabletop-Motion-Alarm/actions/runs/51571714670",
+      "version_code": 7,
+      "candidate_evidence_url": "https://github.com/riccardopinato/Tabletop-Motion-Alarm/actions/runs/51722096834",
       "signing_scope": "INTERNAL",
       "legal_operator": "Riccardo Pinato",
       "privacy_contact": "riccardo121296@gmail.com",
@@ -20,8 +20,8 @@
       "review_reference": null,
       "publication_url": null,
       "open_gates": [
-        "Riesaminare e approvare il testo IT/EN per l'esatto artefatto destinato allo Store, verificando firma Play, manifest, SDK, comportamento e backup. Candidata INTERNAL: non ancora caricata su Play, collaudo fisico parziale; non equiparare le evidenze alla certificazione Store.",
-        "Fonte immutabile: https://github.com/riccardopinato/Tabletop-Motion-Alarm/blob/ff6987f83463ff1a506d503edcaf01aa4d0afa89/release-kit/PRIVACY_POLICY_DRAFT.md ; manifest: https://github.com/riccardopinato/Tabletop-Motion-Alarm/blob/ff6987f83463ff1a506d503edcaf01aa4d0afa89/app/src/main/AndroidManifest.xml ; regole backup/trasferimento: https://github.com/riccardopinato/Tabletop-Motion-Alarm/tree/ff6987f83463ff1a506d503edcaf01aa4d0afa89/app/src/main/res/xml",
+        "Riesaminare e approvare il testo IT/EN per l'esatto artefatto destinato allo Store, verificando firma Play, manifest, SDK, comportamento e backup. Candidata INTERNAL: non ancora caricata su Play, collaudo fisico build 7 non verificato (prova preliminare solo build 6); non equiparare le evidenze alla certificazione Store.",
+        "Fonte immutabile: https://github.com/riccardopinato/Tabletop-Motion-Alarm/blob/23bf4c1457cae89de6f8b46e5755a3d6506ace53/release-kit/PRIVACY_POLICY_DRAFT.md ; manifest: https://github.com/riccardopinato/Tabletop-Motion-Alarm/blob/23bf4c1457cae89de6f8b46e5755a3d6506ace53/app/src/main/AndroidManifest.xml ; regole backup/trasferimento: https://github.com/riccardopinato/Tabletop-Motion-Alarm/tree/23bf4c1457cae89de6f8b46e5755a3d6506ace53/app/src/main/res/xml",
         "Verificare fisicamente sensori, torcia, notifica/FGS specialUse, disarmo, cancellazione cronologia e dati locali, widget, force-lock/revoca e ripristino/trasferimento Android. Non promettere cifratura del backup, riuscita del ripristino o assenza di errori di scrittura.",
         "Il titolare ha confermato il 24 dicembre 2026 la prassi futura: corrispondenza Gmail gestita personalmente, sola assistenza e nessun marketing, cancellazione entro 12 mesi dalla chiusura salvo obblighi documentati di conservazione. Il titolare ha autorizzato la predisposizione di un unico Legal Portal su Firebase Hosting Spark gratuito, senza dominio aggiuntivo né analytics. Hosting non ancora qualificato né pubblicato. Google documenta il trattamento degli indirizzi IP delle richieste per contrastare abusi e analizzare l'uso del servizio, con conservazione per alcuni mesi e infrastruttura globale (https://firebase.google.com/support/privacy); verificare applicabilità delle condizioni (https://firebase.google.com/terms/data-processing-terms), fornitori, ruoli, eventuali destinatari/trasferimenti, configurazione e log effettivi dell'hosting. Gmail personale non è coperto automaticamente dalle condizioni Firebase: qualificare il fornitore e gli eventuali trasferimenti e limiti di cancellazione lato servizio. Restano da definire base giuridica ed esercizio dei diritti prima della finalizzazione. Le sezioni aggiunte esplicitano la proposta di basi giuridiche, destinatari/trasferimenti e diritti; il trattamento local-only, Gmail e Firebase devono essere distinti. Verificare condizioni applicabili e valutazione del legittimo interesse prima dell'approvazione. Fonti: https://firebase.google.com/terms ; https://firebase.google.com/support/privacy ; https://support.google.com/mail/answer/10434152 ; https://policies.google.com/privacy/frameworks ; https://eur-lex.europa.eu/eli/reg/2016/679/oj/eng/ .",
         "Confermare identità sviluppatore in Console, approvazione per-app, data di efficacia e URL HTTPS pubblico stabile (senza login/geofiltri, non modificabile dagli utenti), testo e link in-app coerenti con il candidato, dichiarazioni Data Safety e FGS. Nessun Publisher ID AdMob necessario per questa versione priva di annunci."
@@ -67,13 +67,13 @@
             {
               "heading": "Backup e trasferimento",
               "paragraphs": [
-                "Secondo le impostazioni del dispositivo Android può salvare o trasferire il file delle preferenze, per esempio sensibilità e scelta della biometria. In Tabletop Motion Alarm 1.0.0 (build 6), le regole includono solo le preferenze delle impostazioni ed escludono dati di verifica PIN, cronologia, stato di sessione e consenso al blocco. Il backup è gestito dal sistema operativo, non da un server dell'app; la riuscita e la conservazione dipendono da Android e dal servizio utilizzato. La cancellazione locale non rimuove automaticamente copie di backup gestite separatamente. Non è garantita una particolare modalità di cifratura del backup."
+                "Secondo le impostazioni del dispositivo Android può salvare o trasferire il file delle preferenze, per esempio sensibilità e scelta della biometria. In Tabletop Motion Alarm 1.0.0 (build 7), le regole includono solo le preferenze delle impostazioni ed escludono dati di verifica PIN, cronologia, stato di sessione e consenso al blocco. Il backup è gestito dal sistema operativo, non da un server dell'app; la riuscita e la conservazione dipendono da Android e dal servizio utilizzato. La cancellazione locale non rimuove automaticamente copie di backup gestite separatamente. Non è garantita una particolare modalità di cifratura del backup."
               ]
             },
             {
               "heading": "Trasmissione, acquisto e assistenza",
               "paragraphs": [
-                "Nella versione 1.0.0 (build 6) non sono previsti account propri o pubblicità; il pacchetto Android verificato staticamente non dichiara il permesso Internet e non sono stati rilevati SDK pubblicitari o di analisi d'uso. Le informazioni dell'allarme sono gestite localmente, non inviate direttamente a un server dell'app. Il sistema operativo e Google Play hanno informative proprie. Per l'eventuale distribuzione a pagamento Google Play gestisce l'acquisto; la cancellazione locale non rimuove i registri d'acquisto di Google Play.",
+                "Nella versione 1.0.0 (build 7) non sono previsti account propri o pubblicità; il pacchetto Android verificato staticamente non dichiara il permesso Internet e non sono stati rilevati SDK pubblicitari o di analisi d'uso. Le informazioni dell'allarme sono gestite localmente, non inviate direttamente a un server dell'app. Il sistema operativo e Google Play hanno informative proprie. Per l'eventuale distribuzione a pagamento Google Play gestisce l'acquisto; la cancellazione locale non rimuove i registri d'acquisto di Google Play.",
                 "Se ci contatti tramite email, il recapito del mittente, il contenuto della richiesta e gli eventuali allegati che invii sono utilizzati per risponderti e fornire assistenza, non per marketing. Riccardo Pinato gestisce personalmente la corrispondenza tramite Gmail, senza delegarne l'accesso ad altre persone. I messaggi di assistenza e le copie sotto il controllo del titolare saranno cancellati entro 12 mesi dalla chiusura della richiesta, salvo obblighi documentati di conservazione. Il fornitore del servizio email può applicare tempi tecnici distinti per la cancellazione delle proprie copie di sicurezza. Evita di inviare dati non necessari, in particolare PIN. Non esiste un account dell'app da cancellare. Il conferimento dei dati per l'assistenza è facoltativo, ma senza recapito e informazioni sufficienti potremmo non riuscire a rispondere."
               ]
             },
@@ -144,13 +144,13 @@
             {
               "heading": "Backup and transfer",
               "paragraphs": [
-                "Depending on device settings, Android may back up or transfer the preferences file, for example sensitivity and the biometric option. In Tabletop Motion Alarm 1.0.0 (build 6), the backup rules include only the settings preferences and exclude PIN verification material, event history, session state and screen-lock consent. Backups are managed by the operating system, not an app server; success and retention depend on Android and the chosen service. Clearing local app data does not automatically remove separate backup copies. No particular backup encryption mode is guaranteed."
+                "Depending on device settings, Android may back up or transfer the preferences file, for example sensitivity and the biometric option. In Tabletop Motion Alarm 1.0.0 (build 7), the backup rules include only the settings preferences and exclude PIN verification material, event history, session state and screen-lock consent. Backups are managed by the operating system, not an app server; success and retention depend on Android and the chosen service. Clearing local app data does not automatically remove separate backup copies. No particular backup encryption mode is guaranteed."
               ]
             },
             {
               "heading": "Data transfer, purchase and support",
               "paragraphs": [
-                "Version 1.0.0 (build 6) provides no separate app account or advertising. Static inspection of the Android package found no Internet permission and no identifiable advertising or usage analytics SDK. Alarm information is handled locally, not sent directly to an app server. Android and Google Play have their own policies. For a paid distribution, Google Play handles payment; clearing local app data does not remove Google Play purchase records.",
+                "Version 1.0.0 (build 7) provides no separate app account or advertising. Static inspection of the Android package found no Internet permission and no identifiable advertising or usage analytics SDK. Alarm information is handled locally, not sent directly to an app server. Android and Google Play have their own policies. For a paid distribution, Google Play handles payment; clearing local app data does not remove Google Play purchase records.",
                 "If you contact us by email, the sender address, request contents and any attachments you send are used to reply and provide support, not for marketing. Riccardo Pinato personally handles correspondence through Gmail, without delegating mailbox access to other people. Support messages and copies under the controller's control will be deleted within 12 months after the inquiry is closed, except where documented retention obligations apply. The email provider may have separate technical deletion periods for its backup copies. Avoid sending unnecessary data, particularly PINs. There is no app account to delete. Providing information for support is optional, but without a contact address and sufficient details we may be unable to respond."
               ]
             },

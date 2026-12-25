@@ -299,5 +299,118 @@ class Phase2ContractTests(unittest.TestCase):
         self.assertIn("PUBLICATION BLOCKED", stream.getvalue())
 
 
+    def release_fixture(self):
+        drafts = copy.deepcopy(self.drafts)
+        for draft in drafts.values():
+            for lang, replacements in phase2.FINAL_REPLACEMENTS.items():
+                draft["policy"][lang]["sections"][1]["paragraphs"] = [old for old, _ in replacements]
+        ref = "https://example.org/synthetic-review/record"
+        site = {"project_id": phase2.SITE_ID, "site_id": phase2.SITE_ID,
+                "origin": phase2.SITE_ORIGIN, "plan": "SPARK", "hosting_service": "FIREBASE_HOSTING",
+                "analytics_enabled": False, **{name: ref for name in phase2.SITE_REFS}}
+        records = []
+        for slug, draft in sorted(drafts.items()):
+            rec = {"slug": slug, "draft_sha256": phase2.canonical_sha256(draft),
+                   "final_policy_sha256": phase2.canonical_sha256(phase2.final_policy(draft)),
+                   "effective_date": "2027-01-01",
+                   "publication_url": phase2.SITE_ORIGIN + "/" + slug + ".html",
+                   **{name: draft[name] for name in phase2.RELEASE_IDENTITIES},
+                   **{name: ref for name in phase2.APP_REFS}}
+            rec["release_review_sha256"] = phase2.canonical_sha256(rec)
+            records.append(rec)
+        packet = {"schema_version": 1, "state": phase2.SITE_STATE, "site": site, "records": records}
+        packet["release_packet_sha256"] = phase2.canonical_sha256(packet)
+        return drafts, packet
+
+    def test_release_plan_blocks_missing_facts_wrong_site_or_digest(self):
+        drafts, packet = self.release_fixture()
+        for mutate in (
+            lambda p: p.update(state="DRAFT"),
+            lambda p: p["site"].update(project_id="other"),
+            lambda p: p["site"].update(plan="BLAZE"),
+            lambda p: p["site"].update(analytics_enabled=True),
+            lambda p: p["site"].pop("project_account_ownership_reference"),
+            lambda p: p["records"].pop(),
+            lambda p: p["records"][0].update(effective_date=None),
+            lambda p: p["records"][0].update(owner_final_text_approval_reference=""),
+            lambda p: p["records"][0].update(final_policy_sha256="0" * 64),
+            lambda p: p["records"][0].update(source_sha="0" * 40),
+            lambda p: p["records"][0].update(publication_url="https://example.org/other.html"),
+            lambda p: p["records"][0].update(app_release_state="PASS"),
+            lambda p: p["records"][0].update(release_review_sha256="0" * 64),
+        ):
+            bad = copy.deepcopy(packet)
+            mutate(bad)
+            bad["release_packet_sha256"] = phase2.canonical_sha256({k: v for k, v in bad.items() if k != "release_packet_sha256"})
+            with self.assertRaises(phase2.Invalid):
+                phase2.validate_release_plan(bad, drafts)
+        bad = copy.deepcopy(packet)
+        bad["release_packet_sha256"] = "0" * 64
+        with self.assertRaises(phase2.Invalid):
+            phase2.validate_release_plan(bad, drafts)
+
+    def test_final_wording_transform_is_exact_and_requires_new_digest(self):
+        drafts, packet = self.release_fixture()
+        sample = next(iter(drafts.values()))
+        transformed = phase2.final_policy(sample)
+        for lang, replacements in phase2.FINAL_REPLACEMENTS.items():
+            for old, new in replacements:
+                self.assertNotIn(old, transformed[lang]["sections"][1]["paragraphs"])
+                self.assertIn(new, transformed[lang]["sections"][1]["paragraphs"])
+        drift = copy.deepcopy(drafts)
+        next(iter(drift.values()))["policy"]["it"]["sections"][1]["paragraphs"] = ["unexpected"]
+        with self.assertRaises(phase2.Invalid):
+            phase2.validate_release_plan(packet, drift)
+
+    def test_release_files_allowlist_no_preview_or_private_evidence_emitted(self):
+        drafts, packet = self.release_fixture()
+        approved = phase2.validate_release_plan(packet, drafts)
+        files, manifest = phase2.make_release_files(packet, approved)
+        self.assertEqual(set(files), {"index.html", "style.css", "robots.txt", "tabletop-motion-alarm.html", "rotate-180.html"})
+        self.assertEqual(manifest["state"], "LOCAL_LEGAL_SITE_PLAN_NOT_DEPLOYED")
+        self.assertFalse(manifest["approval_authenticity_verified"])
+        self.assertFalse(manifest["deployment_performed"])
+        self.assertIn("PENDING", manifest["postdeploy_state"])
+        self.assertIn("NOT_CERTIFIED", manifest["app_release_state"])
+        page = files["rotate-180.html"]
+        for forbidden in ("PRIVATE REVIEW ONLY", "noindex,nofollow", "example.org/synthetic-review", "<script>"):
+            self.assertNotIn(forbidden, page)
+        self.assertIn("&lt;script&gt;", page)
+        self.assertIn("2027-01-01", page)
+        target = self.outside / "legal-site"
+        phase2.write_preview(target, files)
+        self.assertEqual(set(p.name for p in target.iterdir()), set(files))
+        with self.assertRaises(phase2.Blocked):
+            phase2.write_preview(target, files)
+
+    def test_release_receipt_consistency_only_and_rejects_bad_live_results(self):
+        drafts, packet = self.release_fixture()
+        _, manifest = phase2.make_release_files(packet, phase2.validate_release_plan(packet, drafts))
+        ref = "https://example.org/synthetic-review/observed"
+        receipt = {"state": "OBSERVED_PUBLIC_HTTPS", "manifest_sha256": phase2.canonical_sha256(manifest),
+                   "hosting_release_reference": ref, "review_reference": ref,
+                   "checks": [{"path": name, "url": phase2.SITE_ORIGIN + ("/" if name == "index.html" else "/" + name),
+                               "status": 200, "body_sha256": digest,
+                               "content_type": "text/html" if name.endswith(".html") else ("text/css" if name.endswith(".css") else "text/plain"),
+                               "anonymous": True, "tls_valid": True, "no_redirect": True}
+                              for name, digest in manifest["files"].items()]}
+        phase2.validate_public_receipt(receipt, manifest)
+        for mutate in (
+            lambda r: r.update(manifest_sha256="0" * 64),
+            lambda r: r["checks"].pop(),
+            lambda r: r["checks"][0].update(status=302),
+            lambda r: r["checks"][0].update(anonymous=False),
+            lambda r: r["checks"][0].update(tls_valid=False),
+            lambda r: r["checks"][0].update(no_redirect=False),
+            lambda r: r["checks"][0].update(body_sha256="0" * 64),
+            lambda r: r["checks"][0].update(content_type="application/json"),
+            lambda r: r["checks"][0].update(url="https://example.org/wrong"),
+        ):
+            bad = copy.deepcopy(receipt)
+            mutate(bad)
+            with self.assertRaises(phase2.Invalid):
+                phase2.validate_public_receipt(bad, manifest)
+
+
 if __name__ == "__main__":
     unittest.main()

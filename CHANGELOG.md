@@ -1,3 +1,7 @@
+## 2026-12-25 — Performance Regression Fixtures: scoped COPY-READY process
+- Owner-authorized promotion of existing `performance_regression_fixtures` only. Core #52 generalized reference harness and FrameLab #28 independent test-only consumer: exact-head run 51714936854, 125/125 tests, immutable input/source/test/lock pins and repeated cold/warm/hot integrity receipts.
+- Synchronize Registry admission/freshness review date, both v32 Index aliases and Golden in place; retain historical filename/ID and donor scope. No CERTIFIED/E5, device, timing threshold, performance speedup or Store claim, no changes to Master, validators, app production code or workflows.
+
 ## 2026-12-09 — Store Release Readiness v1 (candidate)
 - Nuova Golden candidate: 100 controlli con mapping dei 14 gate Release Kit v1, senza aggiungere una seconda autorità trusted.
 - Golden Index v32 e Registry aggiornati in modo coerente; AppLab consumer separato; nessun PASS Store implicito.

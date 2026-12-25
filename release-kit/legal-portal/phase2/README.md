@@ -11,6 +11,7 @@ per-app, data di efficacia o URL pubblico è dichiarata. I gate aperti restano t
 L'assenza di SDK rilevati nell'AAB non dimostra l'assenza di ogni trattamento fuori
 dall'app: hosting, supporto ed eventuali backup richiedono ancora evidenza.
 Un candidato successivo richiede aggiornamento delle evidenze e nuova revisione.
+Tabletop aggiornato al code 7: run 51722096834, source `23bf4c1457cae89de6f8b46e5755a3d6506ace53`; APK e AAB firmati INTERNAL e hash verificati dal pacchetto in custodia privata. L'APK compilato mantiene assenza INTERNET e le dichiarazioni dei permessi/backup; il diff da code 6 non cambia manifest, regole backup o dipendenze, salvo versionCode. Nessun collaudo code 7 dichiarato. Il testo nuovo richiede nuova revisione esatta.
 
 ## Controlli locali
 
@@ -50,8 +51,8 @@ Non è fornito alcun pacchetto di revisione reale o approvato. Le fixture dei te
 sono sintetiche, temporanee e non autorizzano azioni. La verifica del digest
 impedisce incoerenze accidentali con il testo/candidato selezionato, ma non
 autentica l'identità, l'autorità del revisore o la veridicità del riferimento:
-quella verifica rimane indipendente e necessaria. Non si può convertire una bozza
-in policy pubblicabile con questa CLI.
+quella verifica rimane indipendente e necessaria. La modalità di revisione privata non converte una bozza
+in policy pubblicabile.
 
 Dopo la revisione autorizzata, la CLI può validare l'input e preparare **solo**
 l'anteprima privata in una cartella nuova, sotto una directory locale esistente
@@ -73,11 +74,48 @@ padri scrivibili da soggetti non fidati o modificate in concorrenza. Il programm
 non è un deployer, non protegge output da una successiva copia manuale e non
 verifica raggiungibilità, HTTPS effettivo, account hosting o privacy server.
 
-## Fase successiva separata (non implementata)
+## Prima pubblicazione legale: preparazione locale separata
 
-Per una futura pubblicazione occorrono: revisione per-app autentica e copia
-finale attinente all'esatto candidato, titolare/contatto, fatti legali di
-supporto/hosting e retention, data, approvazione distinta dell'host e del deploy,
-prova pubblica HTTPS/accesso senza login, allineamento con app e Store e tutti
-gli altri Quality Gate pertinenti. Nessuna credenziale, nuovo provider, workflow
-o modifica alla governance viene introdotta qui.
+L'owner ha autorizzato la separazione della pubblicazione delle due informative dai
+collaudi fisici e dalla preparazione Store delle app. Questi ultimi rimangono OPEN:
+backup, firma Play, allineamento in-app, Data Safety, FGS, collaudo e Console.
+Il renderer non promuove alcun gate. Prima del deploy sono necessarie revisione
+legale per-app autentica, esatto candidato/artefatti, testo definitivo e digest con
+la data effettiva, titolare/contatto, fatti di supporto/Gmail/basi giuridiche/diritti,
+proprietà e configurazione del progetto/sito Spark dedicato, termini/trasferimenti,
+assenza di sovrascrittura e rollback, e autorizzazione al deploy effettivo.
+
+`--check-final-policy` stampa soltanto i digest della trasformazione testuale
+proposta e non costituisce approvazione. La modalità `--check-release --approval`
+richiede un pacchetto esterno, sigillato, con i seguenti campi esatti:
+
+- radice: `schema_version: 1`, `state: LEGAL_SITE_PREDEPLOY_REVIEWED_BY_OWNER`,
+  `site`, `records` (esattamente le due app), `release_packet_sha256` calcolato sul
+  JSON canonico della radice senza il proprio digest;
+- `site`: `project_id`, `site_id`, `origin` devono corrispondere al progetto/sito
+  `rp-digital-legal-portal` ed al preciso HTTPS web.app, `plan: SPARK`,
+  `hosting_service: FIREBASE_HOSTING`, `analytics_enabled: false`, più i riferimenti
+  **effettivamente verificati** descritti da `SITE_REFS` nel renderer;
+- ogni record: `slug`, `draft_sha256`, `final_policy_sha256`, `effective_date`,
+  `publication_url`, `release_review_sha256` (digest del record senza il proprio campo),
+  le identità `RELEASE_IDENTITIES` e tutti i riferimenti `APP_REFS` del renderer.
+  L'URL deve essere quello esatto del sito, percorso `/<slug>.html`;
+- il manifest di piano è esclusivamente stdout privato: nessun riferimento privato,
+  receipt o file di approvazione viene copiato nel sito.
+
+Solo `--export-release --approval <packet-esterno> --out <nuova-directory-esterna>`
+prepara cinque file statici locali (root, due informative, CSS, robots); stesso
+writer atomico senza overwrite, nessuna rete. `--publish` resta bloccato.
+Il pacchetto deve essere autenticamente verificato da un operatore autorizzato:
+la CLI controlla soltanto forma, identità, digest e confini, non autentica
+approvazioni, configurazione cloud, identità dell'owner o idoneità giuridica.
+Nessun pacchetto reale è incluso. Le bozze restano DRAFT_NOT_PUBLISHABLE.
+
+Dopo deploy separato, l'operatore raccoglie realmente GET anonimi HTTPS 200 senza
+redirect, MIME e SHA-256 dei byte per root, entrambe le policy, CSS e robots.
+`--check-release-receipt --approval <stesso-packet> --receipt <receipt-esterno>`
+controlla la coerenza di `state: OBSERVED_PUBLIC_HTTPS`, `manifest_sha256`,
+`hosting_release_reference`, `review_reference`, `checks` con `path`, `url`, `status`,
+`body_sha256`, `content_type`, `anonymous`, `tls_valid`, `no_redirect`. Non effettua
+richieste né attesta la veridicità delle osservazioni. Nessun gate Android/Store
+viene rimosso; nessuna credenziale, nuovo provider o deploy automatico.
