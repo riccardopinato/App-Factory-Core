@@ -7,6 +7,7 @@ Actual behavioral acceptance requires an adapter in each app plus exact-head CI.
 from __future__ import annotations
 
 from pathlib import Path
+import hashlib
 import json
 import re
 
@@ -39,6 +40,59 @@ CORE_VECTORS = set(list(NEW)[:4])
 def require(condition: bool, reason: str) -> None:
     if not condition:
         raise AssertionError(reason)
+
+
+# This is a single owner-authorized admission, not a generic status exception.
+# Pin the exact independent receipt and internal harness bytes so a missing,
+# edited or substituted proof cannot promote a harvested candidate.
+PERFORMANCE_ID = "performance_regression_fixtures"
+PERFORMANCE_STATUS = "COPY-READY PROCESS — SOURCE-HOST FIXTURE HARNESS, ONE INDEPENDENT CONSUMER"
+PERFORMANCE_RECEIPT_SHA256 = "7d703d6614f1f684858f5823dd8461e7a0da4995d1220b21b57f04c8bdfd2131"
+PERFORMANCE_SOURCE = "reference_engines/lib/src/performance_fixtures.dart"
+PERFORMANCE_TEST = "reference_engines/test/performance_fixtures_test.dart"
+PERFORMANCE_SOURCE_BLOB = "ee42172a3267e7ea648816c2c38768bab79362e7"
+PERFORMANCE_TEST_BLOB = "5690a377005f3648e6ae9e3d8d138e702f6f1495"
+
+
+def git_blob_sha(data: bytes) -> str:
+    return hashlib.sha1(f"blob {len(data)}\0".encode() + data).hexdigest()
+
+
+def validate_performance_copy_ready(entry: dict, doc: str,
+                                    reference: bytes, reference_test: bytes) -> None:
+    require(entry["status"] == PERFORMANCE_STATUS
+            and entry["admission_level"] == "COPY_READY",
+            "performance fixture process admission mismatch")
+    require("Stato: " + PERFORMANCE_STATUS in doc,
+            "performance document/status mismatch")
+    require(git_blob_sha(reference) == PERFORMANCE_SOURCE_BLOB
+            and git_blob_sha(reference_test) == PERFORMANCE_TEST_BLOB,
+            "performance reference source/test changed: requalification required")
+    require(PERFORMANCE_SOURCE + " blob " + PERFORMANCE_SOURCE_BLOB in doc
+            and PERFORMANCE_TEST + " blob " + PERFORMANCE_TEST_BLOB in doc,
+            "performance reference document pins missing")
+    receipts = [line for line in doc.splitlines()
+                if line.startswith('{"authority":')]
+    require(len(receipts) == 1, "performance exact independent receipt missing/duplicate")
+    require(hashlib.sha256(receipts[0].encode("utf-8")).hexdigest()
+            == PERFORMANCE_RECEIPT_SHA256,
+            "performance exact independent receipt changed: requalification required")
+    receipt = json.loads(receipts[0])
+    require(receipt["authority"] == "SOURCE_HOST_PERFORMANCE_FIXTURE_NOT_DEVICE_CERTIFIED"
+            and receipt["referenceSha"] == "be73f82f3006687340b6078e18035722b0e968c4"
+            and receipt["sourceSHA"] == "933ade572e82662041613fb675666c5e7c39534a"
+            and receipt["workflowRunURL"] == "https://github.com/riccardopinato/FrameLab-Google-AI-Studio/actions/runs/51714936854"
+            and receipt["thresholdPolicy"] == "correctness_only_no_latency_threshold",
+            "performance receipt authority/source/runner scope mismatch")
+    require("fail-closed inconsistent output test" in doc
+            and b"INCONSISTENT_OUTPUT" in reference_test
+            and b"INVALID_MEASUREMENT" in reference_test,
+            "performance positive/negative evidence boundary missing")
+    require("COPY-READY SCOPE" in doc
+            and "performance, universal timing ceilings, comparative speedups" in doc
+            and "thermal/FPS/battery, Store readiness, or E5 certification" in doc
+            and "One independent implementation is sufficient for COPY-READY only" in doc,
+            "performance non-certification boundaries missing")
 
 
 def main() -> None:
@@ -113,11 +167,15 @@ def main() -> None:
         require(ident in registered, "unregistered engine: " + ident)
         entry = registered[ident]
         require(entry["path"] == rel, "wrong path: " + ident)
+        doc = (ROOT / rel).read_text(encoding="utf-8")
         if ident == "civil_date_recurrence_engine":
             require(entry["status"].startswith("COPY-READY GOLDEN"), "consumer pilot missing: " + ident)
+        elif ident == PERFORMANCE_ID and index_version == 32:
+            validate_performance_copy_ready(entry, doc,
+                                            (ROOT / PERFORMANCE_SOURCE).read_bytes(),
+                                            (ROOT / PERFORMANCE_TEST).read_bytes())
         else:
             require(entry["status"].startswith("DRAFT /"), "unearned certification: " + ident)
-        doc = (ROOT / rel).read_text(encoding="utf-8")
         require("DONOR SOURCE (PINNED)" in doc, "missing provenance: " + ident)
         require(re.search(r"@[0-9a-f]{40}", doc) is not None, "missing original SHA: " + ident)
         require("test/" in doc, "missing source test path: " + ident)
@@ -167,8 +225,14 @@ def main() -> None:
     }
     for ident, path in partial_reference_verified.items():
         entry = registered[ident]
-        require("IMPLEMENTED" in entry["status"],
-                "reference implementation status stale: " + ident)
+        # Performance v32 has an exact proof check above, not a generic bypass.
+        # All other partial-reference contracts retain their original status gate.
+        if ident == PERFORMANCE_ID and index_version == 32:
+            require(entry["status"] == PERFORMANCE_STATUS,
+                    "performance reference implementation status stale")
+        else:
+            require("IMPLEMENTED" in entry["status"],
+                    "reference implementation status stale: " + ident)
         require((ROOT / path).is_file(), "missing reference module: " + path)
         require("PARTIAL REFERENCE" in (ROOT / NEW[ident]).read_text(),
                 "missing scoped partial certification: " + ident)

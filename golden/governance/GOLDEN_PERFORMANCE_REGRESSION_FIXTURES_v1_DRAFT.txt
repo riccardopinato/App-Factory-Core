@@ -1,6 +1,6 @@
 GOLDEN PERFORMANCE REGRESSION FIXTURES
 Versione: 1.0 — 03/11/2026
-Stato: DRAFT / PROCESS CANDIDATE — FIXTURE HARNESS IMPLEMENTED, CONSUMER PENDING
+Stato: COPY-READY PROCESS — SOURCE-HOST FIXTURE HARNESS, ONE INDEPENDENT CONSUMER
 OWNER: deterministic synthetic workloads and bounded CI performance alerts.
 NOT OWNER: mobile thermal, GPU/UI FPS, battery autonomy or lab certification.
 
@@ -40,10 +40,13 @@ very long strings, corrupted inputs; cold/warm/hot; identical identity/record
 count under replay; repeated latency percentiles; low-end real phone separately.
 
 PROMOTION
-Create reusable fixture generator and at least one independent consumer with
-repeatable machine-readable results before COPY-READY. CI stress != device QA.
-END GOLDEN PERFORMANCE REGRESSION FIXTURES v1 DRAFT
-
+COPY-READY gate: reusable fixture generator/harness plus at least one independent
+consumer with repeatable machine-readable results; satisfied for the source-host
+fixture process only by Core #52 and FrameLab #28 below. Target-specific contract,
+correctness assertions and runner receipt remain required on every adoption.
+Any future certification follows existing canonical admission gates; physical
+validation remains independently required where applicable. This promotion grants
+neither certification nor device QA. CI stress != device QA.
 PARTIAL REFERENCE HARNESS — 03/11/2026
 Source: reference_engines/lib/src/performance_fixtures.dart,
 App-Factory-Core@be73f82f3006687340b6078e18035722b0e968c4
@@ -52,5 +55,39 @@ Exact postmerge Dart regression: https://github.com/riccardopinato/App-Factory-C
 Tests: reference_engines/test/performance_fixtures_test.dart.
 Seeded uniform, same-location and antimeridian 0..10k geo fixtures; repeated
 measures with reference integrity digest, p50/p95; no universal thresholds.
-No independently executed external consumer/runner normalization or physical
-thermal/FPS proof. Retain DRAFT / PROCESS CANDIDATE.
+The reference-only status as of 03/11/2026 lacked independent consumer evidence.
+The consumer below closes the COPY-READY process gate but not runner normalization
+or physical thermal/FPS proof.
+
+INDEPENDENT CONSUMER — 25/12/2026
+FrameLab #28 (test-only): https://github.com/riccardopinato/FrameLab-Google-AI-Studio/pull/28
+Tested source SHA: 933ade572e82662041613fb675666c5e7c39534a
+Merged source SHA: 67629e39d20174c12b9230aadf26c309dd85bca1
+Test path: test/catalog_performance_fixture_test.dart
+Test blob (identical after merge): 28c9981b332729b9d1d7480079de15523ec87089
+Bundled catalog v5 blob: 658a10d9f90dae1c77a61a9ba642e34bc6ddffe0
+Lockfile blob: a8b44024d59c04f6dbd4cae094a80f4f81f4ca2c
+Exact-head workflow: https://github.com/riccardopinato/FrameLab-Google-AI-Studio/actions/runs/51714936854 SUCCESS; 125/125 Flutter tests.
+One warm-up and five observed samples per scenario; actual offline Drift/SQLite
+import, persisted DB reopen/cache hit, repeated FTS query on same open DB.
+No app-level in-memory result cache is claimed. Explicit reference identities,
+39 source rows, 38 published rows, one query match, unchanged fixture, and
+fail-closed inconsistent output test. Consumer adapted the reference FNV-1a
+digest and ceil-percentile recipe for async SQLite; no geo-generator copy or
+new production dependency. Receipt in Actions job 159867600548:
+{"authority":"SOURCE_HOST_PERFORMANCE_FIXTURE_NOT_DEVICE_CERTIFIED","referenceSha":"be73f82f3006687340b6078e18035722b0e968c4","sourceSHA":"933ade572e82662041613fb675666c5e7c39534a","fixtureId":"framelab-bundled-catalog-v5","generatorVersion":1,"distribution":"actual_immutable_bundle_no_rng","seed":null,"bundleGitBlob":"658a10d9f90dae1c77a61a9ba642e34bc6ddffe0","lockfileGitBlob":"a8b44024d59c04f6dbd4cae094a80f4f81f4ca2c","testGitBlob":"28c9981b332729b9d1d7480079de15523ec87089","catalogSourceCount":39,"expectedPublishedCount":38,"expectedQueryCount":1,"runnerProfile":{"os":"linux","osVersion":"Linux 7.0.0-1024-azure #25-Ubuntu SMP PREEMPT Wed Dec  2 14:21:04 UTC 2026","runnerOS":"Linux","runnerArch":"X64","imageOS":"ubuntu26","imageVersion":"20261214.36.1","dart":"3.13.3 (stable) (Tue Sep 1 01:07:17 2026 -0700) on \"linux_x64\""},"workflowRunURL":"https://github.com/riccardopinato/FrameLab-Google-AI-Studio/actions/runs/51714936854","runAttempt":"1","thresholdPolicy":"correctness_only_no_latency_threshold","results":[{"operation":"cold_fresh_db_import_and_paginated_read","warmupIterations":1,"sampleMicros":[372609,297485,300323,266895,324526],"p50Micros":300323,"p95Micros":372609,"outputCount":38,"integrityDigest":2217705002},{"operation":"warm_persisted_db_reopen_cache_hit_paginated_read","warmupIterations":1,"sampleMicros":[10387,10194,9402,8011,7825],"p50Micros":9402,"p95Micros":10387,"outputCount":38,"integrityDigest":2217705002},{"operation":"hot_open_sqlite_repeated_fts_query_no_app_cache_claim","warmupIterations":1,"sampleMicros":[1447,1291,1222,1270,1252],"p50Micros":1270,"p95Micros":1447,"outputCount":1,"integrityDigest":332484378}]}
+
+REFERENCE PINS (unchanged at Core 94cc582c265ad5d7efdbf38e048d5fc552b0d262)
+reference_engines/lib/src/performance_fixtures.dart blob ee42172a3267e7ea648816c2c38768bab79362e7
+reference_engines/test/performance_fixtures_test.dart blob 5690a377005f3648e6ae9e3d8d138e702f6f1495
+
+COPY-READY SCOPE
+Repeatable host-side measurement and correctness receipt, not certified
+performance, universal timing ceilings, comparative speedups, Android/iOS device
+performance, thermal/FPS/battery, Store readiness, or E5 certification.
+One independent implementation is sufficient for COPY-READY only. Measure each
+consumer on compatible toolchain/runner profiles and obtain relevant device
+proof independently. Requalify fixtures and evidence when input, target source,
+lockfile, runner/toolchain or measurement contract changes materially.
+
+END GOLDEN PERFORMANCE REGRESSION FIXTURES v1
