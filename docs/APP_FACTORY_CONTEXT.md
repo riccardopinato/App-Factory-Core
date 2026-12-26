@@ -5,7 +5,7 @@
 | Repository | Uso | Branch | Commit | Ultimo commit (UTC) |
 |---|---|---|---|---|
 | [riccardopinato/AppLab](https://github.com/riccardopinato/AppLab) | QA e affidabilità | `main` | [`422f70976c20`](https://github.com/riccardopinato/AppLab/commit/422f70976c2003467feabbef8797ec5e44014e12) | 2026-12-14T15:31:01Z |
-| [riccardopinato/Idee-app-Archivi-riferimenti](https://github.com/riccardopinato/Idee-app-Archivi-riferimenti) | Idee e capability | `main` | [`d60c2e37b051`](https://github.com/riccardopinato/Idee-app-Archivi-riferimenti/commit/d60c2e37b051bbb0846f0e438d937ff99a850de1) | 2026-12-22T11:14:59Z |
+| [riccardopinato/Idee-app-Archivi-riferimenti](https://github.com/riccardopinato/Idee-app-Archivi-riferimenti) | Idee e capability | `main` | [`2166f37b9788`](https://github.com/riccardopinato/Idee-app-Archivi-riferimenti/commit/2166f37b978866c9facf7d7482e08af1d947ebc2) | 2026-12-26T14:57:32Z |
 
 ## Limiti
 
