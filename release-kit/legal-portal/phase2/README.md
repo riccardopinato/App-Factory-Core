@@ -6,8 +6,9 @@ pubblicare. Il comando `--publish` è sempre bloccato. Tutte le nove schede Fase
 restano bozze; qui sono ammessi esclusivamente i due slot iniziali Rotate 180°
 e Tabletop Motion Alarm, con identità e SHA dei candidati INTERNAL già verificati.
 
-`draft_policies.json` contiene testi di lavoro distinti IT/EN. Nessuna approvazione
-per-app, data di efficacia o URL pubblico è dichiarata. I gate aperti restano tali.
+`draft_policies.json` contiene testi di lavoro distinti IT/EN. Nei record non
+sono incorporati approvazioni per-app, data di efficacia o URL pubblico.
+I gate aperti restano tali.
 L'assenza di SDK rilevati nell'AAB non dimostra l'assenza di ogni trattamento fuori
 dall'app: hosting, supporto ed eventuali backup richiedono ancora evidenza.
 Un candidato successivo richiede aggiornamento delle evidenze e nuova revisione.
@@ -84,6 +85,25 @@ legale per-app autentica, esatto candidato/artefatti, testo definitivo e digest 
 la data effettiva, titolare/contatto, fatti di supporto/Gmail/basi giuridiche/diritti,
 proprietà e configurazione del progetto/sito Spark dedicato, termini/trasferimenti,
 assenza di sovrascrittura e rollback, e autorizzazione al deploy effettivo.
+
+### Stato della revisione owner al 26 dicembre 2026
+
+Il titolare ha approvato i testi finali IT/EN per gli esatti candidati indicati
+in questa Fase 2, vincolati ai digest `final_policy_sha256` seguenti:
+
+- Tabletop Motion Alarm, build 7: `9213a681c0809cfc6573cd9951e73e9e45823691b05b255217734b87a5ed9c88`.
+- Rotate 180°, build 14: `d33a6a91cf106490ace5bb752ec1f4a72d1a81087e0c7b794e328cf98f882da5`.
+
+Il riferimento alla decisione è conservato nella revisione privata esterna al
+repository. L'approvazione riguarda solo i testi e non autentica la conformità
+legale, il sito, i termini, il deploy o gli artefatti Store. La data effettiva
+rimane da determinare secondo il giorno di prima pubblicazione effettiva;
+nessuna data è anticipata o retrodatata. Restano necessari i riferimenti reali
+della revisione legale, le evidenze di proprietà/configurazione/termini e
+trasferimenti del sito, il primo rilascio/rollback e la verifica HTTPS
+successiva al deploy. I record JSON restano invariati DRAFT_NOT_PUBLISHABLE;
+nessun pacchetto completo o receipt osservato è dichiarato. I gate 5a/5b
+sono distinti nel documento `../HOSTING_AUDIT_2026-12-03.md`.
 
 `--check-final-policy` stampa soltanto i digest della trasformazione testuale
 proposta e non costituisce approvazione. La modalità `--check-release --approval`
