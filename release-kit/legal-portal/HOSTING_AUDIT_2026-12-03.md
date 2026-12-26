@@ -20,11 +20,13 @@
 - Un futuro hosting comune può essere realizzato *sull'infrastruttura già presente* dopo decisione dell'URL, conferma che il sito esistente non venga sovrascritto e collaudo HTTP dell'esatto percorso. Il Control Center non deve essere sostituito soltanto per riutilizzarne il dominio.
 - Gli URL esistenti di Rotate 180° e i documenti GitHub Pages di Send to PC non vanno sostituiti e restano distinti dai cinque draft del portale.
 
-## Gate prima della pubblicazione vera
+## Gate per la prima pubblicazione vera
 
 1. Confermare titolare/operator, canale di contatto pubblico, data di efficacia, versioni e destinatari.
 2. Ricontrollare testo contro sorgente esatto AAB, SDK, backup, rete, permessi, dati locali e account su ogni app.
 3. Verificare che informative già pubblicate e nuova versione non si contraddicano; mantenere link stabili o reindirizzamenti validati.
-4. Approvare *per-app* i testi e predisporre hosting neutrale verificato HTTP/HTTPS, senza sostituire deploy esistenti.
-5. Con un intervento autorizzato separato, abilitare la pipeline di pubblicazione fail-closed, aggiornare link nelle app e Play Console e raccogliere prova di raggiungibilità.
+4. Approvare *per-app* i testi e qualificare proprietà, configurazione, termini e destinazione HTTPS dell'hosting neutrale, senza sostituire deploy esistenti. La raggiungibilità effettiva delle informative candidate è verificata dopo il deploy al punto 5b, non anticipata al pre-deploy.
+5. Con un intervento autorizzato separato, mantenere due verifiche distinte e obbligatorie:
+   - **5a — pre-deploy:** qualificare proprietà e configurazione dell'hosting, autorizzazione, esatto export approvato, assenza di sovrascrittura e piano di rollback; senza questi riscontri non eseguire il deploy.
+   - **5b — post-deploy:** dopo il deploy separatamente autorizzato, verificare accesso anonimo HTTPS 200 senza redirect, TLS, MIME e digest esatto dei file pubblici attesi. Solo a verifica positiva dichiarare pubblicate le informative e aggiornare i link nelle app e Play Console, registrando la prova; nessun gate Android/Store è chiuso automaticamente.
 6. Nessuno dei passi precedenti è sostituito da CI del portale né da build Android verde.

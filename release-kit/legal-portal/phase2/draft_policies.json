@@ -1,0 +1,340 @@
+{
+  "schema_version": 2,
+  "state": "DRAFT_NOT_PUBLISHABLE",
+  "apps": [
+    {
+      "slug": "tabletop-motion-alarm",
+      "name": "Tabletop Motion Alarm",
+      "repository": "riccardopinato/Tabletop-Motion-Alarm",
+      "source_sha": "23bf4c1457cae89de6f8b46e5755a3d6506ace53",
+      "apk_sha256": "db73cd45c9c30b31a9dd52f8152d5025cc4017e73eaaa1a14068068cbd1fd964",
+      "aab_sha256": "7a10826bc44b5fbd6aed7b7041a51da3d62d280c10bbb884bc718eff2768a79f",
+      "package_id": "com.riccardopinato.tabletopalarm",
+      "version_name": "1.0.0",
+      "version_code": 7,
+      "candidate_evidence_url": "https://github.com/riccardopinato/Tabletop-Motion-Alarm/actions/runs/51722096834",
+      "signing_scope": "INTERNAL",
+      "legal_operator": "Riccardo Pinato",
+      "privacy_contact": "riccardo121296@gmail.com",
+      "effective_date": null,
+      "review_reference": null,
+      "publication_url": null,
+      "open_gates": [
+        "Riesaminare e approvare il testo IT/EN per l'esatto artefatto destinato allo Store, verificando firma Play, manifest, SDK, comportamento e backup. Candidata INTERNAL: non ancora caricata su Play, collaudo fisico build 7 non verificato (prova preliminare solo build 6); non equiparare le evidenze alla certificazione Store.",
+        "Fonte immutabile: https://github.com/riccardopinato/Tabletop-Motion-Alarm/blob/23bf4c1457cae89de6f8b46e5755a3d6506ace53/release-kit/PRIVACY_POLICY_DRAFT.md ; manifest: https://github.com/riccardopinato/Tabletop-Motion-Alarm/blob/23bf4c1457cae89de6f8b46e5755a3d6506ace53/app/src/main/AndroidManifest.xml ; regole backup/trasferimento: https://github.com/riccardopinato/Tabletop-Motion-Alarm/tree/23bf4c1457cae89de6f8b46e5755a3d6506ace53/app/src/main/res/xml",
+        "Verificare fisicamente sensori, torcia, notifica/FGS specialUse, disarmo, cancellazione cronologia e dati locali, widget, force-lock/revoca e ripristino/trasferimento Android. Non promettere cifratura del backup, riuscita del ripristino o assenza di errori di scrittura.",
+        "Il titolare ha confermato il 24 dicembre 2026 la prassi futura: corrispondenza Gmail gestita personalmente, sola assistenza e nessun marketing, cancellazione entro 12 mesi dalla chiusura salvo obblighi documentati di conservazione. Il titolare ha autorizzato la predisposizione di un unico Legal Portal su Firebase Hosting Spark gratuito, senza dominio aggiuntivo né analytics. Hosting non ancora qualificato né pubblicato. Google documenta il trattamento degli indirizzi IP delle richieste per contrastare abusi e analizzare l'uso del servizio, con conservazione per alcuni mesi e infrastruttura globale (https://firebase.google.com/support/privacy); verificare applicabilità delle condizioni (https://firebase.google.com/terms/data-processing-terms), fornitori, ruoli, eventuali destinatari/trasferimenti, configurazione e log effettivi dell'hosting. Gmail personale non è coperto automaticamente dalle condizioni Firebase: qualificare il fornitore e gli eventuali trasferimenti e limiti di cancellazione lato servizio. Restano da definire base giuridica ed esercizio dei diritti prima della finalizzazione. Le sezioni aggiunte esplicitano la proposta di basi giuridiche, destinatari/trasferimenti e diritti; il trattamento local-only, Gmail e Firebase devono essere distinti. Verificare condizioni applicabili e valutazione del legittimo interesse prima dell'approvazione. Fonti: https://firebase.google.com/terms ; https://firebase.google.com/support/privacy ; https://support.google.com/mail/answer/10434152 ; https://policies.google.com/privacy/frameworks ; https://eur-lex.europa.eu/eli/reg/2016/679/oj/eng/ .",
+        "Confermare identità sviluppatore in Console, approvazione per-app, data di efficacia e URL HTTPS pubblico stabile (senza login/geofiltri, non modificabile dagli utenti), testo e link in-app coerenti con il candidato, dichiarazioni Data Safety e FGS. Nessun Publisher ID AdMob necessario per questa versione priva di annunci."
+      ],
+      "policy": {
+        "it": {
+          "title": "Informativa sulla privacy – Tabletop Motion Alarm",
+          "sections": [
+            {
+              "heading": "Titolare e contatti",
+              "paragraphs": [
+                "Titolare: Riccardo Pinato. Per assistenza e richieste relative alla privacy: riccardo121296@gmail.com."
+              ]
+            },
+            {
+              "heading": "Funzioni e autorizzazioni",
+              "paragraphs": [
+                "Quando attivi l'allarme, l'app usa l'accelerometro e, se presente, il giroscopio per rilevare gli spostamenti. Durante il monitoraggio il servizio in primo piano pubblica una notifica secondo le impostazioni Android. A seconda delle tue scelte può emettere un suono, vibrare o azionare la torcia.",
+                "Il permesso Fotocamera serve alla torcia, anche nella prova hardware: l'app non acquisisce foto, video, audio né posizione. Le autorizzazioni sono gestibili nelle impostazioni Android."
+              ]
+            },
+            {
+              "heading": "Sicurezza e memoria locale",
+              "paragraphs": [
+                "Il PIN viene verificato sul dispositivo mediante un valore derivato e un sale, senza conservarlo in chiaro. La biometria facoltativa è gestita da Android; l'app riceve l'esito, non le impronte o le immagini del volto.",
+                "Preferenze e dati di verifica del PIN rimangono sul dispositivo fino a modifica o rimozione. Per riprendere una sessione interrotta sullo stesso avvio l'app memorizza fase, tempi, calibrazione e uscite consentite. Al disarmo richiede la rimozione dello stato; un errore di scrittura può impedirla."
+              ]
+            },
+            {
+              "heading": "Cronologia e cancellazione",
+              "paragraphs": [
+                "L'app conserva al massimo gli ultimi 200 eventi, con identificativo, orario, tipo e dettagli che possono includere letture sintetiche dei sensori. Puoi utilizzare il comando di cancellazione nella schermata Eventi; un errore di memorizzazione può impedire il completamento della cancellazione.",
+                "Dopo il disarmo puoi eliminare i dati locali tramite la funzione Cancella dati/archiviazione dell'app nelle impostazioni Android. Perderai anche PIN, preferenze e cronologia."
+              ]
+            },
+            {
+              "heading": "Widget e blocco schermo facoltativo",
+              "paragraphs": [
+                "Il widget consente di iniziare il conto alla rovescia attraverso le normali verifiche dell'app. Solo se abiliti il blocco nelle impostazioni e concedi l'autorizzazione Android di amministratore del dispositivo, l'app può richiedere il blocco schermo dopo un nuovo armamento visibile completato. Non cambia il PIN di sistema, non cancella dati, non nasconde la notifica del servizio e non usa altre politiche amministrative.",
+                "Android può richiedere il PIN, la password o la sequenza del dispositivo per riaprire lo schermo. L'autorizzazione si può revocare dal Profilo dell'app o dalle impostazioni Android; rimuovila prima di disinstallare. Il consenso è memorizzato localmente."
+              ]
+            },
+            {
+              "heading": "Backup e trasferimento",
+              "paragraphs": [
+                "Secondo le impostazioni del dispositivo Android può salvare o trasferire il file delle preferenze, per esempio sensibilità e scelta della biometria. In Tabletop Motion Alarm 1.0.0 (build 7), le regole includono solo le preferenze delle impostazioni ed escludono dati di verifica PIN, cronologia, stato di sessione e consenso al blocco. Il backup è gestito dal sistema operativo, non da un server dell'app; la riuscita e la conservazione dipendono da Android e dal servizio utilizzato. La cancellazione locale non rimuove automaticamente copie di backup gestite separatamente. Non è garantita una particolare modalità di cifratura del backup."
+              ]
+            },
+            {
+              "heading": "Trasmissione, acquisto e assistenza",
+              "paragraphs": [
+                "Nella versione 1.0.0 (build 7) non sono previsti account propri o pubblicità; il pacchetto Android verificato staticamente non dichiara il permesso Internet e non sono stati rilevati SDK pubblicitari o di analisi d'uso. Le informazioni dell'allarme sono gestite localmente, non inviate direttamente a un server dell'app. Il sistema operativo e Google Play hanno informative proprie. Per l'eventuale distribuzione a pagamento Google Play gestisce l'acquisto; la cancellazione locale non rimuove i registri d'acquisto di Google Play.",
+                "Se ci contatti tramite email, il recapito del mittente, il contenuto della richiesta e gli eventuali allegati che invii sono utilizzati per risponderti e fornire assistenza, non per marketing. Riccardo Pinato gestisce personalmente la corrispondenza tramite Gmail, senza delegarne l'accesso ad altre persone. I messaggi di assistenza e le copie sotto il controllo del titolare saranno cancellati entro 12 mesi dalla chiusura della richiesta, salvo obblighi documentati di conservazione. Il fornitore del servizio email può applicare tempi tecnici distinti per la cancellazione delle proprie copie di sicurezza. Evita di inviare dati non necessari, in particolare PIN. Non esiste un account dell'app da cancellare. Il conferimento dei dati per l'assistenza è facoltativo, ma senza recapito e informazioni sufficienti potremmo non riuscire a rispondere."
+              ]
+            },
+            {
+              "heading": "Sito web e fornitori",
+              "paragraphs": [
+                "La pagina pubblica dell'informativa è destinata a essere ospitata su Firebase Hosting (Google). L'hosting tratta gli indirizzi IP delle richieste per la sicurezza, la prevenzione degli abusi e le statistiche tecniche di utilizzo; secondo la documentazione di Google li conserva per alcuni mesi. Il portale non prevede moduli di registrazione, pubblicità o strumenti di tracciamento pubblicitario. L'accesso al sito tramite browser è distinto dal funzionamento locale dell'app.",
+                "Google può trattare dati attraverso infrastrutture situate anche fuori dallo Spazio economico europeo. Google descrive i meccanismi di trasferimento, incluse decisioni di adeguatezza, Data Privacy Framework e clausole contrattuali standard ove applicabili, all'indirizzo https://policies.google.com/privacy/frameworks. Le condizioni specifiche di trattamento per Firebase Hosting sono consultabili all'indirizzo https://firebase.google.com/terms/data-processing-terms. Per informazioni sulle garanzie o per chiederne copia, contatta il titolare. Gmail è un servizio distinto, con propria informativa (https://policies.google.com/privacy)."
+              ]
+            },
+            {
+              "heading": "Basi giuridiche",
+              "paragraphs": [
+                "Per l'assistenza collegata all'esecuzione di un contratto o a richieste precontrattuali, la base giuridica proposta è l'art. 6, par. 1, lett. b) del GDPR; per altre richieste, il legittimo interesse a rispondere e fornire assistenza (lett. f). L'eventuale conservazione imposta dalla legge si fonda sull'obbligo giuridico (lett. c). Il trattamento strettamente necessario all'erogazione e alla sicurezza del sito e alla prevenzione degli abusi si fonda sul legittimo interesse a renderlo accessibile e sicuro (lett. f)."
+              ]
+            },
+            {
+              "heading": "Diritti e reclami",
+              "paragraphs": [
+                "Puoi contattare il titolare per chiedere accesso, rettifica, cancellazione e limitazione del trattamento, nonché portabilità e opposizione nei casi previsti dalla normativa. Se ritieni che il trattamento violi la normativa, puoi proporre reclamo a un'autorità di controllo, ad esempio al Garante per la protezione dei dati personali (https://www.garanteprivacy.it). Non sono previste decisioni automatizzate ai sensi dell'art. 22 GDPR."
+              ]
+            },
+            {
+              "heading": "Modifiche",
+              "paragraphs": [
+                "Questa informativa deve essere riallineata prima della distribuzione di una versione che modifichi permessi, dati trattati, trasmissione o conservazione."
+              ]
+            }
+          ]
+        },
+        "en": {
+          "title": "Privacy Policy – Tabletop Motion Alarm",
+          "sections": [
+            {
+              "heading": "Controller and contact",
+              "paragraphs": [
+                "Controller: Riccardo Pinato. For support and privacy requests: riccardo121296@gmail.com."
+              ]
+            },
+            {
+              "heading": "Features and permissions",
+              "paragraphs": [
+                "When you arm the alarm, the app uses the accelerometer and, if available, the gyroscope to detect movement. During monitoring the foreground service posts a notification subject to Android settings. Depending on your choices, it may sound an alarm, vibrate or switch on the torch.",
+                "Camera permission controls the torch, including the hardware test. The app does not take pictures, record audio or video, or use your location. Permissions can be managed in Android settings."
+              ]
+            },
+            {
+              "heading": "Local security and storage",
+              "paragraphs": [
+                "The app checks your PIN on the device using a derived value and salt, without storing it in plain text. Android handles optional biometric authentication; the app receives the outcome, not fingerprints or face images.",
+                "Preferences and PIN verification data remain on the device until changed or removed. To recover an interrupted session within the same device boot, the app stores the session phase, timing, calibration values and permitted alerts. It requests removal of the session state on disarm; a storage failure may prevent removal."
+              ]
+            },
+            {
+              "heading": "History and deletion",
+              "paragraphs": [
+                "The app keeps up to the latest 200 events with an identifier, timestamp, type and details that may include summary sensor readings. Use the clear-history action in the Events screen; a storage error may prevent completion of deletion.",
+                "After disarming, you can remove local app data using the clear storage option in Android settings. This also removes the PIN, preferences and history."
+              ]
+            },
+            {
+              "heading": "Widget and optional screen lock",
+              "paragraphs": [
+                "The widget can start the countdown through the app's normal checks. Only if you enable screen lock in settings and grant Android device-administrator permission may the app request a system screen lock after a new visible arming session completes. It does not change the device PIN, erase data, conceal the foreground-service notification or use other administrator policies.",
+                "Android may require the device PIN, password or pattern to unlock. You can revoke permission in the app Profile or Android settings; remove it before uninstalling. Consent is stored locally."
+              ]
+            },
+            {
+              "heading": "Backup and transfer",
+              "paragraphs": [
+                "Depending on device settings, Android may back up or transfer the preferences file, for example sensitivity and the biometric option. In Tabletop Motion Alarm 1.0.0 (build 7), the backup rules include only the settings preferences and exclude PIN verification material, event history, session state and screen-lock consent. Backups are managed by the operating system, not an app server; success and retention depend on Android and the chosen service. Clearing local app data does not automatically remove separate backup copies. No particular backup encryption mode is guaranteed."
+              ]
+            },
+            {
+              "heading": "Data transfer, purchase and support",
+              "paragraphs": [
+                "Version 1.0.0 (build 7) provides no separate app account or advertising. Static inspection of the Android package found no Internet permission and no identifiable advertising or usage analytics SDK. Alarm information is handled locally, not sent directly to an app server. Android and Google Play have their own policies. For a paid distribution, Google Play handles payment; clearing local app data does not remove Google Play purchase records.",
+                "If you contact us by email, the sender address, request contents and any attachments you send are used to reply and provide support, not for marketing. Riccardo Pinato personally handles correspondence through Gmail, without delegating mailbox access to other people. Support messages and copies under the controller's control will be deleted within 12 months after the inquiry is closed, except where documented retention obligations apply. The email provider may have separate technical deletion periods for its backup copies. Avoid sending unnecessary data, particularly PINs. There is no app account to delete. Providing information for support is optional, but without a contact address and sufficient details we may be unable to respond."
+              ]
+            },
+            {
+              "heading": "Website and service providers",
+              "paragraphs": [
+                "The public privacy notice is intended to be hosted on Firebase Hosting (Google). Hosting processes request IP addresses for security, abuse prevention and technical usage analysis; Google's documentation states it retains them for a few months. The portal does not provide sign-up forms, advertising or advertising trackers. Accessing the website through a browser is separate from the app's local operation.",
+                "Google may process data through facilities located outside the European Economic Area. Google describes its transfer mechanisms, including adequacy decisions, the Data Privacy Framework and standard contractual clauses where applicable, at https://policies.google.com/privacy/frameworks. The service-specific data processing terms for Firebase Hosting are available at https://firebase.google.com/terms/data-processing-terms. Contact the controller for information about safeguards or to request a copy. Gmail is a separate service with its own privacy policy (https://policies.google.com/privacy)."
+              ]
+            },
+            {
+              "heading": "Legal bases",
+              "paragraphs": [
+                "For support connected to the performance of a contract or pre-contractual requests, the proposed legal basis is Article 6(1)(b) GDPR; for other inquiries, the legitimate interest in responding and providing support (Article 6(1)(f)). Any retention required by law relies on a legal obligation (Article 6(1)(c)). Processing strictly necessary to deliver and secure the website and prevent abuse relies on the legitimate interest in keeping it accessible and secure (Article 6(1)(f))."
+              ]
+            },
+            {
+              "heading": "Rights and complaints",
+              "paragraphs": [
+                "You can contact the controller to request access, rectification, erasure and restriction of processing, and portability or objection where applicable. If you believe the processing infringes data protection law, you may lodge a complaint with a supervisory authority, such as the Italian data protection authority (https://www.garanteprivacy.it). No automated decision-making within the meaning of Article 22 GDPR is planned."
+              ]
+            },
+            {
+              "heading": "Updates",
+              "paragraphs": [
+                "This notice must be updated before distributing a version that changes relevant permissions, data handling, transfer or retention."
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "slug": "rotate-180",
+      "name": "Rotate 180°",
+      "repository": "riccardopinato/180FlipCharge",
+      "source_sha": "f24811273af09c8dffe596480f9b0ac4e8be43e6",
+      "apk_sha256": "76530ae3a2b302d82b237ebf29c13f272633fd1a43ecda9de4c5d2ad0a8215d5",
+      "aab_sha256": "c6cbed680271b89e0b49136d74d0b525cd83682ad80e42f5370fda6802ea54cb",
+      "package_id": "com.flipcharge.app",
+      "version_name": "0.8.4",
+      "version_code": 14,
+      "candidate_evidence_url": "https://github.com/riccardopinato/180FlipCharge/actions/runs/51565866838",
+      "signing_scope": "INTERNAL",
+      "legal_operator": "Riccardo Pinato",
+      "privacy_contact": "riccardo121296@gmail.com",
+      "effective_date": null,
+      "review_reference": null,
+      "publication_url": null,
+      "open_gates": [
+        "Riesaminare e approvare il testo IT/EN per l'esatto artefatto destinato allo Store, verificando firma Play, manifest, SDK, comportamento e backup. Candidata INTERNAL non caricata su Play; collaudo fisico ancora da verificare.",
+        "Fonte immutabile: https://github.com/riccardopinato/180FlipCharge/blob/f24811273af09c8dffe596480f9b0ac4e8be43e6/app/src/main/java/com/flipcharge/app/PrivacyPolicyActivity.kt ; manifest https://github.com/riccardopinato/180FlipCharge/blob/f24811273af09c8dffe596480f9b0ac4e8be43e6/app/src/main/AndroidManifest.xml . Il documento in-app precedente rimanda al GitHub del progetto e all'URL Vercel storico: allineare realmente il testo e il contatto finale, mantenendo eventuale URL esistente o reindirizzamento verificato.",
+        "Verificare fisicamente overlay, Accesso utilizzo facoltativo, applicazioni avviabili/eccezioni, STOP, operatività dopo riavvio e revoca permessi; backup Android consentito nel pacchetto, ma nessuna prova empirica di ripristino/trasferimento o cifratura; non equiparare la build al collaudo.",
+        "Il titolare ha confermato il 24 dicembre 2026 la prassi futura: corrispondenza Gmail gestita personalmente, sola assistenza e nessun marketing, cancellazione entro 12 mesi dalla chiusura salvo obblighi documentati di conservazione. Il titolare ha autorizzato la predisposizione di un unico Legal Portal su Firebase Hosting Spark gratuito, senza dominio aggiuntivo né analytics. Hosting non ancora qualificato né pubblicato. Google documenta il trattamento degli indirizzi IP delle richieste per contrastare abusi e analizzare l'uso del servizio, con conservazione per alcuni mesi e infrastruttura globale (https://firebase.google.com/support/privacy); verificare applicabilità delle condizioni (https://firebase.google.com/terms/data-processing-terms), fornitori, ruoli, eventuali destinatari/trasferimenti, configurazione e log effettivi dell'hosting. Gmail personale non è coperto automaticamente dalle condizioni Firebase: qualificare il fornitore e gli eventuali trasferimenti e limiti di cancellazione lato servizio. Restano da definire base giuridica ed esercizio dei diritti prima della finalizzazione. Le sezioni aggiunte esplicitano la proposta di basi giuridiche, destinatari/trasferimenti e diritti; il trattamento local-only, Gmail e Firebase devono essere distinti. Verificare condizioni applicabili e valutazione del legittimo interesse prima dell'approvazione. Fonti: https://firebase.google.com/terms ; https://firebase.google.com/support/privacy ; https://support.google.com/mail/answer/10434152 ; https://policies.google.com/privacy/frameworks ; https://eur-lex.europa.eu/eli/reg/2016/679/oj/eng/ .",
+        "Confermare identità sviluppatore Console, approvazione per-app, data di efficacia e URL HTTPS pubblico stabile (senza login/geofiltri, non modificabile dagli utenti), testo e link in-app coerenti con il candidato, dichiarazioni Data Safety e FGS. Nessun Publisher ID AdMob necessario per questa versione priva di annunci."
+      ],
+      "policy": {
+        "it": {
+          "title": "Informativa sulla privacy – Rotate 180°",
+          "sections": [
+            {
+              "heading": "Titolare e contatti",
+              "paragraphs": [
+                "Titolare: Riccardo Pinato. Per assistenza e richieste relative alla privacy: riccardo121296@gmail.com."
+              ]
+            },
+            {
+              "heading": "Dati e finalità sul dispositivo",
+              "paragraphs": [
+                "Rotate 180° è un'utilità di orientamento dello schermo utilizzabile senza account. Utilizza le preferenze di rotazione manuale e automatica, lingua, automazione durante la ricarica e stato del servizio e della ricarica. Nella modalità Auto 180° utilizza i dati di orientamento forniti dai sensori Android per distinguere il dispositivo diritto da quello capovolto. Lo stato di funzionamento più recente è memorizzato localmente.",
+                "Mostra nomi e identificativi delle applicazioni avviabili per consentirti di scegliere le eccezioni. Solo se lo schermo è acceso, la rotazione richiesta è attiva, hai selezionato almeno un'eccezione e hai concesso l'accesso facoltativo ai dati d'uso, consulta gli eventi recenti di utilizzo Android (identificativi delle app e orari) e, se necessario, le statistiche delle ultime 24 ore per stimare l'app in primo piano. L'ultima app rilevata è mantenuta temporaneamente in memoria; Rotate 180° non crea un archivio permanente di cronologia d'uso. Le eccezioni che scegli sono memorizzate nelle preferenze locali."
+              ]
+            },
+            {
+              "heading": "Permessi Android",
+              "paragraphs": [
+                "La visualizzazione sopra altre app usa un elemento non interattivo per richiedere l'orientamento. Il servizio in primo piano mantiene attiva la funzione scelta e, se le notifiche sono consentite, la notifica offre il comando STOP. L'autorizzazione di avvio consente di tentare il ripristino dei controlli dopo riavvio o aggiornamento, nei limiti Android. Puoi gestire le autorizzazioni dalle impostazioni Android; non è necessario concedere l'accesso ai dati d'uso per utilizzare l'app senza eccezioni."
+              ]
+            },
+            {
+              "heading": "Backup, conservazione e cancellazione",
+              "paragraphs": [
+                "L'app consente i meccanismi di backup Android. In base alle impostazioni del sistema e del servizio di backup, Android può salvare o trasferire preferenze, comprese le eccezioni. Il backup è gestito dal sistema operativo, non da un server dell'app; disponibilità, durata e ripristino dipendono dal sistema e dal fornitore. Gestiscilo tramite le impostazioni Android e del tuo servizio di backup.",
+                "Le preferenze e le eccezioni rimangono sul dispositivo fino a modifica, cancellazione dei dati o disinstallazione. Eventuali copie di backup sono gestite separatamente: la cancellazione dei dati locali non le rimuove necessariamente."
+              ]
+            },
+            {
+              "heading": "Trasmissione, acquisto e assistenza",
+              "paragraphs": [
+                "Nella versione 0.8.4 (build 14) non sono previsti account propri o pubblicità; il pacchetto Android verificato staticamente non dichiara il permesso Internet e non sono stati rilevati SDK pubblicitari o di analisi d'uso. Le preferenze, la lista delle applicazioni e le osservazioni d'uso sono elaborate localmente, non inviate direttamente a un server dell'app. Android e Google Play hanno informative proprie. Per l'eventuale distribuzione a pagamento Google Play gestisce l'acquisto; la cancellazione locale non rimuove i suoi registri.",
+                "Se ci contatti tramite email, il recapito del mittente, il contenuto della richiesta e gli eventuali allegati che invii sono utilizzati per risponderti e fornire assistenza, non per marketing. Riccardo Pinato gestisce personalmente la corrispondenza tramite Gmail, senza delegarne l'accesso ad altre persone. I messaggi di assistenza e le copie sotto il controllo del titolare saranno cancellati entro 12 mesi dalla chiusura della richiesta, salvo obblighi documentati di conservazione. Il fornitore del servizio email può applicare tempi tecnici distinti per la cancellazione delle proprie copie di sicurezza. Evita di inviare dati non necessari. Non esiste un account dell'app da cancellare. Il conferimento dei dati per l'assistenza è facoltativo, ma senza recapito e informazioni sufficienti potremmo non riuscire a rispondere."
+              ]
+            },
+            {
+              "heading": "Sito web e fornitori",
+              "paragraphs": [
+                "La pagina pubblica dell'informativa è destinata a essere ospitata su Firebase Hosting (Google). L'hosting tratta gli indirizzi IP delle richieste per la sicurezza, la prevenzione degli abusi e le statistiche tecniche di utilizzo; secondo la documentazione di Google li conserva per alcuni mesi. Il portale non prevede moduli di registrazione, pubblicità o strumenti di tracciamento pubblicitario. L'accesso al sito tramite browser è distinto dal funzionamento locale dell'app.",
+                "Google può trattare dati attraverso infrastrutture situate anche fuori dallo Spazio economico europeo. Google descrive i meccanismi di trasferimento, incluse decisioni di adeguatezza, Data Privacy Framework e clausole contrattuali standard ove applicabili, all'indirizzo https://policies.google.com/privacy/frameworks. Le condizioni specifiche di trattamento per Firebase Hosting sono consultabili all'indirizzo https://firebase.google.com/terms/data-processing-terms. Per informazioni sulle garanzie o per chiederne copia, contatta il titolare. Gmail è un servizio distinto, con propria informativa (https://policies.google.com/privacy)."
+              ]
+            },
+            {
+              "heading": "Basi giuridiche",
+              "paragraphs": [
+                "Per l'assistenza collegata all'esecuzione di un contratto o a richieste precontrattuali, la base giuridica proposta è l'art. 6, par. 1, lett. b) del GDPR; per altre richieste, il legittimo interesse a rispondere e fornire assistenza (lett. f). L'eventuale conservazione imposta dalla legge si fonda sull'obbligo giuridico (lett. c). Il trattamento strettamente necessario all'erogazione e alla sicurezza del sito e alla prevenzione degli abusi si fonda sul legittimo interesse a renderlo accessibile e sicuro (lett. f)."
+              ]
+            },
+            {
+              "heading": "Diritti e reclami",
+              "paragraphs": [
+                "Puoi contattare il titolare per chiedere accesso, rettifica, cancellazione e limitazione del trattamento, nonché portabilità e opposizione nei casi previsti dalla normativa. Se ritieni che il trattamento violi la normativa, puoi proporre reclamo a un'autorità di controllo, ad esempio al Garante per la protezione dei dati personali (https://www.garanteprivacy.it). Non sono previste decisioni automatizzate ai sensi dell'art. 22 GDPR."
+              ]
+            },
+            {
+              "heading": "Modifiche",
+              "paragraphs": [
+                "Questa informativa deve essere riallineata prima della distribuzione di una versione che modifichi permessi, dati trattati, trasmissione o conservazione."
+              ]
+            }
+          ]
+        },
+        "en": {
+          "title": "Privacy Policy – Rotate 180°",
+          "sections": [
+            {
+              "heading": "Controller and contact",
+              "paragraphs": [
+                "Controller: Riccardo Pinato. For support and privacy requests: riccardo121296@gmail.com."
+              ]
+            },
+            {
+              "heading": "On-device data and purposes",
+              "paragraphs": [
+                "Rotate 180° is an on-device screen-orientation utility without an app account. It uses manual and automatic rotation, language, charging automation and service/charging state preferences. Auto 180° uses orientation information from Android sensors to distinguish upright and upside-down positions. The latest operating status is stored locally.",
+                "It displays the names and identifiers of launchable apps to let you choose exclusions. Only while the screen is on, the requested rotation is active, at least one exclusion is selected, and optional Usage Access is granted, it consults recent Android usage events (app identifiers and timestamps) and, if necessary, usage statistics from the past 24 hours to estimate the foreground app. The last detected app is kept temporarily in memory; Rotate 180° does not create a persistent usage-history archive. Your chosen exclusions are stored in local preferences."
+              ]
+            },
+            {
+              "heading": "Android permissions",
+              "paragraphs": [
+                "A non-interactive overlay requests orientation. The foreground service maintains selected behavior and, if notifications are permitted, provides a STOP notification action. The boot permission attempts to restore enabled controls after restart or update, subject to Android limits. Manage permissions in Android settings; Usage Access is not needed to use the app without exclusions."
+              ]
+            },
+            {
+              "heading": "Backup, retention and deletion",
+              "paragraphs": [
+                "The app permits Android system backup. Depending on Android and backup service settings, the system may back up or transfer preferences, including app exclusions. Backups are managed by the operating system, not an app server; availability, retention and restore depend on the system and provider. Manage them through Android and your backup service settings.",
+                "Settings and exclusions remain on the device until modified, app data is cleared or the app is uninstalled. Backup copies are managed separately: removing local app data does not necessarily remove them."
+              ]
+            },
+            {
+              "heading": "Data transfer, purchase and support",
+              "paragraphs": [
+                "Version 0.8.4 (build 14) provides no separate app account or advertising. Static inspection of the Android package found no Internet permission and no identifiable advertising or usage analytics SDK. Preferences, launchable app information and usage observations are processed locally, not sent directly to an app server. Android and Google Play have their own policies. For a paid distribution, Google Play handles payment; clearing local app data does not remove its purchase records.",
+                "If you contact us by email, the sender address, request contents and any attachments you send are used to reply and provide support, not for marketing. Riccardo Pinato personally handles correspondence through Gmail, without delegating mailbox access to other people. Support messages and copies under the controller's control will be deleted within 12 months after the inquiry is closed, except where documented retention obligations apply. The email provider may have separate technical deletion periods for its backup copies. Avoid sending unnecessary data. There is no app account to delete. Providing information for support is optional, but without a contact address and sufficient details we may be unable to respond."
+              ]
+            },
+            {
+              "heading": "Website and service providers",
+              "paragraphs": [
+                "The public privacy notice is intended to be hosted on Firebase Hosting (Google). Hosting processes request IP addresses for security, abuse prevention and technical usage analysis; Google's documentation states it retains them for a few months. The portal does not provide sign-up forms, advertising or advertising trackers. Accessing the website through a browser is separate from the app's local operation.",
+                "Google may process data through facilities located outside the European Economic Area. Google describes its transfer mechanisms, including adequacy decisions, the Data Privacy Framework and standard contractual clauses where applicable, at https://policies.google.com/privacy/frameworks. The service-specific data processing terms for Firebase Hosting are available at https://firebase.google.com/terms/data-processing-terms. Contact the controller for information about safeguards or to request a copy. Gmail is a separate service with its own privacy policy (https://policies.google.com/privacy)."
+              ]
+            },
+            {
+              "heading": "Legal bases",
+              "paragraphs": [
+                "For support connected to the performance of a contract or pre-contractual requests, the proposed legal basis is Article 6(1)(b) GDPR; for other inquiries, the legitimate interest in responding and providing support (Article 6(1)(f)). Any retention required by law relies on a legal obligation (Article 6(1)(c)). Processing strictly necessary to deliver and secure the website and prevent abuse relies on the legitimate interest in keeping it accessible and secure (Article 6(1)(f))."
+              ]
+            },
+            {
+              "heading": "Rights and complaints",
+              "paragraphs": [
+                "You can contact the controller to request access, rectification, erasure and restriction of processing, and portability or objection where applicable. If you believe the processing infringes data protection law, you may lodge a complaint with a supervisory authority, such as the Italian data protection authority (https://www.garanteprivacy.it). No automated decision-making within the meaning of Article 22 GDPR is planned."
+              ]
+            },
+            {
+              "heading": "Updates",
+              "paragraphs": [
+                "This notice must be updated before distributing a version that changes relevant permissions, data handling, transfer or retention."
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
