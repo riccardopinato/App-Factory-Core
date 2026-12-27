@@ -41,3 +41,50 @@ Le policy attuali sono incomplete o richiedono riscontri sull'exact-AAB. Pubblic
 
 ## Fonte e ownership
 Ogni record specifica repo, SHA e percorso del documento specifico. I contenuti giuridici resteranno responsabilità del prodotto/titolare e la release verrà verificata con AppLab e i gate per-app. Qui non sono creati nuovi obblighi normativi né riscritte policy esistenti.
+
+
+## Preflight dichiarazioni Play / esportazione — preparazione trasversale
+
+Il registro interno `play-preflight.json` e il comando offline
+`play_preflight.py` riutilizzano le 25 app della matrice amministrativa
+`../v1/admin/PLAY_CONSOLE_ADMIN_MATRIX_2026-12-04.md` (§ B.1). Non cambiano
+i gate, gli HOLD, le informative, la pipeline o la governance. Per le app
+non ancora esaminate il report mostra un backlog, non una risposta presunta.
+Le ulteriori app entrano nel perimetro quando la matrice esistente viene
+riconciliata con il portafoglio. Non aggiungere dati privati o credenziali.
+
+```sh
+python3 release-kit/legal-portal/play_preflight.py --check
+python3 release-kit/legal-portal/play_preflight.py --report
+```
+
+Per ogni app, lo SHA immutabile e le fonti puntuali collegano la **bozza
+tecnica** alle funzioni osservate: ads, app access, pubblico, IARC, Data
+Safety/backup, account deletion, salute, finanza, FGS, permessi speciali,
+crittografia ed esportazione. `manifest_path` indica il manifest sorgente
+o, quando generato, il relativo script di generazione (non un manifest
+compilato). `DRAFT_SOURCE` significa osservazione sorgente con evidenza,
+`NOT_VERIFIED` significa non verificato, `OWNER_DECISION` significa
+decisione/attestazione ancora necessaria. Nessuno stato equivale a una
+dichiarazione accettata in Play Console. Il validatore controlla struttura
+e riferimenti, non verifica autenticità, completezza del codice o diritto.
+
+Riconciliare le evidenze con la variante commerciale esatta, il merged
+manifest, dipendenze/SDK, traffico, backup, consenso e prove fisiche quando
+applicabili. Differenziare: firma/integrità, autenticazione/PIN e
+crittografia per riservatezza dei dati; l'uso del sistema Android o della
+crittografia di una libreria non determina automaticamente un ECCN,
+un'esenzione o un'autorizzazione all'esportazione. Non affermare la
+conformità sulla base del solo codice. Le attestazioni legali, inclusa
+quella all'apertura della scheda e i moduli App content, richiedono
+verifica e decisione del titolare, separate dalla preparazione di questo
+registro. Fonti ufficiali da ricontrollare al momento della dichiarazione:
+
+- [Google Play: export compliance](https://support.google.com/googleplay/android-developer/answer/113770)
+- [BIS: cryptography for data confidentiality](https://media.bis.gov/learn-support/encryption-controls/cryptography-for-data-confidentiality)
+- [Google Play: preparazione App content](https://support.google.com/googleplay/android-developer/answer/9859455)
+- [Google Play: User Data](https://support.google.com/googleplay/android-developer/answer/10144311)
+- [Google Play: foreground services](https://support.google.com/googleplay/android-developer/answer/13392821)
+
+Il report è solo stdout e non entra nel sito, nei renderer o nei pacchetti
+pubblici. Non pubblica, non crea schede e non abilita automatismi Store.
