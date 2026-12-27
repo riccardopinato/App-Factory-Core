@@ -1,0 +1,1180 @@
+{
+  "schema_version": 1,
+  "state": "STAGING_ONLY_NOT_VERIFIED_CONSOLE",
+  "factory_baseline": "dbace365d12d14be880b5c526bf2b8728e133dac",
+  "apps": [
+    {
+      "repository": "riccardopinato/Tabletop-Motion-Alarm",
+      "package_id": "com.riccardopinato.tabletopalarm",
+      "source_sha": "a323b6042d8f84fadde3e9b3d94f8750604b0a53",
+      "scope": "SOURCE_ONLY",
+      "manifest_path": "app/src/main/AndroidManifest.xml",
+      "declarations": {
+        "ads": {
+          "state": "DRAFT_SOURCE",
+          "answer": "No advertising, analytics or billing SDK declared in application Gradle; upfront paid product. Final commercial AAB SDK and Console declaration not verified.",
+          "evidence": [
+            {
+              "path": "app/build.gradle.kts",
+              "sha": "a323b6042d8f84fadde3e9b3d94f8750604b0a53"
+            },
+            {
+              "path": "app/src/main/AndroidManifest.xml",
+              "sha": "a323b6042d8f84fadde3e9b3d94f8750604b0a53"
+            },
+            {
+              "path": "release-kit/DATA_SAFETY_SOURCE_MATRIX.md",
+              "sha": "a323b6042d8f84fadde3e9b3d94f8750604b0a53"
+            }
+          ]
+        },
+        "app_access": {
+          "state": "DRAFT_SOURCE",
+          "answer": "No account or network permission declared. Optional local PIN/biometric for alarm disarm; reviewer-access procedure must use an authentic candidate.",
+          "evidence": [
+            {
+              "path": "app/src/main/AndroidManifest.xml",
+              "sha": "a323b6042d8f84fadde3e9b3d94f8750604b0a53"
+            },
+            {
+              "path": "app/src/main/java/com/riccardopinato/tabletopalarm/data/SecurityRepository.kt",
+              "sha": "a323b6042d8f84fadde3e9b3d94f8750604b0a53"
+            },
+            {
+              "path": "app/src/main/java/com/riccardopinato/tabletopalarm/auth/BiometricAuthManager.kt",
+              "sha": "a323b6042d8f84fadde3e9b3d94f8750604b0a53"
+            }
+          ]
+        },
+        "target_audience": {
+          "state": "OWNER_DECISION",
+          "answer": null,
+          "evidence": []
+        },
+        "iarc": {
+          "state": "OWNER_DECISION",
+          "answer": null,
+          "evidence": []
+        },
+        "data_safety": {
+          "state": "DRAFT_SOURCE",
+          "answer": "Sensors and session/event history processed locally; PIN salt/hash and preferences stored locally. Android backup allows settings only; PIN, events, consent excluded. Final commercial AAB/runtime, platform support and hosted privacy policy unverified.",
+          "evidence": [
+            {
+              "path": "app/src/main/AndroidManifest.xml",
+              "sha": "a323b6042d8f84fadde3e9b3d94f8750604b0a53"
+            },
+            {
+              "path": "app/src/main/res/xml/backup_rules.xml",
+              "sha": "a323b6042d8f84fadde3e9b3d94f8750604b0a53"
+            },
+            {
+              "path": "app/src/main/res/xml/data_extraction_rules.xml",
+              "sha": "a323b6042d8f84fadde3e9b3d94f8750604b0a53"
+            },
+            {
+              "path": "release-kit/DATA_SAFETY_SOURCE_MATRIX.md",
+              "sha": "a323b6042d8f84fadde3e9b3d94f8750604b0a53"
+            }
+          ]
+        },
+        "account_deletion": {
+          "state": "DRAFT_SOURCE",
+          "answer": "No account feature identified in the examined source; do not infer Console N/A until final variant is reviewed.",
+          "evidence": [
+            {
+              "path": "app/build.gradle.kts",
+              "sha": "a323b6042d8f84fadde3e9b3d94f8750604b0a53"
+            },
+            {
+              "path": "app/src/main/AndroidManifest.xml",
+              "sha": "a323b6042d8f84fadde3e9b3d94f8750604b0a53"
+            },
+            {
+              "path": "app/src/main/java/com/riccardopinato/tabletopalarm/data/SecurityRepository.kt",
+              "sha": "a323b6042d8f84fadde3e9b3d94f8750604b0a53"
+            }
+          ]
+        },
+        "health": {
+          "state": "OWNER_DECISION",
+          "answer": null,
+          "evidence": []
+        },
+        "financial": {
+          "state": "OWNER_DECISION",
+          "answer": null,
+          "evidence": []
+        },
+        "fgs": {
+          "state": "DRAFT_SOURCE",
+          "answer": "specialUse service: motion detection started by explicit arming and stopped on disarm; declaration and device demo pending.",
+          "evidence": [
+            {
+              "path": "app/src/main/AndroidManifest.xml",
+              "sha": "a323b6042d8f84fadde3e9b3d94f8750604b0a53"
+            },
+            {
+              "path": "app/src/main/java/com/riccardopinato/tabletopalarm/service/AlarmForegroundService.kt",
+              "sha": "a323b6042d8f84fadde3e9b3d94f8750604b0a53"
+            }
+          ]
+        },
+        "permission_disclosures": {
+          "state": "DRAFT_SOURCE",
+          "answer": "CAMERA for torch, notifications, vibration, wake lock, optional biometric, force-lock Device Admin opt-in. Sensor monitoring requires physical false-alarm/stop verification.",
+          "evidence": [
+            {
+              "path": "app/src/main/AndroidManifest.xml",
+              "sha": "a323b6042d8f84fadde3e9b3d94f8750604b0a53"
+            },
+            {
+              "path": "app/src/main/java/com/riccardopinato/tabletopalarm/security/AutoLockAfterArm.kt",
+              "sha": "a323b6042d8f84fadde3e9b3d94f8750604b0a53"
+            },
+            {
+              "path": "app/src/main/java/com/riccardopinato/tabletopalarm/hardware/AlarmOutputs.kt",
+              "sha": "a323b6042d8f84fadde3e9b3d94f8750604b0a53"
+            }
+          ]
+        },
+        "export_cryptography": {
+          "state": "DRAFT_SOURCE",
+          "answer": "First-party crypto found in SecurityRepository: PBKDF2WithHmacSHA256 PIN verification, 210,000 iterations, 256-bit derived output, random 16-byte salt, constant-time comparison; Android biometric prompt. Not general-purpose data encryption. APK signing is separate; Android backup managed by platform. Legal classification/export attestation NOT VERIFIED.",
+          "evidence": [
+            {
+              "path": "app/src/main/java/com/riccardopinato/tabletopalarm/data/SecurityRepository.kt",
+              "sha": "a323b6042d8f84fadde3e9b3d94f8750604b0a53"
+            },
+            {
+              "path": "app/src/main/java/com/riccardopinato/tabletopalarm/auth/BiometricAuthManager.kt",
+              "sha": "a323b6042d8f84fadde3e9b3d94f8750604b0a53"
+            },
+            {
+              "path": "app/build.gradle.kts",
+              "sha": "a323b6042d8f84fadde3e9b3d94f8750604b0a53"
+            },
+            {
+              "path": "app/src/main/res/xml/data_extraction_rules.xml",
+              "sha": "a323b6042d8f84fadde3e9b3d94f8750604b0a53"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "repository": "riccardopinato/180FlipCharge",
+      "package_id": "com.flipcharge.app",
+      "source_sha": "9ea34d8754e5465882d1ff2bba1e5cabd32b6962",
+      "scope": "SOURCE_ONLY",
+      "manifest_path": "app/src/main/AndroidManifest.xml",
+      "declarations": {
+        "ads": {
+          "state": "DRAFT_SOURCE",
+          "answer": "No ads, analytics or billing SDK declared in application Gradle; upfront paid product. Commercial AAB inventory and Play declaration not verified.",
+          "evidence": [
+            {
+              "path": "app/build.gradle.kts",
+              "sha": "9ea34d8754e5465882d1ff2bba1e5cabd32b6962"
+            },
+            {
+              "path": "app/src/main/AndroidManifest.xml",
+              "sha": "9ea34d8754e5465882d1ff2bba1e5cabd32b6962"
+            },
+            {
+              "path": "store/PLAY_CONSOLE_HANDOFF.md",
+              "sha": "9ea34d8754e5465882d1ff2bba1e5cabd32b6962"
+            }
+          ]
+        },
+        "app_access": {
+          "state": "DRAFT_SOURCE",
+          "answer": "No account or INTERNET declared. Optional special permissions for overlay, foreground app exceptions and notifications; reviewer flow must use authentic candidate.",
+          "evidence": [
+            {
+              "path": "app/src/main/AndroidManifest.xml",
+              "sha": "9ea34d8754e5465882d1ff2bba1e5cabd32b6962"
+            },
+            {
+              "path": "app/src/main/java/com/flipcharge/app/UsageAccessHelper.kt",
+              "sha": "9ea34d8754e5465882d1ff2bba1e5cabd32b6962"
+            },
+            {
+              "path": "app/src/main/java/com/flipcharge/app/AppExceptionsActivity.kt",
+              "sha": "9ea34d8754e5465882d1ff2bba1e5cabd32b6962"
+            }
+          ]
+        },
+        "target_audience": {
+          "state": "OWNER_DECISION",
+          "answer": null,
+          "evidence": []
+        },
+        "iarc": {
+          "state": "OWNER_DECISION",
+          "answer": null,
+          "evidence": []
+        },
+        "data_safety": {
+          "state": "DRAFT_SOURCE",
+          "answer": "Rotation, charging, app exceptions, locale and service status are device preferences; app inventory/usage access is sensitive. Android allowBackup=true; platform restore, exact final dependencies, privacy URL and runtime not yet certified.",
+          "evidence": [
+            {
+              "path": "app/src/main/AndroidManifest.xml",
+              "sha": "9ea34d8754e5465882d1ff2bba1e5cabd32b6962"
+            },
+            {
+              "path": "app/src/main/java/com/flipcharge/app/ForegroundAppTracker.kt",
+              "sha": "9ea34d8754e5465882d1ff2bba1e5cabd32b6962"
+            },
+            {
+              "path": "app/src/main/java/com/flipcharge/app/AppPreferences.kt",
+              "sha": "9ea34d8754e5465882d1ff2bba1e5cabd32b6962"
+            },
+            {
+              "path": "app/src/main/java/com/flipcharge/app/InstalledAppsRepository.kt",
+              "sha": "9ea34d8754e5465882d1ff2bba1e5cabd32b6962"
+            },
+            {
+              "path": "docs/PRIVACY_DATA_SAFETY_V081.md",
+              "sha": "9ea34d8754e5465882d1ff2bba1e5cabd32b6962"
+            }
+          ]
+        },
+        "account_deletion": {
+          "state": "DRAFT_SOURCE",
+          "answer": "No account feature observed in 29 production Kotlin files and declared dependencies; do not treat as Console N/A absent final variant review.",
+          "evidence": [
+            {
+              "path": "app/build.gradle.kts",
+              "sha": "9ea34d8754e5465882d1ff2bba1e5cabd32b6962"
+            },
+            {
+              "path": "app/src/main/AndroidManifest.xml",
+              "sha": "9ea34d8754e5465882d1ff2bba1e5cabd32b6962"
+            },
+            {
+              "path": "app/src/main/java/com/flipcharge/app/AppPreferences.kt",
+              "sha": "9ea34d8754e5465882d1ff2bba1e5cabd32b6962"
+            }
+          ]
+        },
+        "health": {
+          "state": "OWNER_DECISION",
+          "answer": null,
+          "evidence": []
+        },
+        "financial": {
+          "state": "OWNER_DECISION",
+          "answer": null,
+          "evidence": []
+        },
+        "fgs": {
+          "state": "DRAFT_SOURCE",
+          "answer": "specialUse orientation foreground service, user-enabled continuous rotation including charging automation and per-app exceptions. Declaration and demo pending.",
+          "evidence": [
+            {
+              "path": "app/src/main/AndroidManifest.xml",
+              "sha": "9ea34d8754e5465882d1ff2bba1e5cabd32b6962"
+            },
+            {
+              "path": "app/src/main/java/com/flipcharge/app/ReversePortraitService.kt",
+              "sha": "9ea34d8754e5465882d1ff2bba1e5cabd32b6962"
+            }
+          ]
+        },
+        "permission_disclosures": {
+          "state": "DRAFT_SOURCE",
+          "answer": "SYSTEM_ALERT_WINDOW, FGS specialUse, notifications, boot, optional PACKAGE_USAGE_STATS and targeted launchable-app query; no QUERY_ALL_PACKAGES declaration. Deny/revoke, STOP and reboot need device verification.",
+          "evidence": [
+            {
+              "path": "app/src/main/AndroidManifest.xml",
+              "sha": "9ea34d8754e5465882d1ff2bba1e5cabd32b6962"
+            },
+            {
+              "path": "app/src/main/java/com/flipcharge/app/UsageAccessHelper.kt",
+              "sha": "9ea34d8754e5465882d1ff2bba1e5cabd32b6962"
+            },
+            {
+              "path": "app/src/main/java/com/flipcharge/app/InstalledAppsRepository.kt",
+              "sha": "9ea34d8754e5465882d1ff2bba1e5cabd32b6962"
+            }
+          ]
+        },
+        "export_cryptography": {
+          "state": "DRAFT_SOURCE",
+          "answer": "No direct crypto API or data-encryption implementation identified in 29 first-party production Kotlin files. Standard platform signing, Android-managed backup and HTTPS browser links are separate. Final commercial AAB dependency/crypto inventory and legal export attestation NOT VERIFIED.",
+          "evidence": [
+            {
+              "path": "app/build.gradle.kts",
+              "sha": "9ea34d8754e5465882d1ff2bba1e5cabd32b6962"
+            },
+            {
+              "path": "app/src/main/AndroidManifest.xml",
+              "sha": "9ea34d8754e5465882d1ff2bba1e5cabd32b6962"
+            },
+            {
+              "path": "app/src/main/java/com/flipcharge/app/PrivacyPolicyActivity.kt",
+              "sha": "9ea34d8754e5465882d1ff2bba1e5cabd32b6962"
+            },
+            {
+              "path": "app/src/main/java/com/flipcharge/app/AppSupport.kt",
+              "sha": "9ea34d8754e5465882d1ff2bba1e5cabd32b6962"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "repository": "riccardopinato/Send-to-pc",
+      "package_id": "com.riccardopinato.inviaalpc",
+      "source_sha": "9444f9d84d42d38387bbc8b6b40541a47663e8c8",
+      "scope": "SOURCE_ONLY",
+      "manifest_path": "app/src/main/AndroidManifest.xml",
+      "declarations": {
+        "target_audience": {
+          "state": "OWNER_DECISION",
+          "answer": null,
+          "evidence": []
+        },
+        "iarc": {
+          "state": "OWNER_DECISION",
+          "answer": null,
+          "evidence": []
+        },
+        "health": {
+          "state": "OWNER_DECISION",
+          "answer": null,
+          "evidence": []
+        },
+        "financial": {
+          "state": "OWNER_DECISION",
+          "answer": null,
+          "evidence": []
+        },
+        "ads": {
+          "state": "DRAFT_SOURCE",
+          "answer": "GMA Next-Gen 1.5.0 and UMP 4.0.0 declared; SDK-added READ_BASIC_PHONE_STATE and AD_ID documented against internal CI merger report. Actual production consent and data flows unverified.",
+          "evidence": [
+            {
+              "path": "app/build.gradle.kts",
+              "sha": "9444f9d84d42d38387bbc8b6b40541a47663e8c8"
+            },
+            {
+              "path": "store/DATA_SAFETY.md",
+              "sha": "9444f9d84d42d38387bbc8b6b40541a47663e8c8"
+            },
+            {
+              "path": "store/PLAY_CONSOLE.md",
+              "sha": "9444f9d84d42d38387bbc8b6b40541a47663e8c8"
+            }
+          ]
+        },
+        "app_access": {
+          "state": "DRAFT_SOURCE",
+          "answer": "Local LAN transfer with browser trust/pairing; no account/cloud app declared. Physical phone/Windows validation and reviewer access pending.",
+          "evidence": [
+            {
+              "path": "app/src/main/AndroidManifest.xml",
+              "sha": "9444f9d84d42d38387bbc8b6b40541a47663e8c8"
+            },
+            {
+              "path": "store/DATA_SAFETY.md",
+              "sha": "9444f9d84d42d38387bbc8b6b40541a47663e8c8"
+            }
+          ]
+        },
+        "data_safety": {
+          "state": "DRAFT_SOURCE",
+          "answer": "File/text/photo/link transfers on LAN TLS; ads and consent are separate SDK flows. Backup disabled in source. Verify signed Store AAB, traffic, consent and policy; don't infer no collection.",
+          "evidence": [
+            {
+              "path": "app/src/main/AndroidManifest.xml",
+              "sha": "9444f9d84d42d38387bbc8b6b40541a47663e8c8"
+            },
+            {
+              "path": "app/build.gradle.kts",
+              "sha": "9444f9d84d42d38387bbc8b6b40541a47663e8c8"
+            },
+            {
+              "path": "store/DATA_SAFETY.md",
+              "sha": "9444f9d84d42d38387bbc8b6b40541a47663e8c8"
+            }
+          ]
+        },
+        "account_deletion": {
+          "state": "DRAFT_SOURCE",
+          "answer": "No account feature declared; confirm final Store variant and Console applicability.",
+          "evidence": [
+            {
+              "path": "release-kit/manifest.json",
+              "sha": "9444f9d84d42d38387bbc8b6b40541a47663e8c8"
+            },
+            {
+              "path": "store/DATA_SAFETY.md",
+              "sha": "9444f9d84d42d38387bbc8b6b40541a47663e8c8"
+            }
+          ]
+        },
+        "fgs": {
+          "state": "DRAFT_SOURCE",
+          "answer": "FGS dataSync declared for user transfer; service declaration and actual use pending.",
+          "evidence": [
+            {
+              "path": "app/src/main/AndroidManifest.xml",
+              "sha": "9444f9d84d42d38387bbc8b6b40541a47663e8c8"
+            },
+            {
+              "path": "store/PLAY_CONSOLE.md",
+              "sha": "9444f9d84d42d38387bbc8b6b40541a47663e8c8"
+            }
+          ]
+        },
+        "permission_disclosures": {
+          "state": "DRAFT_SOURCE",
+          "answer": "INTERNET, ACCESS_NETWORK_STATE, WAKE_LOCK, FGS/dataSync, POST_NOTIFICATIONS; merged SDK READ_BASIC_PHONE_STATE/AD_ID documented; verify final variant.",
+          "evidence": [
+            {
+              "path": "app/src/main/AndroidManifest.xml",
+              "sha": "9444f9d84d42d38387bbc8b6b40541a47663e8c8"
+            },
+            {
+              "path": "store/DATA_SAFETY.md",
+              "sha": "9444f9d84d42d38387bbc8b6b40541a47663e8c8"
+            }
+          ]
+        },
+        "export_cryptography": {
+          "state": "DRAFT_SOURCE",
+          "answer": "LAN TLS 1.2/1.3, AndroidKeyStore ECDSA P-256 self-signed local certificate and SHA-256 fingerprint; no private key export. TLS-TRANSPORT historical description RSA2048/alias v1 is stale versus current LocalTlsIdentity. Data confidentiality is a real function; legal export classification and any reporting NOT VERIFIED.",
+          "evidence": [
+            {
+              "path": "app/src/main/java/com/riccardopinato/inviaalpc/transfer/LocalTlsIdentity.kt",
+              "sha": "9444f9d84d42d38387bbc8b6b40541a47663e8c8"
+            },
+            {
+              "path": "TLS-TRANSPORT.md",
+              "sha": "9444f9d84d42d38387bbc8b6b40541a47663e8c8"
+            },
+            {
+              "path": "store/DATA_SAFETY.md",
+              "sha": "9444f9d84d42d38387bbc8b6b40541a47663e8c8"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "repository": "riccardopinato/PDF-Unifier",
+      "package_id": "com.aistudio.pdfunifier.bkmwzq",
+      "source_sha": "acfcc7e3d8511cff838c4df2b21bb47df785acca",
+      "scope": "SOURCE_ONLY",
+      "manifest_path": "app/src/main/AndroidManifest.xml",
+      "declarations": {
+        "target_audience": {
+          "state": "OWNER_DECISION",
+          "answer": null,
+          "evidence": []
+        },
+        "iarc": {
+          "state": "OWNER_DECISION",
+          "answer": null,
+          "evidence": []
+        },
+        "health": {
+          "state": "OWNER_DECISION",
+          "answer": null,
+          "evidence": []
+        },
+        "financial": {
+          "state": "OWNER_DECISION",
+          "answer": null,
+          "evidence": []
+        },
+        "ads": {
+          "state": "DRAFT_SOURCE",
+          "answer": "GMA 23.6.0 and UMP 4.0.0 declared; MainActivity consent flow present. Historical AAB inventory must not be copied as current.",
+          "evidence": [
+            {
+              "path": "app/build.gradle.kts",
+              "sha": "acfcc7e3d8511cff838c4df2b21bb47df785acca"
+            },
+            {
+              "path": "gradle/libs.versions.toml",
+              "sha": "acfcc7e3d8511cff838c4df2b21bb47df785acca"
+            },
+            {
+              "path": "app/src/main/java/com/example/MainActivity.kt",
+              "sha": "acfcc7e3d8511cff838c4df2b21bb47df785acca"
+            },
+            {
+              "path": "release-kit/PRIVACY_DATA_SAFETY_DRAFT.md",
+              "sha": "acfcc7e3d8511cff838c4df2b21bb47df785acca"
+            }
+          ]
+        },
+        "app_access": {
+          "state": "NOT_VERIFIED",
+          "answer": null,
+          "evidence": []
+        },
+        "data_safety": {
+          "state": "DRAFT_SOURCE",
+          "answer": "PDF/image SAF, PDFBox and OCR locally, history/bookmarks and export. INTERNET, ads/UMP and Firebase AI/AppCheck dependencies present; actual AI upload/SDK traffic not proven. Backup enabled; exact commercial variant, privacy URL, retention and restore pending.",
+          "evidence": [
+            {
+              "path": "app/src/main/AndroidManifest.xml",
+              "sha": "acfcc7e3d8511cff838c4df2b21bb47df785acca"
+            },
+            {
+              "path": "app/build.gradle.kts",
+              "sha": "acfcc7e3d8511cff838c4df2b21bb47df785acca"
+            },
+            {
+              "path": "gradle/libs.versions.toml",
+              "sha": "acfcc7e3d8511cff838c4df2b21bb47df785acca"
+            },
+            {
+              "path": "release-kit/PRIVACY_DATA_SAFETY_DRAFT.md",
+              "sha": "acfcc7e3d8511cff838c4df2b21bb47df785acca"
+            },
+            {
+              "path": "app/src/main/res/xml/data_extraction_rules.xml",
+              "sha": "acfcc7e3d8511cff838c4df2b21bb47df785acca"
+            }
+          ]
+        },
+        "account_deletion": {
+          "state": "NOT_VERIFIED",
+          "answer": null,
+          "evidence": []
+        },
+        "fgs": {
+          "state": "NOT_VERIFIED",
+          "answer": null,
+          "evidence": []
+        },
+        "permission_disclosures": {
+          "state": "DRAFT_SOURCE",
+          "answer": "Source INTERNET, nonexported FileProvider. Historical QA AAB added AD_ID, AdServices, network state and WorkManager FGS; current final merged manifest pending.",
+          "evidence": [
+            {
+              "path": "app/src/main/AndroidManifest.xml",
+              "sha": "acfcc7e3d8511cff838c4df2b21bb47df785acca"
+            },
+            {
+              "path": "release-kit/PRIVACY_DATA_SAFETY_DRAFT.md",
+              "sha": "acfcc7e3d8511cff838c4df2b21bb47df785acca"
+            }
+          ]
+        },
+        "export_cryptography": {
+          "state": "DRAFT_SOURCE",
+          "answer": "PDFBox StandardProtectionPolicy password protection encryptionKeyLength=128 with no explicit preferAES; exact cipher/revision NOT VERIFIED. SHA-256 in OCR text export is integrity only. Data confidentiality is a real function; legal classification/export reporting NOT VERIFIED.",
+          "evidence": [
+            {
+              "path": "app/src/main/java/com/example/MainActivity.kt",
+              "sha": "acfcc7e3d8511cff838c4df2b21bb47df785acca"
+            },
+            {
+              "path": "app/src/main/java/com/example/PdfOcrTextExport.kt",
+              "sha": "acfcc7e3d8511cff838c4df2b21bb47df785acca"
+            },
+            {
+              "path": "gradle/libs.versions.toml",
+              "sha": "acfcc7e3d8511cff838c4df2b21bb47df785acca"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "repository": "riccardopinato/ParentsAI",
+      "package_id": "com.aistudio.genitoriai.vpxmbq",
+      "source_sha": "838e79191a3a6a35cd23d79c26eafab5dc3b3fa5",
+      "scope": "SOURCE_ONLY",
+      "manifest_path": "app/src/main/AndroidManifest.xml",
+      "declarations": {
+        "target_audience": {
+          "state": "OWNER_DECISION",
+          "answer": null,
+          "evidence": []
+        },
+        "iarc": {
+          "state": "OWNER_DECISION",
+          "answer": null,
+          "evidence": []
+        },
+        "health": {
+          "state": "OWNER_DECISION",
+          "answer": null,
+          "evidence": []
+        },
+        "financial": {
+          "state": "OWNER_DECISION",
+          "answer": null,
+          "evidence": []
+        },
+        "ads": {
+          "state": "DRAFT_SOURCE",
+          "answer": "No Ads/Firebase AI declared currently; network libraries present, not proof of traffic. Final merged dependencies pending.",
+          "evidence": [
+            {
+              "path": "app/build.gradle.kts",
+              "sha": "838e79191a3a6a35cd23d79c26eafab5dc3b3fa5"
+            },
+            {
+              "path": "gradle/libs.versions.toml",
+              "sha": "838e79191a3a6a35cd23d79c26eafab5dc3b3fa5"
+            }
+          ]
+        },
+        "app_access": {
+          "state": "NOT_VERIFIED",
+          "answer": null,
+          "evidence": []
+        },
+        "data_safety": {
+          "state": "DRAFT_SOURCE",
+          "answer": "Sensitive child/profile/growth/photo data, local records and user-selected ZIP sharing; platform backup disabled/excluded. No blanket local-only or encryption promise; final AAB, recipient controls, retention and minor-data privacy review pending.",
+          "evidence": [
+            {
+              "path": "app/src/main/AndroidManifest.xml",
+              "sha": "838e79191a3a6a35cd23d79c26eafab5dc3b3fa5"
+            },
+            {
+              "path": "app/src/main/java/com/example/service/BackupService.kt",
+              "sha": "838e79191a3a6a35cd23d79c26eafab5dc3b3fa5"
+            },
+            {
+              "path": "app/src/main/res/xml/data_extraction_rules.xml",
+              "sha": "838e79191a3a6a35cd23d79c26eafab5dc3b3fa5"
+            },
+            {
+              "path": "release-kit/DATA_SAFETY_SOURCE_MATRIX.md",
+              "sha": "838e79191a3a6a35cd23d79c26eafab5dc3b3fa5"
+            }
+          ]
+        },
+        "account_deletion": {
+          "state": "NOT_VERIFIED",
+          "answer": null,
+          "evidence": []
+        },
+        "fgs": {
+          "state": "NOT_VERIFIED",
+          "answer": null,
+          "evidence": []
+        },
+        "permission_disclosures": {
+          "state": "DRAFT_SOURCE",
+          "answer": "Source explicitly removes INTERNET, CAMERA and broad storage/media permissions via manifest merger directives. FileProvider nonexported with temporary URI grants and picker. Historical dossier permission rows stale; exact final merged artifact pending.",
+          "evidence": [
+            {
+              "path": "app/src/main/AndroidManifest.xml",
+              "sha": "838e79191a3a6a35cd23d79c26eafab5dc3b3fa5"
+            },
+            {
+              "path": "app/src/main/java/com/example/ui/SettingsScreen.kt",
+              "sha": "838e79191a3a6a35cd23d79c26eafab5dc3b3fa5"
+            },
+            {
+              "path": "release-kit/DATA_SAFETY_SOURCE_MATRIX.md",
+              "sha": "838e79191a3a6a35cd23d79c26eafab5dc3b3fa5"
+            }
+          ]
+        },
+        "export_cryptography": {
+          "state": "DRAFT_SOURCE",
+          "answer": "BackupService writes ordinary ZIP containing potentially sensitive profile/logs/routines/growth/photo entries; no app-level ZIP password/encryption implemented in this path. Android storage protections and external recipient handling separate; no claim of end-to-end encryption or legal export classification.",
+          "evidence": [
+            {
+              "path": "app/src/main/java/com/example/service/BackupService.kt",
+              "sha": "838e79191a3a6a35cd23d79c26eafab5dc3b3fa5"
+            },
+            {
+              "path": "app/src/main/AndroidManifest.xml",
+              "sha": "838e79191a3a6a35cd23d79c26eafab5dc3b3fa5"
+            },
+            {
+              "path": "app/build.gradle.kts",
+              "sha": "838e79191a3a6a35cd23d79c26eafab5dc3b3fa5"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "repository": "riccardopinato/FrameLab-Google-AI-Studio",
+      "package_id": "com.framelab.framelab",
+      "source_sha": "f4914042821b35b478feb622f6cc6387140366b3",
+      "scope": "SOURCE_ONLY",
+      "manifest_path": "android/app/src/main/AndroidManifest.xml",
+      "declarations": {
+        "target_audience": {
+          "state": "OWNER_DECISION",
+          "answer": null,
+          "evidence": []
+        },
+        "iarc": {
+          "state": "OWNER_DECISION",
+          "answer": null,
+          "evidence": []
+        },
+        "health": {
+          "state": "OWNER_DECISION",
+          "answer": null,
+          "evidence": []
+        },
+        "financial": {
+          "state": "OWNER_DECISION",
+          "answer": null,
+          "evidence": []
+        },
+        "ads": {
+          "state": "DRAFT_SOURCE",
+          "answer": "No direct ads/billing declarations in inspected source; final commercial variant pending.",
+          "evidence": [
+            {
+              "path": "android/app/build.gradle.kts",
+              "sha": "f4914042821b35b478feb622f6cc6387140366b3"
+            },
+            {
+              "path": "release-kit/manifest.json",
+              "sha": "f4914042821b35b478feb622f6cc6387140366b3"
+            }
+          ]
+        },
+        "app_access": {
+          "state": "NOT_VERIFIED",
+          "answer": null,
+          "evidence": []
+        },
+        "data_safety": {
+          "state": "DRAFT_SOURCE",
+          "answer": "User profile/preferences (level/attrezzatura, language, goals), local Drift/SQLite app documents, content notes, saved items/collections/progress; no direct ads, billing, account or network SDK in pubspec. No direct app network flow in cited MVP source; no photo upload/account/AI service declared. Lockfile crypto 3.0.7 transitive; neither evidence of encrypted DB nor proof of absence of network/telemetry. Main manifest omits allowBackup, fullBackupContent, dataExtractionRules: OS defaults/transfer possible. Existing DATA_SAFETY_SOURCE_MATRIX exact older QA confirms same; do not disable backup without migration/recovery. Final variant review pending.",
+          "evidence": [
+            {
+              "path": "android/app/src/main/AndroidManifest.xml",
+              "sha": "f4914042821b35b478feb622f6cc6387140366b3"
+            },
+            {
+              "path": "release-kit/DATA_SAFETY_SOURCE_MATRIX.md",
+              "sha": "f4914042821b35b478feb622f6cc6387140366b3"
+            },
+            {
+              "path": "release-kit/manifest.json",
+              "sha": "f4914042821b35b478feb622f6cc6387140366b3"
+            }
+          ]
+        },
+        "account_deletion": {
+          "state": "NOT_VERIFIED",
+          "answer": null,
+          "evidence": []
+        },
+        "fgs": {
+          "state": "NOT_VERIFIED",
+          "answer": null,
+          "evidence": []
+        },
+        "permission_disclosures": {
+          "state": "DRAFT_SOURCE",
+          "answer": "Main manifest has no declared uses-permission. Debug/profile manifests separate; verify merged release. ACTION_PROCESS_TEXT query not a permission. Final commercial merged manifest/SDK/traffic; disclose backup default and local file encryption not verified; owner editorial rights/provenance; privacy draft HTML explicitly noindex, no live URL/in-app link.",
+          "evidence": [
+            {
+              "path": "android/app/src/main/AndroidManifest.xml",
+              "sha": "f4914042821b35b478feb622f6cc6387140366b3"
+            },
+            {
+              "path": "release-kit/DATA_SAFETY_SOURCE_MATRIX.md",
+              "sha": "f4914042821b35b478feb622f6cc6387140366b3"
+            }
+          ]
+        },
+        "export_cryptography": {
+          "state": "DRAFT_SOURCE",
+          "answer": "Transitive Dart crypto 3.0.7 is present, not proof of data encryption. Local Drift/SQLite storage; final dependency use and legal export classification NOT VERIFIED.",
+          "evidence": [
+            {
+              "path": "android/app/build.gradle.kts",
+              "sha": "f4914042821b35b478feb622f6cc6387140366b3"
+            },
+            {
+              "path": "android/app/src/main/AndroidManifest.xml",
+              "sha": "f4914042821b35b478feb622f6cc6387140366b3"
+            },
+            {
+              "path": "pubspec.lock",
+              "sha": "f4914042821b35b478feb622f6cc6387140366b3"
+            },
+            {
+              "path": "lib/core/database/app_database.dart",
+              "sha": "f4914042821b35b478feb622f6cc6387140366b3"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "repository": "riccardopinato/TrailPath",
+      "package_id": "com.riccardopinato.trail_path",
+      "source_sha": "a1b16ecb86b3a17ce1dd7cf755c7f25398cacaa9",
+      "scope": "SOURCE_ONLY",
+      "manifest_path": "android/app/src/main/AndroidManifest.xml",
+      "declarations": {
+        "target_audience": {
+          "state": "OWNER_DECISION",
+          "answer": null,
+          "evidence": []
+        },
+        "iarc": {
+          "state": "OWNER_DECISION",
+          "answer": null,
+          "evidence": []
+        },
+        "health": {
+          "state": "OWNER_DECISION",
+          "answer": null,
+          "evidence": []
+        },
+        "financial": {
+          "state": "OWNER_DECISION",
+          "answer": null,
+          "evidence": []
+        },
+        "ads": {
+          "state": "DRAFT_SOURCE",
+          "answer": "No direct ads/billing declarations in inspected source; final commercial variant pending.",
+          "evidence": [
+            {
+              "path": "android/app/build.gradle.kts",
+              "sha": "a1b16ecb86b3a17ce1dd7cf755c7f25398cacaa9"
+            },
+            {
+              "path": "release-kit/manifest.json",
+              "sha": "a1b16ecb86b3a17ce1dd7cf755c7f25398cacaa9"
+            }
+          ]
+        },
+        "app_access": {
+          "state": "NOT_VERIFIED",
+          "answer": null,
+          "evidence": []
+        },
+        "data_safety": {
+          "state": "DRAFT_SOURCE",
+          "answer": "Precise/approximate GPS user-invoked, routes/tracks/activity/Back to Car, offline readiness/settings; local Drift. User share GPX/current-position text via platform share sheet. OpenFreeMap tiles, Nominatim query and language, OSM routing https://routing.openstreetmap.de waypoints, Open-Meteo HTTPS api.open-meteo.com/v1/elevation sampled coordinates; provider request/connection data incl possible IP/retention. No account IDs added per docs; no ads/billing/account direct deps. Provider commercial use/rate/attribution/privacy must verify. Manifest allowBackup=false, fullBackupContent=false, data extraction rules exclude root/file/db/sharedpref/external cloud and D2D. usesCleartextTraffic=false; encryption at rest not established. Source HTTPS endpoint proof not universal traffic certification. Final variant review pending.",
+          "evidence": [
+            {
+              "path": "android/app/src/main/AndroidManifest.xml",
+              "sha": "a1b16ecb86b3a17ce1dd7cf755c7f25398cacaa9"
+            },
+            {
+              "path": "docs/PLAY_DATA_SAFETY_INPUTS.md",
+              "sha": "a1b16ecb86b3a17ce1dd7cf755c7f25398cacaa9"
+            },
+            {
+              "path": "release-kit/manifest.json",
+              "sha": "a1b16ecb86b3a17ce1dd7cf755c7f25398cacaa9"
+            }
+          ]
+        },
+        "account_deletion": {
+          "state": "NOT_VERIFIED",
+          "answer": null,
+          "evidence": []
+        },
+        "fgs": {
+          "state": "DRAFT_SOURCE",
+          "answer": "Main INTERNET, ACCESS_FINE_LOCATION/COARSE_LOCATION, FOREGROUND_SERVICE/LOCATION, WAKE_LOCK, POST_NOTIFICATIONS. No explicit ACCESS_BACKGROUND_LOCATION; actual merged service/type verify. Device demo and final manifest pending.",
+          "evidence": [
+            {
+              "path": "android/app/src/main/AndroidManifest.xml",
+              "sha": "a1b16ecb86b3a17ce1dd7cf755c7f25398cacaa9"
+            },
+            {
+              "path": "docs/PLAY_DATA_SAFETY_INPUTS.md",
+              "sha": "a1b16ecb86b3a17ce1dd7cf755c7f25398cacaa9"
+            }
+          ]
+        },
+        "permission_disclosures": {
+          "state": "DRAFT_SOURCE",
+          "answer": "Main INTERNET, ACCESS_FINE_LOCATION/COARSE_LOCATION, FOREGROUND_SERVICE/LOCATION, WAKE_LOCK, POST_NOTIFICATIONS. No explicit ACCESS_BACKGROUND_LOCATION; actual merged service/type verify. FGS type, start/stop/notification/denial/revoke and actual precise/approximate/background GPS on Redmi+other OEM; no guarantee screen-off reliability.",
+          "evidence": [
+            {
+              "path": "android/app/src/main/AndroidManifest.xml",
+              "sha": "a1b16ecb86b3a17ce1dd7cf755c7f25398cacaa9"
+            },
+            {
+              "path": "docs/PLAY_DATA_SAFETY_INPUTS.md",
+              "sha": "a1b16ecb86b3a17ce1dd7cf755c7f25398cacaa9"
+            }
+          ]
+        },
+        "export_cryptography": {
+          "state": "DRAFT_SOURCE",
+          "answer": "HTTPS provider requests (routing/search/elevation/maps), cleartext disabled, app-level at-rest encryption not established. Actual final traffic and library crypto scope, legal export classification NOT VERIFIED.",
+          "evidence": [
+            {
+              "path": "android/app/build.gradle.kts",
+              "sha": "a1b16ecb86b3a17ce1dd7cf755c7f25398cacaa9"
+            },
+            {
+              "path": "android/app/src/main/AndroidManifest.xml",
+              "sha": "a1b16ecb86b3a17ce1dd7cf755c7f25398cacaa9"
+            },
+            {
+              "path": "lib/infrastructure/elevation/open_meteo_elevation_engine.dart",
+              "sha": "a1b16ecb86b3a17ce1dd7cf755c7f25398cacaa9"
+            },
+            {
+              "path": "lib/infrastructure/routing/openstreetmap_routing_engine.dart",
+              "sha": "a1b16ecb86b3a17ce1dd7cf755c7f25398cacaa9"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "repository": "riccardopinato/GalleryDrift",
+      "package_id": "com.riccardopinato.gallerydrift",
+      "source_sha": "c508fa032aee44cfef28bc81d127d79d1e8237b5",
+      "scope": "SOURCE_ONLY",
+      "manifest_path": "scripts/patch_android.py",
+      "declarations": {
+        "target_audience": {
+          "state": "OWNER_DECISION",
+          "answer": null,
+          "evidence": []
+        },
+        "iarc": {
+          "state": "OWNER_DECISION",
+          "answer": null,
+          "evidence": []
+        },
+        "health": {
+          "state": "OWNER_DECISION",
+          "answer": null,
+          "evidence": []
+        },
+        "financial": {
+          "state": "OWNER_DECISION",
+          "answer": null,
+          "evidence": []
+        },
+        "ads": {
+          "state": "DRAFT_SOURCE",
+          "answer": "No direct Ads/Billing declared. ML Kit labeling may add SDK diagnostics; final SDK inventory/traffic pending.",
+          "evidence": [
+            {
+              "path": "pubspec.yaml",
+              "sha": "c508fa032aee44cfef28bc81d127d79d1e8237b5"
+            },
+            {
+              "path": "release-kit/manifest.json",
+              "sha": "c508fa032aee44cfef28bc81d127d79d1e8237b5"
+            }
+          ]
+        },
+        "app_access": {
+          "state": "NOT_VERIFIED",
+          "answer": null,
+          "evidence": []
+        },
+        "data_safety": {
+          "state": "DRAFT_SOURCE",
+          "answer": "Selected permitted photos/albums, thumbnails/cache, identifiers, favorites/prefs, local derived labels/index and transient JPEG input; visual_index writes JSON and cleans temp; metadata/EXIF privacy and one-photo trash explicit. Not claim permanent delete/restore (HOLD #12), no accounts/ads/billing direct deps. ML Kit image labeling dependency direct 0.15.0, local InputImage/labeler; existing matrix documents technical diagnostics/usage/install identifiers and transport/SDK components. Cannot claim zero data or no network from local photo labeling; verify provider SDK disclosure/actual traffic. App states no photo upload, not proven on latest AAB. Patch does not set backup or encryption; historical merged manifest defaults no explicit rules; local JSON/shared preferences and cache do not establish encryption at rest. Final variant review pending.",
+          "evidence": [
+            {
+              "path": "scripts/patch_android.py",
+              "sha": "c508fa032aee44cfef28bc81d127d79d1e8237b5"
+            },
+            {
+              "path": "release-kit/PLAY_PREPARATION.md",
+              "sha": "c508fa032aee44cfef28bc81d127d79d1e8237b5"
+            },
+            {
+              "path": "release-kit/manifest.json",
+              "sha": "c508fa032aee44cfef28bc81d127d79d1e8237b5"
+            }
+          ]
+        },
+        "account_deletion": {
+          "state": "NOT_VERIFIED",
+          "answer": null,
+          "evidence": []
+        },
+        "fgs": {
+          "state": "NOT_VERIFIED",
+          "answer": null,
+          "evidence": []
+        },
+        "permission_disclosures": {
+          "state": "DRAFT_SOURCE",
+          "answer": "No committed Android manifest; pipeline flutter create + scripts/patch_android.py injects READ_MEDIA_IMAGES, READ_MEDIA_VISUAL_USER_SELECTED, READ_EXTERNAL_STORAGE max32; no manage external storage in patch. Historical compiled QA also INTERNET, WAKE_LOCK, C2DM, DataTransport and Google providers; final merged release must verify. Play photo/video permission declaration: recurring selected album need, full/partial/denied/revoked/return, no stale cached photo/label; actual release SDK/diagnostics and retention/delete index.",
+          "evidence": [
+            {
+              "path": "scripts/patch_android.py",
+              "sha": "c508fa032aee44cfef28bc81d127d79d1e8237b5"
+            },
+            {
+              "path": "release-kit/PLAY_PREPARATION.md",
+              "sha": "c508fa032aee44cfef28bc81d127d79d1e8237b5"
+            }
+          ]
+        },
+        "export_cryptography": {
+          "state": "DRAFT_SOURCE",
+          "answer": "Local image labeling and JSON/preferences are not proof of encryption; ML Kit transitive SDK/network crypto inventory not verified. Legal export classification NOT VERIFIED.",
+          "evidence": [
+            {
+              "path": "pubspec.yaml",
+              "sha": "c508fa032aee44cfef28bc81d127d79d1e8237b5"
+            },
+            {
+              "path": "scripts/patch_android.py",
+              "sha": "c508fa032aee44cfef28bc81d127d79d1e8237b5"
+            },
+            {
+              "path": "lib/search/visual_index.dart",
+              "sha": "c508fa032aee44cfef28bc81d127d79d1e8237b5"
+            }
+          ]
+        }
+      },
+      "hold": "Accesso media parziale, cestino e inventario ML Kit; NO-GO"
+    },
+    {
+      "repository": "riccardopinato/FocuSense",
+      "package_id": "com.utilitylab.focussense",
+      "source_sha": "c5a8896d07447b62b9ec13a47bc86e50aa8e68cf",
+      "scope": "SOURCE_ONLY",
+      "manifest_path": "app/src/main/AndroidManifest.xml",
+      "declarations": {
+        "target_audience": {
+          "state": "OWNER_DECISION",
+          "answer": null,
+          "evidence": []
+        },
+        "iarc": {
+          "state": "OWNER_DECISION",
+          "answer": null,
+          "evidence": []
+        },
+        "health": {
+          "state": "OWNER_DECISION",
+          "answer": null,
+          "evidence": []
+        },
+        "financial": {
+          "state": "OWNER_DECISION",
+          "answer": null,
+          "evidence": []
+        },
+        "ads": {
+          "state": "DRAFT_SOURCE",
+          "answer": "AdMob25.5.0, UMP4.0.0, Billing9.1.0; runtime consent/production variant pending.",
+          "evidence": [
+            {
+              "path": "app/build.gradle.kts",
+              "sha": "c5a8896d07447b62b9ec13a47bc86e50aa8e68cf"
+            },
+            {
+              "path": "release-kit/manifest.json",
+              "sha": "c5a8896d07447b62b9ec13a47bc86e50aa8e68cf"
+            }
+          ]
+        },
+        "app_access": {
+          "state": "NOT_VERIFIED",
+          "answer": null,
+          "evidence": []
+        },
+        "data_safety": {
+          "state": "DRAFT_SOURCE",
+          "answer": "AudioRecord reads transient PCM into buffer computes numeric RMS/dBFS; source no audio storage path inspected; numeric noise/light/motion/ratings, time/sessions/notes/tags, Room/DataStore. User profile fields Google unique ID/email/name/photo URI in DataStore; visible sign-in/sign-out UI. Current string is placeholder and manager rejects REPLACE_WITH; cannot claim actual Google account active or remove code from scope. Google credentials/Google ID SDK, AdMob25.5.0/UMP4.0.0/Play Billing9.1.0 direct deps, monetization manager actively connects billing, refresh consent and fail-closed ads config; no ads in focus. Distinguish debug/test vs production, SDK IDs/diagnostics, consent, purchase/restore, account state. accounts=false preliminary is not sufficient with credential code and prior profile persistence. allowBackup=true and both rules include database, sharedpref and file datastore/ in cloud and D2D; includes profile preferences if present. No source evidence of SQLCipher/encrypted DataStore, do not claim at-rest encryption or no external transfer. Source crypto and TLS actual not established; SDK documentation + traffic required. Final variant review pending.",
+          "evidence": [
+            {
+              "path": "app/src/main/AndroidManifest.xml",
+              "sha": "c5a8896d07447b62b9ec13a47bc86e50aa8e68cf"
+            },
+            {
+              "path": "release-kit/DATA_SAFETY_SOURCE_MATRIX.md",
+              "sha": "c5a8896d07447b62b9ec13a47bc86e50aa8e68cf"
+            },
+            {
+              "path": "release-kit/manifest.json",
+              "sha": "c5a8896d07447b62b9ec13a47bc86e50aa8e68cf"
+            }
+          ]
+        },
+        "account_deletion": {
+          "state": "DRAFT_SOURCE",
+          "answer": "Google credential implementation and optional profile persistence exist; placeholder prevents active sign-in in examined configuration. Reconcile accounts=false draft, user data deletion and backup behavior before Console declaration.",
+          "evidence": [
+            {
+              "path": "app/src/main/java/com/utilitylab/focussense/auth/GoogleAccountManager.kt",
+              "sha": "c5a8896d07447b62b9ec13a47bc86e50aa8e68cf"
+            },
+            {
+              "path": "app/src/main/java/com/utilitylab/focussense/data/UserPreferences.kt",
+              "sha": "c5a8896d07447b62b9ec13a47bc86e50aa8e68cf"
+            },
+            {
+              "path": "release-kit/manifest.json",
+              "sha": "c5a8896d07447b62b9ec13a47bc86e50aa8e68cf"
+            }
+          ]
+        },
+        "fgs": {
+          "state": "DRAFT_SOURCE",
+          "answer": "INTERNET, RECORD_AUDIO, POST_NOTIFICATIONS, FGS/MICROPHONE, WAKE_LOCK, VIBRATE; app service .FocusSessionService nonexported, microphone FGS, optional hardware. Device demo and final manifest pending.",
+          "evidence": [
+            {
+              "path": "app/src/main/AndroidManifest.xml",
+              "sha": "c5a8896d07447b62b9ec13a47bc86e50aa8e68cf"
+            },
+            {
+              "path": "release-kit/DATA_SAFETY_SOURCE_MATRIX.md",
+              "sha": "c5a8896d07447b62b9ec13a47bc86e50aa8e68cf"
+            }
+          ]
+        },
+        "permission_disclosures": {
+          "state": "DRAFT_SOURCE",
+          "answer": "INTERNET, RECORD_AUDIO, POST_NOTIFICATIONS, FGS/MICROPHONE, WAKE_LOCK, VIBRATE; app service .FocusSessionService nonexported, microphone FGS, optional hardware. P0 legal factual reconciliation: no audio recording stored ≠ no data collection; account placeholder disabled but implementation/persisted profile/backup, resolve account deletion and support scope before completing Data Safety. Monetization identifiers, UMP geography/revocation, purchase/restore, target/merged native permission and SDK evidence.",
+          "evidence": [
+            {
+              "path": "app/src/main/AndroidManifest.xml",
+              "sha": "c5a8896d07447b62b9ec13a47bc86e50aa8e68cf"
+            },
+            {
+              "path": "release-kit/DATA_SAFETY_SOURCE_MATRIX.md",
+              "sha": "c5a8896d07447b62b9ec13a47bc86e50aa8e68cf"
+            }
+          ]
+        },
+        "export_cryptography": {
+          "state": "DRAFT_SOURCE",
+          "answer": "No evidence of app-level database/DataStore encryption; platform/network SDK cryptography not established from source. Legal export classification NOT VERIFIED.",
+          "evidence": [
+            {
+              "path": "app/build.gradle.kts",
+              "sha": "c5a8896d07447b62b9ec13a47bc86e50aa8e68cf"
+            },
+            {
+              "path": "app/src/main/AndroidManifest.xml",
+              "sha": "c5a8896d07447b62b9ec13a47bc86e50aa8e68cf"
+            },
+            {
+              "path": "app/src/main/java/com/utilitylab/focussense/data/local/AppDatabase.kt",
+              "sha": "c5a8896d07447b62b9ec13a47bc86e50aa8e68cf"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
