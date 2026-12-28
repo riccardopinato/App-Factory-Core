@@ -1,4 +1,4 @@
-"""Fail-closed tests for the nine staging drafts and inert preview generator."""
+"""Fail-closed tests for the eleven staging drafts and inert preview generator."""
 import json
 from pathlib import Path
 import subprocess
@@ -26,9 +26,10 @@ class LegalPortalTests(unittest.TestCase):
             cmd += ["--catalog", str(self.copy)]
         return subprocess.run(cmd, capture_output=True, text=True, check=False)
 
-    def test_exact_nine_drafts_check(self):
+    def test_exact_eleven_drafts_check(self):
         response = self.run_build("--check")
         self.assertEqual(response.returncode, 0, response.stderr)
+        self.assertIn("eleven source-scoped drafts", response.stdout)
         self.assertIn("PUBLICATION BLOCKED", response.stdout)
 
     def test_preview_explicit_and_noindex(self):
@@ -36,7 +37,7 @@ class LegalPortalTests(unittest.TestCase):
         response = self.run_build("--preview", "--out", str(output))
         self.assertEqual(response.returncode, 0, response.stderr)
         pages = list(output.glob("*.html"))
-        self.assertEqual(len(pages), 10)
+        self.assertEqual(len(pages), 12)
         for page in pages:
             txt = page.read_text(encoding="utf-8")
             self.assertIn("noindex,nofollow,noarchive", txt)
@@ -95,6 +96,50 @@ class LegalPortalTests(unittest.TestCase):
                     self.assertIn("com.framelab.framelab", rendered)
                     self.assertIn("3d671dc00a9662e454c31e05592a18464280a88e", rendered)
                 self.assertIn("noindex,nofollow,noarchive", rendered)
+                self.data["apps"] = [row for row in original if row["slug"] != slug]
+                self.assertEqual(self.run_build("--check", modified=True).returncode, 2)
+        self.data["apps"] = original
+
+    def test_second_wave_candidates_are_source_scoped_and_required(self):
+        expected = {
+            "cooking-anime": (
+                "riccardopinato/CookingAnime", "com.riccardopinato.animekitchen",
+                "b8390d03e7882121b2932cddcb59aa02d38c69e6",
+                "release-kit/privacy-policy-draft.md",
+                ("162 ricette", "SharedPreferences", "#107", "#44", "Google Fonts")),
+            "world-days": (
+                "riccardopinato/World-Days", "com.riccardopinato.world_days",
+                "b6415f8b525c499841f9580a1d66787fdd465e1f",
+                "docs/DATA_SAFETY_INPUTS.md",
+                ("POST_NOTIFICATIONS", "RECEIVE_BOOT_COMPLETED", "OWNER_RELEASE_HOLD",
+                 "world_days_remove_ads_lifetime", "Google Mobile Ads", "UMP",
+                 "Google Play Billing")),
+        }
+        original = self.data["apps"][:]
+        out = self.root / "second-wave-preview"
+        self.assertEqual(self.run_build("--preview", "--out", str(out)).returncode, 0)
+        index = (out / "index.html").read_text(encoding="utf-8")
+        self.assertIn("Undici bozze", index)
+        for slug, (repository, package_id, commit, source, markers) in expected.items():
+            with self.subTest(slug=slug):
+                matches = [app for app in original if app["slug"] == slug]
+                self.assertEqual(len(matches), 1)
+                app = matches[0]
+                self.assertEqual((app["repository"], app["package_id"], app["commit"],
+                                  app["source"]), (repository, package_id, commit, source))
+                self.assertEqual(app["state"], "DRAFT_NOT_PUBLISHABLE")
+                for field in ("legal_operator", "privacy_contact", "effective_date",
+                              "review_reference", "publication_url"):
+                    self.assertIsNone(app[field])
+                rendered = (out / f"{slug}.html").read_text(encoding="utf-8")
+                self.assertIn(package_id, rendered)
+                self.assertIn(f"https://github.com/{repository}/blob/{commit}/{source}",
+                              rendered)
+                self.assertIn("noindex,nofollow,noarchive", rendered)
+                self.assertIn("BOZZA INTERNA", rendered)
+                self.assertIn(f'href="{slug}.html"', index)
+                for marker in markers:
+                    self.assertIn(marker, rendered)
                 self.data["apps"] = [row for row in original if row["slug"] != slug]
                 self.assertEqual(self.run_build("--check", modified=True).returncode, 2)
         self.data["apps"] = original
