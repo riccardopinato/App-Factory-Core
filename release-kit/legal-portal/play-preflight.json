@@ -332,7 +332,7 @@
     {
       "repository": "riccardopinato/Send-to-pc",
       "package_id": "com.riccardopinato.inviaalpc",
-      "source_sha": "9444f9d84d42d38387bbc8b6b40541a47663e8c8",
+      "source_sha": "d1522cdbb3504b2afa834c93ada9b540fa82353c",
       "scope": "SOURCE_ONLY",
       "manifest_path": "app/src/main/AndroidManifest.xml",
       "declarations": {
@@ -362,15 +362,15 @@
           "evidence": [
             {
               "path": "app/build.gradle.kts",
-              "sha": "9444f9d84d42d38387bbc8b6b40541a47663e8c8"
+              "sha": "d1522cdbb3504b2afa834c93ada9b540fa82353c"
             },
             {
               "path": "store/DATA_SAFETY.md",
-              "sha": "9444f9d84d42d38387bbc8b6b40541a47663e8c8"
+              "sha": "d1522cdbb3504b2afa834c93ada9b540fa82353c"
             },
             {
               "path": "store/PLAY_CONSOLE.md",
-              "sha": "9444f9d84d42d38387bbc8b6b40541a47663e8c8"
+              "sha": "d1522cdbb3504b2afa834c93ada9b540fa82353c"
             }
           ]
         },
@@ -380,29 +380,37 @@
           "evidence": [
             {
               "path": "app/src/main/AndroidManifest.xml",
-              "sha": "9444f9d84d42d38387bbc8b6b40541a47663e8c8"
+              "sha": "d1522cdbb3504b2afa834c93ada9b540fa82353c"
             },
             {
               "path": "store/DATA_SAFETY.md",
-              "sha": "9444f9d84d42d38387bbc8b6b40541a47663e8c8"
+              "sha": "d1522cdbb3504b2afa834c93ada9b540fa82353c"
             }
           ]
         },
         "data_safety": {
           "state": "DRAFT_SOURCE",
-          "answer": "File/text/photo/link transfers on LAN TLS; ads and consent are separate SDK flows. Backup disabled in source. Verify signed Store AAB, traffic, consent and policy; don't infer no collection.",
+          "answer": "File/text/photo/link transfers on LAN TLS; ads and consent are separate SDK flows. Backup disabled in source. Verify signed Store AAB, traffic, consent and policy; don't infer no collection. Local resume checkpoint stores upload ID, filename/MIME, size/offset, local MediaStore URI, hashes when available, state and timestamps. #90 durably records the publication attempt and final-chunk SHA-256 before publication; final-chunk checking is not full-file verification. Ordinary checkpoint cleanup threshold is 24 hours; ambiguous pending and unknown provider states may remain beyond it. Published files are not removed by checkpoint cleanup or late cancellation. No new external SDK or permission; verify local retention, cancel/resume and the Redmi/Windows flow physically on the signed Store candidate.",
           "evidence": [
             {
               "path": "app/src/main/AndroidManifest.xml",
-              "sha": "9444f9d84d42d38387bbc8b6b40541a47663e8c8"
+              "sha": "d1522cdbb3504b2afa834c93ada9b540fa82353c"
             },
             {
               "path": "app/build.gradle.kts",
-              "sha": "9444f9d84d42d38387bbc8b6b40541a47663e8c8"
+              "sha": "d1522cdbb3504b2afa834c93ada9b540fa82353c"
             },
             {
               "path": "store/DATA_SAFETY.md",
-              "sha": "9444f9d84d42d38387bbc8b6b40541a47663e8c8"
+              "sha": "d1522cdbb3504b2afa834c93ada9b540fa82353c"
+            },
+            {
+              "path": "app/src/main/java/com/riccardopinato/inviaalpc/transfer/ResumableUploadStore.kt",
+              "sha": "d1522cdbb3504b2afa834c93ada9b540fa82353c"
+            },
+            {
+              "path": "app/src/main/java/com/riccardopinato/inviaalpc/transfer/ReceivedFileStore.kt",
+              "sha": "d1522cdbb3504b2afa834c93ada9b540fa82353c"
             }
           ]
         },
@@ -412,11 +420,11 @@
           "evidence": [
             {
               "path": "release-kit/manifest.json",
-              "sha": "9444f9d84d42d38387bbc8b6b40541a47663e8c8"
+              "sha": "d1522cdbb3504b2afa834c93ada9b540fa82353c"
             },
             {
               "path": "store/DATA_SAFETY.md",
-              "sha": "9444f9d84d42d38387bbc8b6b40541a47663e8c8"
+              "sha": "d1522cdbb3504b2afa834c93ada9b540fa82353c"
             }
           ]
         },
@@ -426,11 +434,11 @@
           "evidence": [
             {
               "path": "app/src/main/AndroidManifest.xml",
-              "sha": "9444f9d84d42d38387bbc8b6b40541a47663e8c8"
+              "sha": "d1522cdbb3504b2afa834c93ada9b540fa82353c"
             },
             {
               "path": "store/PLAY_CONSOLE.md",
-              "sha": "9444f9d84d42d38387bbc8b6b40541a47663e8c8"
+              "sha": "d1522cdbb3504b2afa834c93ada9b540fa82353c"
             }
           ]
         },
@@ -440,11 +448,11 @@
           "evidence": [
             {
               "path": "app/src/main/AndroidManifest.xml",
-              "sha": "9444f9d84d42d38387bbc8b6b40541a47663e8c8"
+              "sha": "d1522cdbb3504b2afa834c93ada9b540fa82353c"
             },
             {
               "path": "store/DATA_SAFETY.md",
-              "sha": "9444f9d84d42d38387bbc8b6b40541a47663e8c8"
+              "sha": "d1522cdbb3504b2afa834c93ada9b540fa82353c"
             }
           ]
         },
@@ -454,15 +462,15 @@
           "evidence": [
             {
               "path": "app/src/main/java/com/riccardopinato/inviaalpc/transfer/LocalTlsIdentity.kt",
-              "sha": "9444f9d84d42d38387bbc8b6b40541a47663e8c8"
+              "sha": "d1522cdbb3504b2afa834c93ada9b540fa82353c"
             },
             {
               "path": "TLS-TRANSPORT.md",
-              "sha": "9444f9d84d42d38387bbc8b6b40541a47663e8c8"
+              "sha": "d1522cdbb3504b2afa834c93ada9b540fa82353c"
             },
             {
               "path": "store/DATA_SAFETY.md",
-              "sha": "9444f9d84d42d38387bbc8b6b40541a47663e8c8"
+              "sha": "d1522cdbb3504b2afa834c93ada9b540fa82353c"
             }
           ]
         }
