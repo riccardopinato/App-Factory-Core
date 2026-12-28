@@ -2,6 +2,8 @@
 
 **Status:** PREPARED / DRAFT_NOT_PUBLISHABLE — non è un'informativa privacy pubblicata e non sostituisce le policy specifiche già esistenti.
 
+Questo stato riguarda esclusivamente la Fase 1. Le due informative effettivamente pubblicate nella Fase 2 sono documentate nella [prima pubblicazione legale osservata](phase2/README.md#prima-pubblicazione-legale-osservata--28-dicembre-2026); il catalogo Fase 1 e le altre bozze non cambiano stato.
+
 Contratto centrale: `release-kit/v1/`; fonte Factory: `CURRENT.yaml`. Baseline iniziale di preparazione: `b2ccbf651e27dcd27055e1bde00853df1e972a10`. Estensione delle bozze del 24/12/2026: baseline `d6b081c3ba374a580bd25248e6e9efe72f5a318f`, mantenendo le fonti storiche delle sei schede già presenti.
 
 ## Contenuto
