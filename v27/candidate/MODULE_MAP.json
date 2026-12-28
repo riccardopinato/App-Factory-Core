@@ -1496,12 +1496,12 @@
   "living_fallback": {
     "mode": "SYNCHRONIZED_GENERATED",
     "path": "v27/candidate/MASTER_FULL_FALLBACK_GENERATED.txt",
-    "git_blob_sha": "e1dec7a66d77a2873f8dcfa78fe80bc22137c660",
+    "git_blob_sha": "cd071f97a2b7c4a351ce8bb944f5e7623cde988e",
     "generator": "scripts/build_v27_fallback.py",
     "rule": "Regenerate from core, modules and policy updates in the same PR; disclose FALLBACK_BASELINE_USED."
   },
   "integrity_blob_sha": {
-    "core": "b6c2ce4013e24af5d2a717810c9c62e64dcf754c",
+    "core": "8da98a19b7f96344275a01e4aa25f411b12be32e",
     "authority-execution": "304ceb334e4e9419d6d1ba9460749c9aa37cc449",
     "foundation-reuse": "a97308a1e1d3cc979be0d4789fb5c41d8bf82f8b",
     "data-offline": "7ccd33ec533ce525c02e368accfedb75a1e72ea3",
