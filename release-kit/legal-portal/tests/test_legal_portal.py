@@ -69,7 +69,7 @@ class LegalPortalTests(unittest.TestCase):
             "tabletop-motion-alarm": ("riccardopinato/Tabletop-Motion-Alarm",
                 "com.riccardopinato.tabletopalarm", "release-kit/PRIVACY_POLICY_DRAFT.md"),
             "framelab": ("riccardopinato/FrameLab-Google-AI-Studio",
-                "com.framelab.framelab", "release-kit/DATA_SAFETY_SOURCE_MATRIX.md"),
+                "com.riccardopinato.framelab", "release-kit/DATA_SAFETY_SOURCE_MATRIX.md"),
             "gallerydrift": ("riccardopinato/GalleryDrift",
                 "com.riccardopinato.gallerydrift", "README.md"),
         }
@@ -90,6 +90,10 @@ class LegalPortalTests(unittest.TestCase):
                 rendered = (out / f"{slug}.html").read_text(encoding="utf-8")
                 self.assertIn(package_id, rendered)
                 self.assertIn(app["commit"], rendered)
+                if slug == "framelab":
+                    # Retain the distinct historical QA identity without promoting it.
+                    self.assertIn("com.framelab.framelab", rendered)
+                    self.assertIn("3d671dc00a9662e454c31e05592a18464280a88e", rendered)
                 self.assertIn("noindex,nofollow,noarchive", rendered)
                 self.data["apps"] = [row for row in original if row["slug"] != slug]
                 self.assertEqual(self.run_build("--check", modified=True).returncode, 2)
