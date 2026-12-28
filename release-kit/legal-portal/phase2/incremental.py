@@ -23,6 +23,8 @@ Invalid = LEGACY["Invalid"]
 Blocked = LEGACY["Blocked"]
 STATE = "LEGAL_SITE_INCREMENTAL_PREDEPLOY_REVIEWED_BY_OWNER"
 PLAN = "LOCAL_LEGAL_SITE_INCREMENTAL_PLAN_NOT_DEPLOYED"
+RECOVERY_TYPE = "RECOVERY_EVIDENCE_ANCHOR_V1"
+RECOVERY_STATE = "LEGAL_SITE_INCREMENTAL_RECOVERY_PREDEPLOY_REVIEWED_BY_OWNER"
 SITE_REFS = LEGACY["SITE_REFS"]
 APP_REFS = LEGACY["APP_REFS"]
 IDENTITIES = LEGACY["RELEASE_IDENTITIES"]
@@ -64,7 +66,10 @@ def strict_registry(registry, catalog):
     errors = LEGACY["phase1_globals"]()["check_catalog"](catalog)
     require(not errors, "invalid Phase1 catalog")
     staged = {a["slug"]: a for a in catalog["apps"]}
-    keys(registry, {"schema_version", "state", "previous", "admitted"}, "admission registry")
+    expected_registry = {"schema_version", "state", "previous", "admitted"}
+    if isinstance(registry, dict) and "recovery_anchor" in registry:
+        expected_registry.add("recovery_anchor")
+    keys(registry, expected_registry, "admission registry")
     require(type(registry["schema_version"]) is int and registry["schema_version"] == 1
             and registry["state"] == LEGACY["DRAFT_STATE"], "invalid registry state")
     previous = registry["previous"]
@@ -95,13 +100,15 @@ def strict_registry(registry, catalog):
     # First two policy pages, CSS and robots never change in the add-only lane.
     require(all(previous["files"].get(k) == v for k, v in FIRST_IMMUTABLE.items()),
             "historical first release bytes changed")
+    recovery = strict_recovery_pin(registry.get("recovery_anchor"), previous)
     admitted = registry["admitted"]
     require(isinstance(admitted, list) and len(admitted) <= len(staged) - len(published),
             "invalid admitted list")
     result = {}
     if admitted:
-        require(previous["manifest_sha256"] is not None and previous["receipt_sha256"] is not None,
-                "previous actual manifest/receipt digest pins required")
+        require(recovery is not None or (previous["manifest_sha256"] is not None
+                and previous["receipt_sha256"] is not None),
+                "previous actual manifest/receipt or distinct recovery evidence pins required")
     for d in admitted:
         keys(d, ADMISSION_FIELDS, "admitted app")
         k = slug(d["slug"])
@@ -147,6 +154,179 @@ FIRST_IMMUTABLE = {
 }
 
 
+# These are digest attestations of the original observed receipt, not a reconstruction
+# of the missing exported manifest. No private reference or receipt content is stored here.
+HISTORICAL_RECEIPT_SHA256 = "b364300325fb8b0f4d426ba73d48842a43bb5ee87fcb03ec56fb4384ab7ee976"
+HISTORICAL_RECEIPT_RAW_SHA256 = "897853d895f5ab29520063d4d47c4daf6ed32afd2d7ea3f79486d5ee5931c0ee"
+HISTORICAL_ATTESTED_MANIFEST_SHA256 = "78e4fda49a5efc3a06436c6dac8ffbaa52b5ab4fc3a0915a07fe6f1995091d33"
+HISTORICAL_DRAFT_SHA256 = {
+    "rotate-180": "2f1cf43d109db9e54c854cd637f82cf7355d0f8a195ae7a2d2c56519774a90e5",
+    "tabletop-motion-alarm": "0355f512008d6a317e601e6d3c4e022d3954fbd22dcf313e1c45d73422c72510",
+}
+HISTORICAL_POLICY_SHA256 = {
+    "rotate-180": "d33a6a91cf106490ace5bb752ec1f4a72d1a81087e0c7b794e328cf98f882da5",
+    "tabletop-motion-alarm": "31326775a69c8735e7dca971b86ff782f591f1c670a9dab8bf04de8d540886be",
+}
+HISTORICAL_EFFECTIVE_DATE = "2026-12-28"
+RECOVERY_REFS = {"owner_recertification_reference", "independent_review_reference",
+                 "historical_policy_dossier_reference", "original_receipt_custody_reference"}
+RECOVERY_INVENTORY_REFS = {"authenticated_inventory_reference", "rollback_review_reference",
+                           "project_configuration_review_reference"}
+
+
+def strict_recovery_pin(pin, anchor):
+    if pin is None:
+        return None
+    keys(pin, {"type", "manifest_recovery", "evidence_sha256", "receipt_sha256"}, "recovery pin")
+    require(pin["type"] == RECOVERY_TYPE and pin["manifest_recovery"] == "NOT_RECOVERED",
+            "wrong recovery pin type/state")
+    sha(pin["evidence_sha256"])
+    sha(pin["receipt_sha256"])
+    require(anchor["manifest_sha256"] is None and anchor["receipt_sha256"] is None,
+            "recovery cannot replace or mix with actual original custody pins")
+    require(set(anchor["published"]) == set(LEGACY["CANDIDATES"])
+            and anchor["release_id"] == FIRST_RELEASE["release_id"]
+            and anchor["hosting_version"] == FIRST_RELEASE["hosting_version"]
+            and anchor["files"] == {**FIRST_IMMUTABLE, "index.html": FIRST_RELEASE["index_sha256"]},
+            "recovery restricted to the exact first historical release")
+    return pin
+
+
+def historical_policy_records(drafts):
+    """Known approved policy text/candidate/date only; never invent original review digest."""
+    require(isinstance(drafts, dict) and set(drafts) == set(LEGACY["CANDIDATES"]),
+            "historical draft roster incomplete")
+    out = []
+    for k in sorted(drafts):
+        d = drafts[k]
+        pin = LEGACY["CANDIDATES"][k]
+        require(all(d[f] == v for f, v in pin.items()), "historical candidate identity changed")
+        draft_hash = digest(d)
+        final_hash = digest(LEGACY["final_policy"](d))
+        require(draft_hash == HISTORICAL_DRAFT_SHA256[k] and final_hash == HISTORICAL_POLICY_SHA256[k],
+                "historical draft or final policy text changed")
+        out.append({"slug": k, **pin, "draft_sha256": draft_hash, "final_policy_sha256": final_hash,
+                    "effective_date": HISTORICAL_EFFECTIVE_DATE,
+                    "publication_url": ORIGIN + "/" + k + ".html",
+                    "original_open_gates": d["open_gates"],
+                    "original_release_review_sha256": None,
+                    "provenance": "RECERTIFIED_HISTORICAL_POLICY_NOT_ORIGINAL_MANIFEST"})
+    return out
+
+
+def validate_historical_receipt(raw, anchor):
+    # The original receipt is retained, independently pinned by both raw and canonical
+    # digest. Its attested manifest is missing: do not feed a fabricated manifest
+    # into the legacy receipt validator.
+    require(hashlib.sha256(raw).hexdigest() == HISTORICAL_RECEIPT_RAW_SHA256,
+            "original receipt raw bytes changed")
+    receipt = decode_json(raw)
+    require(digest(receipt) == HISTORICAL_RECEIPT_SHA256, "original receipt canonical digest changed")
+    keys(receipt, {"state", "manifest_sha256", "hosting_release_reference",
+                   "review_reference", "checks"}, "original historical receipt")
+    require(receipt["state"] == "OBSERVED_PUBLIC_HTTPS"
+            and receipt["manifest_sha256"] == HISTORICAL_ATTESTED_MANIFEST_SHA256,
+            "original receipt manifest attestation changed")
+    references(receipt, {"hosting_release_reference", "review_reference"})
+    checks = receipt["checks"]
+    require(isinstance(checks, list) and len(checks) == len(anchor["files"]),
+            "historical receipt does not cover every file")
+    seen = set()
+    for item in checks:
+        keys(item, {"path", "url", "status", "body_sha256", "content_type",
+                    "anonymous", "tls_valid", "no_redirect"}, "historical file observation")
+        name = plain(item["path"], "historical path", 120)
+        require(name in anchor["files"] and name not in seen, "unknown/duplicate historical file")
+        require(item["url"] == ORIGIN + ("/" if name == "index.html" else "/" + name)
+                and type(item["status"]) is int and item["status"] == 200
+                and item["anonymous"] is True and item["tls_valid"] is True
+                and item["no_redirect"] is True and item["body_sha256"] == anchor["files"][name],
+                "historical HTTPS status or bytes differ")
+        mime = "text/html" if name.endswith(".html") else ("text/css" if name.endswith(".css") else "text/plain")
+        require(isinstance(item["content_type"], str)
+                and item["content_type"].split(";", 1)[0].strip().lower() == mime,
+                "historical response media type differs")
+        seen.add(name)
+    require(seen == set(anchor["files"]), "historical receipt coverage mismatch")
+
+
+def validate_recovery_inventory(inventory, anchor):
+    keys(inventory, {"project_id", "site_id", "origin", "plan", "hosting_service",
+                    "analytics_enabled", "release_id", "hosting_version", "authenticated",
+                    "complete_inventory", "observed_file_count", "files", "provider_metadata",
+                    "rollback_release_id", "rollback_hosting_version"} | RECOVERY_INVENTORY_REFS,
+         "authenticated historical Hosting inventory")
+    require(inventory["project_id"] == inventory["site_id"] == LEGACY["SITE_ID"]
+            and inventory["origin"] == ORIGIN and inventory["plan"] == "SPARK"
+            and inventory["hosting_service"] == "FIREBASE_HOSTING"
+            and inventory["analytics_enabled"] is False
+            and inventory["authenticated"] is True and inventory["complete_inventory"] is True,
+            "wrong or incomplete authenticated Spark inventory")
+    require(all(inventory[f] == anchor[f] for f in ("release_id", "hosting_version", "files"))
+            and inventory["rollback_release_id"] == anchor["release_id"]
+            and inventory["rollback_hosting_version"] == anchor["hosting_version"],
+            "live file roster/release/version or rollback differs")
+    references(inventory, RECOVERY_INVENTORY_REFS)
+    # Hosting UI counts provider-generated metadata as well as export files.
+    # No assumed extra files: only independently evidenced non-public provider
+    # metadata can explain a count above the exact five-file export roster.
+    metadata = inventory["provider_metadata"]
+    require(isinstance(metadata, list) and len(metadata) <= 100, "invalid provider metadata roster")
+    names = set(anchor["files"])
+    for item in metadata:
+        keys(item, {"path", "sha256", "classification", "provider_reference", "review_reference"},
+             "provider-generated metadata evidence")
+        name = plain(item["path"], "provider metadata path", 512)
+        require(not name.startswith("/") and "\\" not in name
+                and all(part not in ("", ".", "..") for part in name.split("/"))
+                and name not in names, "unsafe/duplicate provider metadata path")
+        require(item["classification"] == "PROVIDER_GENERATED_NOT_PUBLIC_EXPORT",
+                "unaccounted extra Hosting file")
+        sha(item["sha256"])
+        references(item, {"provider_reference", "review_reference"})
+        names.add(name)
+    require(type(inventory["observed_file_count"]) is int
+            and inventory["observed_file_count"] == len(names),
+            "Hosting count has unaccounted missing/extra files")
+
+
+def validate_recovery(pin, anchor, evidence, evidence_receipt, original_receipt_raw, inventory, drafts):
+    require(strict_recovery_pin(pin, anchor) is not None, "no version-controlled recovery evidence pin")
+    require(digest(evidence) == pin["evidence_sha256"]
+            and digest(evidence_receipt) == pin["receipt_sha256"], "recovery custody digest mismatch")
+    validate_historical_receipt(original_receipt_raw, anchor)
+    validate_recovery_inventory(inventory, anchor)
+    keys(evidence, {"schema_version", "type", "manifest_recovery", "historical_attested_manifest_sha256",
+                    "original_receipt_sha256", "original_receipt_raw_sha256", "inventory_sha256",
+                    "site_origin", "release_id", "hosting_version", "files", "records"} | RECOVERY_REFS,
+         "new private recovery evidence (not original manifest)")
+    require(type(evidence["schema_version"]) is int and evidence["schema_version"] == 1
+            and evidence["type"] == RECOVERY_TYPE and evidence["manifest_recovery"] == "NOT_RECOVERED"
+            and evidence["historical_attested_manifest_sha256"] == HISTORICAL_ATTESTED_MANIFEST_SHA256
+            and evidence["original_receipt_sha256"] == HISTORICAL_RECEIPT_SHA256
+            and evidence["original_receipt_raw_sha256"] == HISTORICAL_RECEIPT_RAW_SHA256
+            and evidence["inventory_sha256"] == digest(inventory)
+            and evidence["site_origin"] == ORIGIN
+            and all(evidence[f] == anchor[f] for f in ("release_id", "hosting_version", "files")),
+            "recovery evidence not bound to exact historical/live custody")
+    references(evidence, RECOVERY_REFS)
+    records = historical_policy_records(drafts)
+    require(evidence["records"] == records, "historical policy roster/candidate/text/date differs")
+    keys(evidence_receipt, {"schema_version", "type", "state", "evidence_sha256",
+                           "inventory_sha256", "review_reference", "owner_reference"},
+         "new recovery evidence review receipt")
+    require(type(evidence_receipt["schema_version"]) is int and evidence_receipt["schema_version"] == 1
+            and evidence_receipt["type"] == RECOVERY_TYPE
+            and evidence_receipt["state"] == "RECERTIFICATION_EVIDENCE_REVIEWED_NOT_ORIGINAL_RECEIPT"
+            and evidence_receipt["evidence_sha256"] == digest(evidence)
+            and evidence_receipt["inventory_sha256"] == digest(inventory)
+            and evidence_receipt["review_reference"] == evidence["independent_review_reference"]
+            and evidence_receipt["owner_reference"] == evidence["owner_recertification_reference"],
+            "new recovery review receipt mismatch")
+    references(evidence_receipt, {"review_reference", "owner_reference"})
+    return records
+
+
 def validate_previous(anchor, manifest, receipt, inventory):
     """Independent authenticity/current Hosting inventory still require real review."""
     require(anchor["manifest_sha256"] is not None and anchor["receipt_sha256"] is not None,
@@ -172,16 +352,28 @@ def validate_previous(anchor, manifest, receipt, inventory):
     return records
 
 
-def validate_packet(packet, anchor, admitted, inventory):
-    keys(packet, {"schema_version", "state", "site", "previous_inventory_sha256",
-                  "previous_manifest_sha256", "previous_receipt_sha256", "records",
-                  "release_packet_sha256"}, "incremental packet")
+def validate_packet(packet, anchor, admitted, inventory, recovery=None):
+    common = {"schema_version", "state", "site", "previous_inventory_sha256",
+              "records", "release_packet_sha256"}
+    if recovery is None:
+        keys(packet, common | {"previous_manifest_sha256", "previous_receipt_sha256"},
+             "incremental packet")
+        require(type(packet["schema_version"]) is int and packet["schema_version"] == 2
+                and packet["state"] == STATE, "wrong incremental review state")
+        require(packet["previous_manifest_sha256"] == anchor["manifest_sha256"]
+                and packet["previous_receipt_sha256"] == anchor["receipt_sha256"],
+                "previous evidence mismatch")
+    else:
+        require(strict_recovery_pin(recovery, anchor) is not None, "no recovery anchor")
+        keys(packet, common | {"recovery_evidence_sha256", "recovery_receipt_sha256"},
+             "incremental recovery packet")
+        require(type(packet["schema_version"]) is int and packet["schema_version"] == 3
+                and packet["state"] == RECOVERY_STATE, "wrong recovery review state")
+        require(packet["recovery_evidence_sha256"] == recovery["evidence_sha256"]
+                and packet["recovery_receipt_sha256"] == recovery["receipt_sha256"],
+                "recovery evidence mismatch")
     seal(packet, "release_packet_sha256")
-    require(type(packet["schema_version"]) is int and packet["schema_version"] == 2
-            and packet["state"] == STATE, "wrong incremental review state")
-    require(packet["previous_manifest_sha256"] == anchor["manifest_sha256"]
-            and packet["previous_receipt_sha256"] == anchor["receipt_sha256"]
-            and packet["previous_inventory_sha256"] == digest(inventory), "previous evidence mismatch")
+    require(packet["previous_inventory_sha256"] == digest(inventory), "previous inventory mismatch")
     site = packet["site"]
     keys(site, {"project_id", "site_id", "origin", "plan", "hosting_service",
                 "analytics_enabled"} | SITE_REFS, "dedicated Spark review")
@@ -242,10 +434,13 @@ def external(path):
     return LEGACY["outside_repo"](path, "private input")
 
 
-def json_external(path):
-    data = read_regular(external(path), LEGACY["MAX_BYTES"])
+def decode_json(data):
     return json.loads(data.decode("utf-8"), object_pairs_hook=LEGACY["strict_object"],
                       parse_constant=LEGACY["no_constant"])
+
+
+def json_external(path):
+    return decode_json(read_regular(external(path), LEGACY["MAX_BYTES"]))
 
 
 def previous_files(directory, hashes):
@@ -279,7 +474,7 @@ def page(d, r):
     return LEGACY["public_document"](d["name"], "\n".join(parts))
 
 
-def make_plan(packet, anchor, previous_records, old, approved):
+def make_plan(packet, anchor, previous_records, old, approved, recovery=None):
     files = dict(old)
     labels = dict(anchor["published"])
     records = list(previous_records)
@@ -313,6 +508,16 @@ def make_plan(packet, anchor, previous_records, old, approved):
                 "records": records, "files": hashes, "approval_authenticity_verified": False,
                 "deployment_performed": False, "postdeploy_state": "PENDING_ANONYMOUS_HTTPS_AND_BYTES",
                 "app_release_state": "OPEN_PHYSICAL_PLAY_AND_APP_ALIGNMENT_NOT_CERTIFIED"}
+    if recovery is not None:
+        require(strict_recovery_pin(recovery, anchor) is not None, "no recovery anchor")
+        manifest["historical_recovery"] = {
+            "type": RECOVERY_TYPE, "manifest_recovery": "NOT_RECOVERED",
+            "historical_attested_manifest_sha256": HISTORICAL_ATTESTED_MANIFEST_SHA256,
+            "original_receipt_sha256": HISTORICAL_RECEIPT_SHA256,
+            "original_receipt_raw_sha256": HISTORICAL_RECEIPT_RAW_SHA256,
+            "recovery_evidence_sha256": recovery["evidence_sha256"],
+            "recovery_receipt_sha256": recovery["receipt_sha256"],
+        }
     return files, manifest
 
 
@@ -321,33 +526,47 @@ def main(argv=None):
     mode = parser.add_mutually_exclusive_group(required=True)
     for arg in ("check-admissions", "check-release", "export-release", "check-release-receipt", "publish"):
         mode.add_argument("--" + arg, action="store_true")
-    for arg in ("previous-manifest", "previous-receipt", "previous-files", "inventory", "approval", "receipt", "out"):
+    for arg in ("previous-manifest", "previous-recovery", "previous-receipt", "recovery-receipt",
+                "previous-files", "inventory", "approval", "receipt", "out"):
         parser.add_argument("--" + arg, type=Path)
     args = parser.parse_args(argv)
     if args.publish:
         print("BLOCKED: incremental legal-site preparation never deploys.", file=sys.stderr)
         return 3
     try:
-        anchor, admitted = strict_registry(LEGACY["read_json"](HERE / "admitted_candidates.json"),
-                                           LEGACY["read_json"](PORTAL / "catalog.json"))
-        inputs = (args.previous_manifest, args.previous_receipt, args.previous_files,
-                  args.inventory, args.approval)
+        registry = LEGACY["read_json"](HERE / "admitted_candidates.json")
+        catalog = LEGACY["read_json"](PORTAL / "catalog.json")
+        anchor, admitted = strict_registry(registry, catalog)
+        recovery = registry.get("recovery_anchor")
+        inputs = (args.previous_receipt, args.previous_files, args.inventory, args.approval)
         if args.check_admissions:
-            require(not any((*inputs, args.receipt, args.out)), "unexpected input for admission check")
+            require(not any((*inputs, args.previous_manifest, args.previous_recovery,
+                             args.recovery_receipt, args.receipt, args.out)), "unexpected input for admission check")
             print(f"PASS: {len(admitted)} admitted record(s); no deployment authority")
             return 0
         require(bool(admitted), "no admitted legal candidates")
         require(all(x is not None for x in inputs), "complete previous release and review inputs required")
+        if recovery is None:
+            require(args.previous_manifest is not None and args.previous_recovery is None
+                    and args.recovery_receipt is None, "normal custody requires actual prior manifest only")
+        else:
+            require(args.previous_manifest is None and args.previous_recovery is not None
+                    and args.recovery_receipt is not None, "recovery requires distinct evidence and no original manifest")
         require((args.out is not None) == args.export_release, "only export takes required --out")
         require((args.receipt is not None) == args.check_release_receipt, "only receipt check takes --receipt")
-        previous_manifest = json_external(args.previous_manifest)
-        previous_receipt = json_external(args.previous_receipt)
         inventory = json_external(args.inventory)
-        records = validate_previous(anchor, previous_manifest, previous_receipt, inventory)
+        if recovery is None:
+            records = validate_previous(anchor, json_external(args.previous_manifest),
+                                        json_external(args.previous_receipt), inventory)
+        else:
+            drafts = LEGACY["validate_drafts"](LEGACY["read_json"](HERE / "draft_policies.json"), catalog)
+            raw = read_regular(external(args.previous_receipt), LEGACY["MAX_BYTES"])
+            records = validate_recovery(recovery, anchor, json_external(args.previous_recovery),
+                                        json_external(args.recovery_receipt), raw, inventory, drafts)
         packet = json_external(args.approval)
-        approved = validate_packet(packet, anchor, admitted, inventory)
+        approved = validate_packet(packet, anchor, admitted, inventory, recovery)
         old = previous_files(args.previous_files, anchor["files"])
-        files, manifest = make_plan(packet, anchor, records, old, approved)
+        files, manifest = make_plan(packet, anchor, records, old, approved, recovery)
         if args.check_release_receipt:
             LEGACY["validate_public_receipt"](json_external(args.receipt), manifest)
             print("RECEIPT CONSISTENT: external observations not authenticated; app gates remain OPEN")

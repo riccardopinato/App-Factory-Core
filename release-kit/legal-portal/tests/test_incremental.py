@@ -237,6 +237,175 @@ class IncrementalTests(unittest.TestCase):
                     self.assertEqual(M["main"](args),2)
             self.assertFalse((directory/"fresh").exists())
 
+
+    def recovery_fixture(self):
+        # Synthetic observations/approvals only: never substitute these for
+        # the lost historical manifest or actual original receipt.
+        self.anchor["manifest_sha256"] = None
+        self.anchor["receipt_sha256"] = None
+        raw = json.dumps(self.receipt, sort_keys=True).encode("utf-8")
+        historical = {"HISTORICAL_RECEIPT_SHA256": digest(self.receipt),
+                      "HISTORICAL_RECEIPT_RAW_SHA256": hashlib.sha256(raw).hexdigest(),
+                      "HISTORICAL_ATTESTED_MANIFEST_SHA256": self.receipt["manifest_sha256"]}
+        p = patch.dict(M, historical)
+        p.start()
+        self.addCleanup(p.stop)
+        drafts = L["validate_drafts"](
+            L["read_json"](PORTAL / "phase2" / "draft_policies.json"), CATALOG)
+        inventory = {"project_id": L["SITE_ID"], "site_id": L["SITE_ID"], "origin": M["ORIGIN"],
+                     "plan": "SPARK", "hosting_service": "FIREBASE_HOSTING", "analytics_enabled": False,
+                     "release_id": self.anchor["release_id"], "hosting_version": self.anchor["hosting_version"],
+                     "authenticated": True, "complete_inventory": True,
+                     "observed_file_count": 5, "files": copy.deepcopy(self.hashes),
+                     "provider_metadata": [], "rollback_release_id": self.anchor["release_id"],
+                     "rollback_hosting_version": self.anchor["hosting_version"]}
+        inventory.update({k: REF for k in M["RECOVERY_INVENTORY_REFS"]})
+        evidence = {"schema_version": 1, "type": M["RECOVERY_TYPE"], "manifest_recovery": "NOT_RECOVERED",
+                    "historical_attested_manifest_sha256": historical["HISTORICAL_ATTESTED_MANIFEST_SHA256"],
+                    "original_receipt_sha256": historical["HISTORICAL_RECEIPT_SHA256"],
+                    "original_receipt_raw_sha256": historical["HISTORICAL_RECEIPT_RAW_SHA256"],
+                    "inventory_sha256": digest(inventory), "site_origin": M["ORIGIN"],
+                    "release_id": self.anchor["release_id"], "hosting_version": self.anchor["hosting_version"],
+                    "files": copy.deepcopy(self.hashes), "records": M["historical_policy_records"](drafts)}
+        evidence.update({k: REF for k in M["RECOVERY_REFS"]})
+        receipt = {"schema_version": 1, "type": M["RECOVERY_TYPE"],
+                   "state": "RECERTIFICATION_EVIDENCE_REVIEWED_NOT_ORIGINAL_RECEIPT",
+                   "evidence_sha256": digest(evidence), "inventory_sha256": digest(inventory),
+                   "review_reference": REF, "owner_reference": REF}
+        pin = {"type": M["RECOVERY_TYPE"], "manifest_recovery": "NOT_RECOVERED",
+               "evidence_sha256": digest(evidence), "receipt_sha256": digest(receipt)}
+        self.registry["recovery_anchor"] = pin
+        return pin, evidence, receipt, raw, inventory, drafts
+
+    def test_recovery_requires_distinct_version_controlled_pin_and_plan(self):
+        pin, evidence, receipt, raw, inventory, drafts = self.recovery_fixture()
+        anchor, admitted = M["strict_registry"](self.registry, CATALOG)
+        records = M["validate_recovery"](pin, anchor, evidence, receipt, raw, inventory, drafts)
+        self.assertEqual(len(records), 2)
+        self.assertTrue(all(r["original_release_review_sha256"] is None for r in records))
+        self.assertTrue(all("NOT_ORIGINAL_MANIFEST" in r["provenance"] for r in records))
+        packet = copy.deepcopy(self.packet)
+        for k in ("previous_manifest_sha256", "previous_receipt_sha256"):
+            del packet[k]
+        packet.update(schema_version=3, state=M["RECOVERY_STATE"],
+                      previous_inventory_sha256=digest(inventory),
+                      recovery_evidence_sha256=pin["evidence_sha256"],
+                      recovery_receipt_sha256=pin["receipt_sha256"])
+        packet["release_packet_sha256"] = digest({k:v for k,v in packet.items() if k!="release_packet_sha256"})
+        approved = M["validate_packet"](packet, anchor, admitted, inventory, pin)
+        files, manifest = M["make_plan"](packet, anchor, records, self.old, approved, pin)
+        self.assertEqual(set(files), set(self.old)|{"cooking-anime.html"})
+        for name,value in self.old.items():
+            if name != "index.html": self.assertEqual(files[name], value)
+        self.assertIsNone(manifest["previous_manifest_sha256"])
+        self.assertIsNone(manifest["previous_receipt_sha256"])
+        self.assertEqual(manifest["historical_recovery"]["manifest_recovery"], "NOT_RECOVERED")
+        self.assertFalse(manifest["deployment_performed"])
+        self.assertFalse(manifest["approval_authenticity_verified"])
+        L["validate_public_receipt"](self.receipt_for(manifest), manifest)
+        with self.assertRaises(M["Invalid"]):
+            M["validate_packet"](packet, anchor, admitted, inventory)
+        self.registry["recovery_anchor"] = None
+        with self.assertRaises(M["Invalid"]):
+            M["strict_registry"](self.registry, CATALOG)
+        self.registry["recovery_anchor"] = pin
+        self.anchor["manifest_sha256"] = digest(self.manifest)
+        with self.assertRaises(M["Invalid"]):
+            M["strict_registry"](self.registry, CATALOG)
+
+    def test_recovery_historical_receipt_and_policy_mutations_rejected(self):
+        pin, evidence, receipt, raw, inventory, drafts = self.recovery_fixture()
+        self.assertRaises(M["Invalid"], M["validate_recovery"], pin,self.anchor,evidence,receipt,raw+b" ",inventory,drafts)
+        # Re-sealing synthetic recovery evidence/pin still cannot alter the historical facts.
+        mutations = [
+            ("manifest_recovery", "RECOVERED"),
+            ("historical_attested_manifest_sha256", "e"*64),
+            ("original_receipt_sha256", "e"*64),
+            ("original_receipt_raw_sha256", "e"*64),
+            ("records", []),
+            ("records", [evidence["records"][0], evidence["records"][0]]),
+            ("owner_recertification_reference", ""),
+            ("independent_review_reference", ""),
+        ]
+        for field in ("source_sha", "apk_sha256", "final_policy_sha256", "effective_date", "package_id"):
+            recs = copy.deepcopy(evidence["records"])
+            recs[0][field] = "changed"
+            mutations.append(("records", recs))
+        for field,value in mutations:
+            with self.subTest(field=field):
+                e = copy.deepcopy(evidence); e[field] = value
+                rr = copy.deepcopy(receipt); rr["evidence_sha256"] = digest(e)
+                p = dict(pin, evidence_sha256=digest(e),receipt_sha256=digest(rr))
+                with self.assertRaises(M["Invalid"]):
+                    M["validate_recovery"](p,self.anchor,e,rr,raw,inventory,drafts)
+
+        for name,value in (("state","wrong"),("review_reference",""),("owner_reference","")):
+            rr=copy.deepcopy(receipt); rr[name]=value
+            p=dict(pin,receipt_sha256=digest(rr))
+            with self.assertRaises(M["Invalid"]):
+                M["validate_recovery"](p,self.anchor,evidence,rr,raw,inventory,drafts)
+        for mutation in ("missing","duplicate","extra","hash","anonymous","mime"):
+            bad=copy.deepcopy(self.receipt)
+            if mutation=="missing": bad["checks"].pop()
+            elif mutation=="duplicate": bad["checks"][1]=copy.deepcopy(bad["checks"][0])
+            elif mutation=="extra":
+                bad["checks"][0]["path"]="extra.html"
+            elif mutation=="hash": bad["checks"][0]["body_sha256"]="e"*64
+            elif mutation=="anonymous": bad["checks"][0]["anonymous"]=False
+            elif mutation=="mime": bad["checks"][0]["content_type"]="application/json"
+            bad_raw=json.dumps(bad,sort_keys=True).encode()
+            with patch.dict(M,{"HISTORICAL_RECEIPT_SHA256":digest(bad),
+                              "HISTORICAL_RECEIPT_RAW_SHA256":hashlib.sha256(bad_raw).hexdigest()}):
+                with self.assertRaises(M["Invalid"]):
+                    M["validate_historical_receipt"](bad_raw,self.anchor)
+        tampered = copy.deepcopy(self.receipt); tampered["manifest_sha256"] = "e"*64
+        tampered_raw = json.dumps(tampered,sort_keys=True).encode()
+        with patch.dict(M,{"HISTORICAL_RECEIPT_SHA256":digest(tampered),
+                          "HISTORICAL_RECEIPT_RAW_SHA256":hashlib.sha256(tampered_raw).hexdigest()}):
+            with self.assertRaises(M["Invalid"]):
+                M["validate_historical_receipt"](tampered_raw,self.anchor)
+
+    def test_recovery_requires_complete_authenticated_live_roster_and_rollback(self):
+        pin, evidence, receipt, raw, inventory, drafts = self.recovery_fixture()
+        for field,value in {"observed_file_count":7,"authenticated":False,"complete_inventory":False,
+                            "release_id":"other","hosting_version":"other","rollback_hosting_version":"other",
+                            "rollback_review_reference":"","project_id":"other","plan":"BLAZE",
+                            "files": {"index.html": self.hashes["index.html"]},
+                            "analytics_enabled": True}.items():
+            with self.subTest(field=field):
+                i = copy.deepcopy(inventory); i[field] = value
+                with self.assertRaises(M["Invalid"]):
+                    M["validate_recovery_inventory"](i,self.anchor)
+        i = copy.deepcopy(inventory); i["files"]["unaccounted.html"] = "e"*64
+        i["observed_file_count"] = 6
+        with self.assertRaises(M["Invalid"]): M["validate_recovery_inventory"](i,self.anchor)
+        i = copy.deepcopy(inventory); i["files"]["index.html"]="e"*64
+        with self.assertRaises(M["Invalid"]): M["validate_recovery_inventory"](i,self.anchor)
+        # Synthetic separate provider metadata proof is not an allowed public file.
+        i = copy.deepcopy(inventory)
+        i["provider_metadata"] = [{"path":"metadata/example", "sha256":"e"*64,
+                                   "classification":"PROVIDER_GENERATED_NOT_PUBLIC_EXPORT",
+                                   "provider_reference":REF,"review_reference":REF}]
+        i["observed_file_count"] = 6
+        M["validate_recovery_inventory"](i,self.anchor)
+        i["provider_metadata"][0]["classification"] = "unverified"
+        with self.assertRaises(M["Invalid"]): M["validate_recovery_inventory"](i,self.anchor)
+        i["provider_metadata"][0]["classification"] = "PROVIDER_GENERATED_NOT_PUBLIC_EXPORT"
+        i["provider_metadata"][0]["path"] = "../extra"
+        with self.assertRaises(M["Invalid"]): M["validate_recovery_inventory"](i,self.anchor)
+
+    def test_recovery_cli_mixed_modes_and_publish_blocked(self):
+        self.recovery_fixture()
+        with patch.dict(L, {"read_json": lambda p: self.registry if p.name == "admitted_candidates.json" else CATALOG}):
+            common = ["--previous-receipt","/private/receipt.json","--previous-files","/private/prior",
+                      "--inventory","/private/inventory.json","--approval","/private/packet.json"]
+            with patch.dict(M, {"json_external": lambda *_: self.fail("mixed mode reached private input")}):
+                self.assertEqual(M["main"](["--check-release",*common,"--previous-manifest","/private/old.json",
+                                          "--previous-recovery","/private/recovery.json",
+                                          "--recovery-receipt","/private/review.json"]),2)
+                self.assertEqual(M["main"](["--check-release",*common,"--previous-manifest","/private/old.json"]),2)
+                self.assertEqual(M["main"](["--publish"]),3)
+
     def test_external_files_and_atomic_no_overwrite(self):
         with tempfile.TemporaryDirectory() as root:
             directory=Path(root)/"prior"; directory.mkdir()

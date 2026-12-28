@@ -268,3 +268,81 @@ riferimento release effettivo. Solo allora una nuova informativa può essere
 dichiarata pubblicata. Firma commerciale, collaudo, link in-app, dichiarazioni
 e pubblicazione Store restano gate distinti. Nessun aggiornamento automatico:
 non esiste workflow di deploy aggiunto.
+
+
+## Ricertificazione eccezionale della primissima release (nessun deploy)
+
+La prima release legale ha un receipt osservato conservato, con digest canonico
+`b364300325fb8b0f4d426ba73d48842a43bb5ee87fcb03ec56fb4384ab7ee976` e hash dei byte
+`897853d895f5ab29520063d4d47c4daf6ed32afd2d7ea3f79486d5ee5931c0ee`. Il manifest
+originale attestato dal receipt (`78e4fda49a5efc3a06436c6dac8ffbaa52b5ab4fc3a0915a07fe6f1995091d33`)
+**non è stato recuperato**. Non ricostruire o rinominare un manifest sintetico:
+il percorso normale con il manifest e receipt originali resta invariato.
+
+Il percorso alternativo, autorizzato per la ricertificazione della sola release
+storica con due policy e cinque file esatti, resta inattivo. La registry
+`recovery_anchor` è inizialmente `null`; i pin originali manifest/receipt
+restano null e nessuna nuova app è ammessa. Una futura PR revisionata può
+registrare soltanto i digest effettivi della nuova prova privata:
+`type: RECOVERY_EVIDENCE_ANCHOR_V1`, `manifest_recovery: NOT_RECOVERED`,
+`evidence_sha256`, `receipt_sha256`. Non inserire riferimenti privati o
+contenuti del receipt storico nel repository. L'ammissione delle app e le
+approvazioni 5a/5b non cambiano. Nessuna autorizzazione al deploy deriva dalla
+ricertificazione.
+
+La prova privata ha schema1, tipo e stato come sopra, i tre digest storici
+attestati, digest dell'inventario osservato, origine, release/versione Firebase,
+hash dei cinque file e record delle due policy storiche ricavati dai pin e
+testi legacy effettivi, non dal manifest perso. I record includono package,
+versione, firma INTERNAL qualificata, sorgente, APK/AAB, run, digest della
+bozza e del testo finale, data effettiva 2026-12-28 e URL. Il digest della
+review originale resta `null` con provenienza esplicita, senza inventare
+un'approvazione storica. I riferimenti autentici della decisione owner,
+revisione indipendente, dossier storico e custodia del receipt sono richiesti
+separatamente. Il nuovo receipt di revisione è schema1, stesso tipo,
+`state: RECERTIFICATION_EVIDENCE_REVIEWED_NOT_ORIGINAL_RECEIPT`, con digest
+dell'evidence, inventario, e riferimenti owner/revisore corrispondenti. Entrambi
+i digest nuovi devono essere fissati e revisionati nella registry prima dell'uso.
+
+Prima di qualsiasi export alternativo occorre un inventario autenticato,
+completo e attuale del progetto/sito Spark dedicato: origine, release/versione
+esatte, rollback alla stessa versione storica, configurazione, Analytics false,
+esatto roster dei cinque file pubblici e relativi SHA-256. L'inventario dichiara
+`authenticated: true`, `complete_inventory: true`, `observed_file_count`,
+`files`, `provider_metadata`, riferimenti reali all'inventario, rollback e
+configurazione. La CLI non autentica tali affermazioni; l'operatore le verifica
+indipendentemente tramite accesso autorizzato. Il conteggio Hosting può includere
+file tecnici generati dal provider, ma **nessun extra è presunto**: per ogni
+metadata separato occorrono path, SHA-256, classificazione
+`PROVIDER_GENERATED_NOT_PUBLIC_EXPORT` e riferimenti reali al provider/revisione.
+Il conteggio totale deve coincidere con il roster effettivamente provato.
+Un file pubblico inatteso, metadata ignoto, conteggio non riconciliato,
+inventario parziale o rollback non verificato blocca tutto. La UI che mostra
+sette file non prova la natura dei due ulteriori elementi; fino a verifica
+dell'inventario autentico, il gate rimane OPEN.
+
+La modalità con recovery impone il receipt storico originale, prova nuova e
+nuovo receipt distinti; rifiuta il mix con `--previous-manifest`. Il packet
+esterno schema3 usa state
+`LEGAL_SITE_INCREMENTAL_RECOVERY_PREDEPLOY_REVIEWED_BY_OWNER`, i normali site e
+record per-app sigillati, `previous_inventory_sha256`,
+`recovery_evidence_sha256`, `recovery_receipt_sha256` e digest del packet
+integrale. I campi del normale manifest/receipt non vengono riutilizzati per
+mascherare i digest di recovery.
+
+```sh
+python3 release-kit/legal-portal/phase2/incremental.py --check-release \
+  --previous-recovery /private/recertification-evidence.json \
+  --previous-receipt /private/original-observed-receipt.json \
+  --recovery-receipt /private/recertification-review-receipt.json \
+  --previous-files /private/first-release-files --inventory /private/live-inventory.json \
+  --approval /private/incremental-recovery-review.json
+```
+
+Stesse regole di output esterno/atomico, nessuna rete o deploy, preservazione
+byte-identica delle policy e file statici esistenti, solo indice aggiornabile;
+`--publish` continua a essere bloccato. Il nuovo manifest di piano, privato,
+dichiara `historical_recovery` con i digest distinti e NOT_RECOVERED. Se una
+futura release incrementale viene separatamente autorizzata, esportata e
+osservata, il suo **reale** manifest/receipt diventa la prossima ancora normale
+solo dopo nuova review. Nessuna prova sintetica ammessa in produzione.
