@@ -25,6 +25,42 @@ sospende inserimenti/cancellazione se la cronologia non è leggibile; i testi
 IT/EN lo esplicitano senza dichiarare verifiche runtime o Store. La firma
 commerciale e il collaudo fisico del code 8 non risultano verificati.
 
+## Prima pubblicazione legale osservata — 28 dicembre 2026
+
+**OBSERVED_PUBLIC_HTTPS (Gate 5b):** per le due informative selezionate,
+pubblicate il 28 dicembre 2026, la release dedicata Firebase Hosting (Spark)
+è stata verificata dopo l'intervento autorizzato. Data di efficacia: 2026-12-28.
+Non è una pubblicazione delle app, una certificazione legale professionale,
+né un'attestazione di compatibilità con Google Play.
+
+- Portale: https://rp-digital-legal-portal.web.app/
+- [Tabletop Motion Alarm, 1.0.0 (build 8)](https://rp-digital-legal-portal.web.app/tabletop-motion-alarm.html)
+- [Rotate 180°, 0.8.4 (build 14)](https://rp-digital-legal-portal.web.app/rotate-180.html)
+- Release live `1798470920541000`, versione Hosting `86ffc8cafdcbe8f6`,
+  tipo DEPLOY, osservata il `2026-12-28T15:15:20.541Z`.
+
+Tutti e cinque i GET anonimi HTTPS hanno restituito HTTP 200, TLS valido,
+nessun redirect, MIME coerente e identico SHA-256 dei byte rispetto all'export
+approvato. Il controllo canonico della coerenza del receipt è riuscito.
+Riepilogo pubblico dei byte osservati (28 dicembre; non verifica continua):
+
+| Percorso | MIME | SHA-256 |
+|---|---|---|
+| `/` | `text/html; charset=utf-8` | `9d311360ad00920bfe270819122f47a3f2fddc064e215ad48f306b26b8545eab` |
+| `/robots.txt` | `text/plain; charset=utf-8` | `16ceb5ee3e0dc13aa9adf31a3ebbe45a1d965b8c2b9f72eaf84e5911e140ed95` |
+| `/rotate-180.html` | `text/html; charset=utf-8` | `1bc2081b6e7332d07869583e41f207754e12cfd98796675d129b6f9261048cd6` |
+| `/style.css` | `text/css; charset=utf-8` | `27dbf0c53681658435d22ec07bbb39367bbf31790e1402cd08096591a41dc5b6` |
+| `/tabletop-motion-alarm.html` | `text/html; charset=utf-8` | `f778b26f9e3c7b7e3279010b65e5f8626f9019d150ec77952fde804799c228c4` |
+
+Le prove originali, il pacchetto di revisione e il receipt completo restano
+conservati privatamente, fuori dal repository. Il precedente endpoint Vercel
+di Rotate non è stato sovrascritto. Questa registrazione è circoscritta alle
+policy osservate: i cataloghi e i renderer di staging restano invariati;
+nessun nuovo gate, permesso, workflow o deployment automatico. I link
+nell'app e in Play Console, la firma commerciale, le dichiarazioni, i test
+fisici e la pubblicazione Store restano da verificare separatamente sui
+rispettivi candidati.
+
 ## Controlli locali
 
 Dalla radice del repository:
@@ -97,7 +133,7 @@ la data effettiva, titolare/contatto, fatti di supporto/Gmail/basi giuridiche/di
 proprietà e configurazione del progetto/sito Spark dedicato, termini/trasferimenti,
 assenza di sovrascrittura e rollback, e autorizzazione al deploy effettivo.
 
-### Stato della revisione owner al 28 dicembre 2026
+### Stato storico della revisione owner al 28 dicembre 2026 (prima del deploy)
 
 Il titolare aveva approvato il 26 dicembre i testi finali IT/EN per gli
 esatti candidati allora indicati, vincolati ai digest `final_policy_sha256`:
@@ -121,7 +157,9 @@ nessuna data è anticipata o retrodatata. Restano necessari i riferimenti reali
 della revisione legale, le evidenze di proprietà/configurazione/termini e
 trasferimenti del sito, il primo rilascio/rollback e la verifica HTTPS
 successiva al deploy. I record JSON restano invariati DRAFT_NOT_PUBLISHABLE;
-nessun pacchetto completo o receipt osservato è dichiarato. I gate 5a/5b
+in questa istantanea pre-deploy non era ancora dichiarato un receipt osservato.
+La registrazione successiva è riportata nella sezione di pubblicazione osservata.
+I gate 5a/5b
 sono distinti nel documento `../HOSTING_AUDIT_2026-12-03.md`.
 
 `--check-final-policy` stampa soltanto i digest della trasformazione testuale
