@@ -13,6 +13,13 @@ Questa cartella è il catalogo canonico del comando **Audit**.
 
 [MASTER_AUDIT_360_APP_FACTORY_v1.txt](MASTER_AUDIT_360_APP_FACTORY_v1.txt) contiene il prompt integrale v1.1 (19 novembre 2026; base v1.0 del 7 novembre). Non duplicarlo nel Master Core.
 
+AMF 1.0 (§25) aggiunge 16 lens e 48 gruppi di controllo. AMF 1.1 (§26) aggiunge dieci ambiti commerciali, di crescita, release e portafoglio, raggruppati in due moduli specialistici con hash Git nel prompt canonico:
+
+- [Mercato, crescita e qualità percepita](amf/AMF_1_1_MARKET_GROWTH_PRODUCT.txt)
+- [Conformità, redditività, canali e portafoglio](amf/AMF_1_1_RELEASE_ECONOMICS_PORTFOLIO.txt)
+
+Un solo comando `Audit`, con evidenze condivise e tre valutazioni indipendenti. Nessuna duplicazione del Master, nessun gate o permesso nuovo.
+
 Il bootstrap risolve una sola volta `CURRENT.yaml` + Master + Index/Registry e seleziona il route `audit` esistente in `MODULE_MAP.json`. Poi carica questo prompt; Product Bible, roadmap e regole di accesso delle singole app prevalgono sullo scope, mentre Master/Golden prevalgono sulle regole operative. Modalità **READ_ONLY**: nessun cambiamento a codebase, roadmap, issue, cloud, merge, deploy o store.
 
 `audit/` è la libreria di istruzioni; `audits/` raccoglie report storici/evidence. Non alterare i moduli legacy byte-exact della Factory v26.8 per registrare questo comando.
