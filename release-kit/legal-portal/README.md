@@ -7,7 +7,7 @@ Questo stato riguarda esclusivamente la Fase 1. Le due informative effettivament
 Contratto centrale: `release-kit/v1/`; fonte Factory: `CURRENT.yaml`. Baseline iniziale di preparazione: `b2ccbf651e27dcd27055e1bde00853df1e972a10`. Estensione delle bozze del 24/12/2026: baseline `d6b081c3ba374a580bd25248e6e9efe72f5a318f`, mantenendo le fonti storiche delle sei schede già presenti.
 
 ## Contenuto
-- `catalog.json`: undici schede prodotto derivate dalle rispettive fonti GitHub a commit fissato; campi legali non inventati, `null`.
+- `catalog.json`: venticinque schede prodotto derivate dalle rispettive fonti GitHub a commit fissato; campi legali non inventati, `null`.
 - `build.py`: validazione strutturale e **preview locale soltanto**, in HTML responsive senza JavaScript, immagini, cookie, storage o chiamate di rete.
 - `tests/`: test fail-closed, nomi/commit, HTML escaping, robots NOINDEX, blocco pubblicazione.
 - `HOSTING_AUDIT_2026-12-03.md`: stato host esistenti e gate esterni.
@@ -31,6 +31,10 @@ Le cinque candidate della matrice amministrativa — Rotate 180°, Tabletop Moti
 ## Seconda ondata: Cooking Anime e World Days
 
 Le due ulteriori schede del 28/12/2026 sono bozze ricavate da fonti GitHub a SHA fissato. Cooking Anime distingue il profilo sorgente dalla variante commerciale in HOLD; World Days mantiene il proprio OWNER_RELEASE_HOLD e separa le ammissioni editoriali dalle fonti di ricerca. I campi legali e gli URL restano `null`; nessun gate, dichiarazione Play o informativa Fase 2 cambia stato.
+
+## Copertura dell'inventario Play: ulteriori 14 app
+
+Sono state aggiunte esclusivamente anteprime interne ricavate da fonti GitHub a SHA fissato per le altre 14 app dell'inventario tecnico Play. Ora tutte le 25 app censite hanno una scheda Fase 1, non un'informativa pubblicata. Le precedenti undici schede restano identiche; verifica per-app, campi legali e URL nulli e HOLD applicabili invariati. Nessuna modifica alla Fase 2 o al sito pubblico.
 
 ## PDF Unifier: sostituzione del link non disponibile (preparazione soltanto)
 
