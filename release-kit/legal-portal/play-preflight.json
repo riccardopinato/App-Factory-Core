@@ -2697,14 +2697,14 @@
     {
       "repository": "riccardopinato/World-Days",
       "package_id": "com.riccardopinato.world_days",
-      "source_sha": "b9d85fe0e068aad06ed797a2c38736503d0048cf",
+      "source_sha": "af53d175472bee0be2dbbeae34660be62c731bf7",
       "scope": "SOURCE_ONLY",
       "manifest_path": "tool/bootstrap_platforms.sh",
       "hold": "OWNER_RELEASE_HOLD; fonti e gate editoriali, Ads/IAP da confermare per variante",
       "declarations": {
         "ads": {
           "state": "DRAFT_SOURCE",
-          "answer": "Direct google_mobile_ads 9.1.0, UMP flow behind mobile consent adapter, and in_app_purchase 3.3.1; lifetime Remove Ads entitlements. Runtime ads fail-closed until eligible, actual paid product/placement/consent/provider processing not certified. Owner release HOLD and no Play billing test.",
+          "answer": "Direct google_mobile_ads 9.1.0, UMP flow behind mobile consent adapter, and in_app_purchase 3.3.1; lifetime Remove Ads entitlements. Runtime ads fail-closed until eligible, actual paid product/placement/consent/provider processing not certified. Owner release HOLD and no Play billing test. Identical direct dependency and mobile monetization/billing source blobs at af53d175; source-default one-time product world_days_remove_ads_lifetime and production AdMob/UMP setup remain unverified. Reviewer can use the free path without purchasing; a Play-installed licensed test is required later for purchase/pending/cancel/restore/ack and ad suppression. No Play billing operation while HOLD.",
           "evidence": [
             {
               "path": "pubspec.yaml",
@@ -2725,12 +2725,40 @@
             {
               "path": "release-kit/OWNER_RELEASE_HOLD.json",
               "sha": "b9d85fe0e068aad06ed797a2c38736503d0048cf"
+            },
+            {
+              "path": "pubspec.yaml",
+              "sha": "af53d175472bee0be2dbbeae34660be62c731bf7"
+            },
+            {
+              "path": "lib/core/monetization/monetization_controller_mobile.dart",
+              "sha": "af53d175472bee0be2dbbeae34660be62c731bf7"
+            },
+            {
+              "path": "lib/core/entitlements/store_billing_adapter_mobile.dart",
+              "sha": "af53d175472bee0be2dbbeae34660be62c731bf7"
+            },
+            {
+              "path": "docs/DATA_SAFETY_INPUTS.md",
+              "sha": "af53d175472bee0be2dbbeae34660be62c731bf7"
+            },
+            {
+              "path": "release-kit/OWNER_RELEASE_HOLD.json",
+              "sha": "af53d175472bee0be2dbbeae34660be62c731bf7"
+            },
+            {
+              "path": "docs/PLAY_PHASE_K_SUBMISSION_PREP_2026-11-03.md",
+              "sha": "af53d175472bee0be2dbbeae34660be62c731bf7"
+            },
+            {
+              "path": "lib/features/settings/settings_page.dart",
+              "sha": "af53d175472bee0be2dbbeae34660be62c731bf7"
             }
           ]
         },
         "app_access": {
           "state": "DRAFT_SOURCE",
-          "answer": "No required app account or first-party account backend documented; optional Remove Ads uses provider/store account, not equivalent to app account. Final signed commercial variant and reviewer access pending.",
+          "answer": "No required app account or first-party account backend documented; optional Remove Ads uses provider/store account, not equivalent to app account. Final signed commercial variant and reviewer access pending. Reviewer draft for the current host: launch and browse Today, Discover, Calendar and observance details; use Saved and Settings without an app account. A purchase is not required for ordinary access; Settings Ads & privacy may show UMP choices and the optional Remove Ads flow, which is not an app login. Confirm actual Play reviewer access, entitlement paths and the final signed candidate later; no real user credentials or test purchases requested here.",
           "evidence": [
             {
               "path": "docs/DATA_SAFETY_INPUTS.md",
@@ -2743,6 +2771,26 @@
             {
               "path": "release-kit/manifest.json",
               "sha": "b9d85fe0e068aad06ed797a2c38736503d0048cf"
+            },
+            {
+              "path": "docs/DATA_SAFETY_INPUTS.md",
+              "sha": "af53d175472bee0be2dbbeae34660be62c731bf7"
+            },
+            {
+              "path": "pubspec.yaml",
+              "sha": "af53d175472bee0be2dbbeae34660be62c731bf7"
+            },
+            {
+              "path": "release-kit/manifest.json",
+              "sha": "af53d175472bee0be2dbbeae34660be62c731bf7"
+            },
+            {
+              "path": "lib/features/settings/settings_page.dart",
+              "sha": "af53d175472bee0be2dbbeae34660be62c731bf7"
+            },
+            {
+              "path": "docs/PLAY_STORE_LISTING_DRAFT_2026-11-03.md",
+              "sha": "af53d175472bee0be2dbbeae34660be62c731bf7"
             }
           ]
         },
@@ -2758,7 +2806,7 @@
         },
         "data_safety": {
           "state": "DRAFT_SOURCE",
-          "answer": "Local preferences, favorites, recents, streak/reminder/widget projection, entitlement cache and minimal pending purchase record (product/transaction/time); store manages payment, no app-card storage per docs. SDK Ads/UMP/billing can process identifiers, diagnostics, purchase state depending on config/consent. Public GitHub Pages catalog HTTPS GET (bundled fallback), request metadata visible to provider; policy docs no attachment of local prefs in requests, final traffic/backup/restore/SDK declarations unverified. Do not infer no data from local-first. Web preview distinct, no release authorization.",
+          "answer": "Local preferences, favorites, recents, streak/reminder/widget projection, entitlement cache and minimal pending purchase record (product/transaction/time); store manages payment, no app-card storage per docs. SDK Ads/UMP/billing can process identifiers, diagnostics, purchase state depending on config/consent. Public GitHub Pages catalog HTTPS GET (bundled fallback), request metadata visible to provider; policy docs no attachment of local prefs in requests, final traffic/backup/restore/SDK declarations unverified. Do not infer no data from local-first. Web preview distinct, no release authorization. Current exact main post-merge Development checks run 52355653449 succeeded (241 Flutter tests, 12 Rome civil-date tests, validated Web build and source dataset 1005 canonical/1001 visible, pack 2026.12.01.4; Android gate and APK upload skipped). #286 only fixes the civil-day scheduling of favorite/category reminders; no newly documented data fields or monetization change. Distinguish source-admitted runtime entries from research-only drafts #275/#278; no new publication or human content certification. Existing web/privacy.html is source only, not verified legal URL for the final candidate; manifest privacy/support links are still null and the conditional UMP Privacy choices is not a substitute for in-app policy. Preserve OWNER_RELEASE_HOLD.",
           "evidence": [
             {
               "path": "pubspec.yaml",
@@ -2791,12 +2839,60 @@
             {
               "path": "lib/core/monetization/monetization_controller_mobile.dart",
               "sha": "b9d85fe0e068aad06ed797a2c38736503d0048cf"
+            },
+            {
+              "path": "pubspec.yaml",
+              "sha": "af53d175472bee0be2dbbeae34660be62c731bf7"
+            },
+            {
+              "path": "docs/DATA_SAFETY_INPUTS.md",
+              "sha": "af53d175472bee0be2dbbeae34660be62c731bf7"
+            },
+            {
+              "path": "lib/data/preferences_repository.dart",
+              "sha": "af53d175472bee0be2dbbeae34660be62c731bf7"
+            },
+            {
+              "path": "lib/core/content_pack/content_pack_manager.dart",
+              "sha": "af53d175472bee0be2dbbeae34660be62c731bf7"
+            },
+            {
+              "path": "lib/core/content_pack/content_pack_runtime_mobile.dart",
+              "sha": "af53d175472bee0be2dbbeae34660be62c731bf7"
+            },
+            {
+              "path": "lib/core/entitlements/entitlement_store.dart",
+              "sha": "af53d175472bee0be2dbbeae34660be62c731bf7"
+            },
+            {
+              "path": "lib/core/entitlements/store_billing_adapter_mobile.dart",
+              "sha": "af53d175472bee0be2dbbeae34660be62c731bf7"
+            },
+            {
+              "path": "lib/core/monetization/monetization_controller_mobile.dart",
+              "sha": "af53d175472bee0be2dbbeae34660be62c731bf7"
+            },
+            {
+              "path": "lib/core/notifications/reminder_plan.dart",
+              "sha": "af53d175472bee0be2dbbeae34660be62c731bf7"
+            },
+            {
+              "path": "web/privacy.html",
+              "sha": "af53d175472bee0be2dbbeae34660be62c731bf7"
+            },
+            {
+              "path": "release-kit/manifest.json",
+              "sha": "af53d175472bee0be2dbbeae34660be62c731bf7"
+            },
+            {
+              "path": "release-kit/OWNER_RELEASE_HOLD.json",
+              "sha": "af53d175472bee0be2dbbeae34660be62c731bf7"
             }
           ]
         },
         "account_deletion": {
           "state": "DRAFT_SOURCE",
-          "answer": "No mandatory app account or first-party account backend documented; Google Play purchase/entitlement and Ads/UMP flows separate from app accounts. Local deletion/backup/provider rights and Console applicability pending.",
+          "answer": "No mandatory app account or first-party account backend documented; Google Play purchase/entitlement and Ads/UMP flows separate from app accounts. Local deletion/backup/provider rights and Console applicability pending. Current Data Safety source and manifest unchanged; no account deletion or local data/export capability is certified. Reconcile platform/provider rights and device-local deletion on the exact candidate.",
           "evidence": [
             {
               "path": "docs/DATA_SAFETY_INPUTS.md",
@@ -2805,6 +2901,14 @@
             {
               "path": "release-kit/manifest.json",
               "sha": "b9d85fe0e068aad06ed797a2c38736503d0048cf"
+            },
+            {
+              "path": "docs/DATA_SAFETY_INPUTS.md",
+              "sha": "af53d175472bee0be2dbbeae34660be62c731bf7"
+            },
+            {
+              "path": "release-kit/manifest.json",
+              "sha": "af53d175472bee0be2dbbeae34660be62c731bf7"
             }
           ]
         },
@@ -2825,7 +2929,7 @@
         },
         "permission_disclosures": {
           "state": "DRAFT_SOURCE",
-          "answer": "Generated Flutter shell; native retention tool injects POST_NOTIFICATIONS/RECEIVE_BOOT_COMPLETED, local reminders/widget; provider ads/billing and remote catalog dependency/merged permissions pending, no verified absence of location/mic/camera in exact build. No new physical or Play action permitted by HOLD.",
+          "answer": "Generated Flutter shell; native retention tool injects POST_NOTIFICATIONS/RECEIVE_BOOT_COMPLETED, local reminders/widget; provider ads/billing and remote catalog dependency/merged permissions pending, no verified absence of location/mic/camera in exact build. No new physical or Play action permitted by HOLD. Current exact source scaffolds and declared dependencies unchanged. #286 source corrects late reminders to their intended local civil date; actual post CI passed source/Web and Rome timezone tests only. No Android APK, merged manifest, physical notification/widget/delivery, or Play permission verification under HOLD. Test deny/revoke/resume, reboot, widget refresh and merged dependency permissions only when separately authorized.",
           "evidence": [
             {
               "path": "tool/bootstrap_platforms.sh",
@@ -2850,12 +2954,44 @@
             {
               "path": "release-kit/OWNER_RELEASE_HOLD.json",
               "sha": "b9d85fe0e068aad06ed797a2c38736503d0048cf"
+            },
+            {
+              "path": "tool/bootstrap_platforms.sh",
+              "sha": "af53d175472bee0be2dbbeae34660be62c731bf7"
+            },
+            {
+              "path": "tool/configure_native_retention.py",
+              "sha": "af53d175472bee0be2dbbeae34660be62c731bf7"
+            },
+            {
+              "path": "tool/configure_native_monetization.py",
+              "sha": "af53d175472bee0be2dbbeae34660be62c731bf7"
+            },
+            {
+              "path": "pubspec.yaml",
+              "sha": "af53d175472bee0be2dbbeae34660be62c731bf7"
+            },
+            {
+              "path": "docs/DATA_SAFETY_INPUTS.md",
+              "sha": "af53d175472bee0be2dbbeae34660be62c731bf7"
+            },
+            {
+              "path": "release-kit/OWNER_RELEASE_HOLD.json",
+              "sha": "af53d175472bee0be2dbbeae34660be62c731bf7"
+            },
+            {
+              "path": "lib/core/notifications/reminder_plan.dart",
+              "sha": "af53d175472bee0be2dbbeae34660be62c731bf7"
+            },
+            {
+              "path": "release-kit/manifest.json",
+              "sha": "af53d175472bee0be2dbbeae34660be62c731bf7"
             }
           ]
         },
         "export_cryptography": {
           "state": "DRAFT_SOURCE",
-          "answer": "Direct crypto 3.0.7 used in content_pack_manager SHA-256 comparison of downloaded catalog against manifest (integrity, not confidentiality); HTTPS catalog requests (platform transport) and APK signing (integrity identity) separate. No at-rest encryption proof for preferences/entitlements; actual SDK crypto and legal export classification unverified.",
+          "answer": "Direct crypto 3.0.7 used in content_pack_manager SHA-256 comparison of downloaded catalog against manifest (integrity, not confidentiality); HTTPS catalog requests (platform transport) and APK signing (integrity identity) separate. No at-rest encryption proof for preferences/entitlements; actual SDK crypto and legal export classification unverified. Same cited source blobs and direct dependency version at af53d175; no new cryptography certification or Store declaration.",
           "evidence": [
             {
               "path": "pubspec.yaml",
@@ -2876,6 +3012,26 @@
             {
               "path": "docs/DATA_SAFETY_INPUTS.md",
               "sha": "b9d85fe0e068aad06ed797a2c38736503d0048cf"
+            },
+            {
+              "path": "pubspec.yaml",
+              "sha": "af53d175472bee0be2dbbeae34660be62c731bf7"
+            },
+            {
+              "path": "lib/core/content_pack/content_pack_manager.dart",
+              "sha": "af53d175472bee0be2dbbeae34660be62c731bf7"
+            },
+            {
+              "path": "lib/core/content_pack/content_pack_runtime_mobile.dart",
+              "sha": "af53d175472bee0be2dbbeae34660be62c731bf7"
+            },
+            {
+              "path": "tool/configure_android_signing.py",
+              "sha": "af53d175472bee0be2dbbeae34660be62c731bf7"
+            },
+            {
+              "path": "docs/DATA_SAFETY_INPUTS.md",
+              "sha": "af53d175472bee0be2dbbeae34660be62c731bf7"
             }
           ]
         }
