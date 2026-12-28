@@ -322,6 +322,44 @@ class Phase2ContractTests(unittest.TestCase):
         packet["release_packet_sha256"] = phase2.canonical_sha256(packet)
         return drafts, packet
 
+    def test_tabletop_code8_rejects_resealed_historical_code7_packet(self):
+        real_drafts = phase2.validate_drafts(self.real_drafts, self.phase1)
+        tabletop = real_drafts["tabletop-motion-alarm"]
+        self.assertEqual(tabletop["version_code"], 8)
+        self.assertEqual(phase2.canonical_sha256(phase2.final_policy(tabletop)),
+                         "31326775a69c8735e7dca971b86ff782f591f1c670a9dab8bf04de8d540886be")
+        self.assertEqual(phase2.canonical_sha256(phase2.final_policy(real_drafts["rotate-180"])),
+                         "d33a6a91cf106490ace5bb752ec1f4a72d1a81087e0c7b794e328cf98f882da5")
+        _, packet = self.release_fixture()
+        drafts = real_drafts
+        for record in packet["records"]:
+            draft = drafts[record["slug"]]
+            record.update({name: draft[name] for name in phase2.RELEASE_IDENTITIES})
+            record["draft_sha256"] = phase2.canonical_sha256(draft)
+            record["final_policy_sha256"] = phase2.canonical_sha256(phase2.final_policy(draft))
+            record["release_review_sha256"] = phase2.canonical_sha256(
+                {k: v for k, v in record.items() if k != "release_review_sha256"})
+        packet["release_packet_sha256"] = phase2.canonical_sha256(
+            {k: v for k, v in packet.items() if k != "release_packet_sha256"})
+        phase2.validate_release_plan(packet, drafts)
+        for change in (
+            {"source_sha": "23bf4c1457cae89de6f8b46e5755a3d6506ace53",
+             "apk_sha256": "db73cd45c9c30b31a9dd52f8152d5025cc4017e73eaaa1a14068068cbd1fd964",
+             "aab_sha256": "7a10826bc44b5fbd6aed7b7041a51da3d62d280c10bbb884bc718eff2768a79f",
+             "candidate_evidence_url": "https://github.com/riccardopinato/Tabletop-Motion-Alarm/actions/runs/51722096834"},
+            {"draft_sha256": "68d0b33debe34728af4aa41b494d5182402d7d5f4da99a89045807de280e2287"},
+            {"final_policy_sha256": "9213a681c0809cfc6573cd9951e73e9e45823691b05b255217734b87a5ed9c88"},
+        ):
+            bad = copy.deepcopy(packet)
+            rec = next(r for r in bad["records"] if r["slug"] == "tabletop-motion-alarm")
+            rec.update(change)
+            rec["release_review_sha256"] = phase2.canonical_sha256(
+                {k: v for k, v in rec.items() if k != "release_review_sha256"})
+            bad["release_packet_sha256"] = phase2.canonical_sha256(
+                {k: v for k, v in bad.items() if k != "release_packet_sha256"})
+            with self.assertRaises(phase2.Invalid):
+                phase2.validate_release_plan(bad, drafts)
+
     def test_release_plan_blocks_missing_facts_wrong_site_or_digest(self):
         drafts, packet = self.release_fixture()
         for mutate in (

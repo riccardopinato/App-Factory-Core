@@ -12,7 +12,18 @@ I gate aperti restano tali.
 L'assenza di SDK rilevati nell'AAB non dimostra l'assenza di ogni trattamento fuori
 dall'app: hosting, supporto ed eventuali backup richiedono ancora evidenza.
 Un candidato successivo richiede aggiornamento delle evidenze e nuova revisione.
-Tabletop aggiornato al code 7: run 51722096834, source `23bf4c1457cae89de6f8b46e5755a3d6506ace53`; APK e AAB firmati INTERNAL e hash verificati dal pacchetto in custodia privata. L'APK compilato mantiene assenza INTERNET e le dichiarazioni dei permessi/backup; il diff da code 6 non cambia manifest, regole backup o dipendenze, salvo versionCode. Nessun collaudo code 7 dichiarato. Il testo nuovo richiede nuova revisione esatta.
+Tabletop riconciliato al code 8: run [52117039691](https://github.com/riccardopinato/Tabletop-Motion-Alarm/actions/runs/52117039691), source `476d5973cf37647e5f38a780b1b4fa582c47dc4a`. APK e AAB firmati INTERNAL, hash verificati direttamente dal pacchetto in custodia privata e coerenti con il receipt della pipeline:
+- ZIP: `9b7662873c64f8430f93d4944abc62d35790ab0b7402335331fa754f6e58bf74`.
+- APK: `635119e972a923fa0edc09784e5343e0639177a6c8b9e988c2fae95f84929965`.
+- AAB: `6e36bc5725d7b7227054a93aa6471690f4c8772dd323e670f81bb934dd1a75f7`.
+
+Il manifest binario dell'APK code 8 conferma package, versione, target 37,
+min 26, nove permessi e assenza INTERNET; le regole backup/estrazione e il
+metadato delle dipendenze nell'AAB sono identici byte per byte al code 7.
+La correzione Source EventRepository preserva il formato locale dei dati e
+sospende inserimenti/cancellazione se la cronologia non è leggibile; i testi
+IT/EN lo esplicitano senza dichiarare verifiche runtime o Store. La firma
+commerciale e il collaudo fisico del code 8 non risultano verificati.
 
 ## Controlli locali
 
@@ -86,13 +97,21 @@ la data effettiva, titolare/contatto, fatti di supporto/Gmail/basi giuridiche/di
 proprietà e configurazione del progetto/sito Spark dedicato, termini/trasferimenti,
 assenza di sovrascrittura e rollback, e autorizzazione al deploy effettivo.
 
-### Stato della revisione owner al 26 dicembre 2026
+### Stato della revisione owner al 28 dicembre 2026
 
-Il titolare ha approvato i testi finali IT/EN per gli esatti candidati indicati
-in questa Fase 2, vincolati ai digest `final_policy_sha256` seguenti:
+Il titolare aveva approvato il 26 dicembre i testi finali IT/EN per gli
+esatti candidati allora indicati, vincolati ai digest `final_policy_sha256`:
 
-- Tabletop Motion Alarm, build 7: `9213a681c0809cfc6573cd9951e73e9e45823691b05b255217734b87a5ed9c88`.
-- Rotate 180°, build 14: `d33a6a91cf106490ace5bb752ec1f4a72d1a81087e0c7b794e328cf98f882da5`.
+- Tabletop Motion Alarm, build 7 (storico, non più applicabile al candidato corrente): `9213a681c0809cfc6573cd9951e73e9e45823691b05b255217734b87a5ed9c88`.
+- Rotate 180°, build 14: `d33a6a91cf106490ace5bb752ec1f4a72d1a81087e0c7b794e328cf98f882da5`. Approvazione esatta invariata.
+
+Nuovo testo proposto, **da approvare nuovamente** per Tabletop build 8:
+`31326775a69c8735e7dca971b86ff782f591f1c670a9dab8bf04de8d540886be`.
+Il digest della bozza è
+`0355f512008d6a317e601e6d3c4e022d3954fbd22dcf313e1c45d73422c72510`.
+La precedente approvazione build 7 non si trasferisce al nuovo candidato.
+L'unica modifica sostanziale al testo è la gestione della cronologia
+non leggibile, oltre all'aggiornamento dell'identità versione.
 
 Il riferimento alla decisione è conservato nella revisione privata esterna al
 repository. L'approvazione riguarda solo i testi e non autentica la conformità

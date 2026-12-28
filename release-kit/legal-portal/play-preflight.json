@@ -6,7 +6,7 @@
     {
       "repository": "riccardopinato/Tabletop-Motion-Alarm",
       "package_id": "com.riccardopinato.tabletopalarm",
-      "source_sha": "a323b6042d8f84fadde3e9b3d94f8750604b0a53",
+      "source_sha": "476d5973cf37647e5f38a780b1b4fa582c47dc4a",
       "scope": "SOURCE_ONLY",
       "manifest_path": "app/src/main/AndroidManifest.xml",
       "declarations": {
@@ -16,15 +16,15 @@
           "evidence": [
             {
               "path": "app/build.gradle.kts",
-              "sha": "a323b6042d8f84fadde3e9b3d94f8750604b0a53"
+              "sha": "476d5973cf37647e5f38a780b1b4fa582c47dc4a"
             },
             {
               "path": "app/src/main/AndroidManifest.xml",
-              "sha": "a323b6042d8f84fadde3e9b3d94f8750604b0a53"
+              "sha": "476d5973cf37647e5f38a780b1b4fa582c47dc4a"
             },
             {
               "path": "release-kit/DATA_SAFETY_SOURCE_MATRIX.md",
-              "sha": "a323b6042d8f84fadde3e9b3d94f8750604b0a53"
+              "sha": "476d5973cf37647e5f38a780b1b4fa582c47dc4a"
             }
           ]
         },
@@ -34,15 +34,15 @@
           "evidence": [
             {
               "path": "app/src/main/AndroidManifest.xml",
-              "sha": "a323b6042d8f84fadde3e9b3d94f8750604b0a53"
+              "sha": "476d5973cf37647e5f38a780b1b4fa582c47dc4a"
             },
             {
               "path": "app/src/main/java/com/riccardopinato/tabletopalarm/data/SecurityRepository.kt",
-              "sha": "a323b6042d8f84fadde3e9b3d94f8750604b0a53"
+              "sha": "476d5973cf37647e5f38a780b1b4fa582c47dc4a"
             },
             {
               "path": "app/src/main/java/com/riccardopinato/tabletopalarm/auth/BiometricAuthManager.kt",
-              "sha": "a323b6042d8f84fadde3e9b3d94f8750604b0a53"
+              "sha": "476d5973cf37647e5f38a780b1b4fa582c47dc4a"
             }
           ]
         },
@@ -58,23 +58,27 @@
         },
         "data_safety": {
           "state": "DRAFT_SOURCE",
-          "answer": "Sensors and session/event history processed locally; PIN salt/hash and preferences stored locally. Android backup allows settings only; PIN, events, consent excluded. Final commercial AAB/runtime, platform support and hosted privacy policy unverified.",
+          "answer": "Sensors and session/event history processed locally; PIN salt/hash and preferences stored locally. Android backup allows settings only; PIN, events, session state and consent excluded. If stored event history is unreadable, code 8 withholds additions and clearing rather than overwriting it. Final commercial AAB/runtime, platform support and hosted privacy policy unverified.",
           "evidence": [
             {
               "path": "app/src/main/AndroidManifest.xml",
-              "sha": "a323b6042d8f84fadde3e9b3d94f8750604b0a53"
+              "sha": "476d5973cf37647e5f38a780b1b4fa582c47dc4a"
             },
             {
               "path": "app/src/main/res/xml/backup_rules.xml",
-              "sha": "a323b6042d8f84fadde3e9b3d94f8750604b0a53"
+              "sha": "476d5973cf37647e5f38a780b1b4fa582c47dc4a"
             },
             {
               "path": "app/src/main/res/xml/data_extraction_rules.xml",
-              "sha": "a323b6042d8f84fadde3e9b3d94f8750604b0a53"
+              "sha": "476d5973cf37647e5f38a780b1b4fa582c47dc4a"
             },
             {
               "path": "release-kit/DATA_SAFETY_SOURCE_MATRIX.md",
-              "sha": "a323b6042d8f84fadde3e9b3d94f8750604b0a53"
+              "sha": "476d5973cf37647e5f38a780b1b4fa582c47dc4a"
+            },
+            {
+              "path": "app/src/main/java/com/riccardopinato/tabletopalarm/data/EventRepository.kt",
+              "sha": "476d5973cf37647e5f38a780b1b4fa582c47dc4a"
             }
           ]
         },
@@ -84,15 +88,15 @@
           "evidence": [
             {
               "path": "app/build.gradle.kts",
-              "sha": "a323b6042d8f84fadde3e9b3d94f8750604b0a53"
+              "sha": "476d5973cf37647e5f38a780b1b4fa582c47dc4a"
             },
             {
               "path": "app/src/main/AndroidManifest.xml",
-              "sha": "a323b6042d8f84fadde3e9b3d94f8750604b0a53"
+              "sha": "476d5973cf37647e5f38a780b1b4fa582c47dc4a"
             },
             {
               "path": "app/src/main/java/com/riccardopinato/tabletopalarm/data/SecurityRepository.kt",
-              "sha": "a323b6042d8f84fadde3e9b3d94f8750604b0a53"
+              "sha": "476d5973cf37647e5f38a780b1b4fa582c47dc4a"
             }
           ]
         },
@@ -112,11 +116,11 @@
           "evidence": [
             {
               "path": "app/src/main/AndroidManifest.xml",
-              "sha": "a323b6042d8f84fadde3e9b3d94f8750604b0a53"
+              "sha": "476d5973cf37647e5f38a780b1b4fa582c47dc4a"
             },
             {
               "path": "app/src/main/java/com/riccardopinato/tabletopalarm/service/AlarmForegroundService.kt",
-              "sha": "a323b6042d8f84fadde3e9b3d94f8750604b0a53"
+              "sha": "476d5973cf37647e5f38a780b1b4fa582c47dc4a"
             }
           ]
         },
@@ -126,15 +130,15 @@
           "evidence": [
             {
               "path": "app/src/main/AndroidManifest.xml",
-              "sha": "a323b6042d8f84fadde3e9b3d94f8750604b0a53"
+              "sha": "476d5973cf37647e5f38a780b1b4fa582c47dc4a"
             },
             {
               "path": "app/src/main/java/com/riccardopinato/tabletopalarm/security/AutoLockAfterArm.kt",
-              "sha": "a323b6042d8f84fadde3e9b3d94f8750604b0a53"
+              "sha": "476d5973cf37647e5f38a780b1b4fa582c47dc4a"
             },
             {
               "path": "app/src/main/java/com/riccardopinato/tabletopalarm/hardware/AlarmOutputs.kt",
-              "sha": "a323b6042d8f84fadde3e9b3d94f8750604b0a53"
+              "sha": "476d5973cf37647e5f38a780b1b4fa582c47dc4a"
             }
           ]
         },
@@ -144,19 +148,19 @@
           "evidence": [
             {
               "path": "app/src/main/java/com/riccardopinato/tabletopalarm/data/SecurityRepository.kt",
-              "sha": "a323b6042d8f84fadde3e9b3d94f8750604b0a53"
+              "sha": "476d5973cf37647e5f38a780b1b4fa582c47dc4a"
             },
             {
               "path": "app/src/main/java/com/riccardopinato/tabletopalarm/auth/BiometricAuthManager.kt",
-              "sha": "a323b6042d8f84fadde3e9b3d94f8750604b0a53"
+              "sha": "476d5973cf37647e5f38a780b1b4fa582c47dc4a"
             },
             {
               "path": "app/build.gradle.kts",
-              "sha": "a323b6042d8f84fadde3e9b3d94f8750604b0a53"
+              "sha": "476d5973cf37647e5f38a780b1b4fa582c47dc4a"
             },
             {
               "path": "app/src/main/res/xml/data_extraction_rules.xml",
-              "sha": "a323b6042d8f84fadde3e9b3d94f8750604b0a53"
+              "sha": "476d5973cf37647e5f38a780b1b4fa582c47dc4a"
             }
           ]
         }
