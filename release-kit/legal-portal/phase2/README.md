@@ -12,7 +12,54 @@ I gate aperti restano tali.
 L'assenza di SDK rilevati nell'AAB non dimostra l'assenza di ogni trattamento fuori
 dall'app: hosting, supporto ed eventuali backup richiedono ancora evidenza.
 Un candidato successivo richiede aggiornamento delle evidenze e nuova revisione.
-Tabletop aggiornato al code 7: run 51722096834, source `23bf4c1457cae89de6f8b46e5755a3d6506ace53`; APK e AAB firmati INTERNAL e hash verificati dal pacchetto in custodia privata. L'APK compilato mantiene assenza INTERNET e le dichiarazioni dei permessi/backup; il diff da code 6 non cambia manifest, regole backup o dipendenze, salvo versionCode. Nessun collaudo code 7 dichiarato. Il testo nuovo richiede nuova revisione esatta.
+Tabletop riconciliato al code 8: run [52117039691](https://github.com/riccardopinato/Tabletop-Motion-Alarm/actions/runs/52117039691), source `476d5973cf37647e5f38a780b1b4fa582c47dc4a`. APK e AAB firmati INTERNAL, hash verificati direttamente dal pacchetto in custodia privata e coerenti con il receipt della pipeline:
+- ZIP: `9b7662873c64f8430f93d4944abc62d35790ab0b7402335331fa754f6e58bf74`.
+- APK: `635119e972a923fa0edc09784e5343e0639177a6c8b9e988c2fae95f84929965`.
+- AAB: `6e36bc5725d7b7227054a93aa6471690f4c8772dd323e670f81bb934dd1a75f7`.
+
+Il manifest binario dell'APK code 8 conferma package, versione, target 37,
+min 26, nove permessi e assenza INTERNET; le regole backup/estrazione e il
+metadato delle dipendenze nell'AAB sono identici byte per byte al code 7.
+La correzione Source EventRepository preserva il formato locale dei dati e
+sospende inserimenti/cancellazione se la cronologia non è leggibile; i testi
+IT/EN lo esplicitano senza dichiarare verifiche runtime o Store. La firma
+commerciale e il collaudo fisico del code 8 non risultano verificati.
+
+## Prima pubblicazione legale osservata — 28 dicembre 2026
+
+**OBSERVED_PUBLIC_HTTPS (Gate 5b):** per le due informative selezionate,
+pubblicate il 28 dicembre 2026, la release dedicata Firebase Hosting (Spark)
+è stata verificata dopo l'intervento autorizzato. Data di efficacia: 2026-12-28.
+Non è una pubblicazione delle app, una certificazione legale professionale,
+né un'attestazione di compatibilità con Google Play.
+
+- Portale: https://rp-digital-legal-portal.web.app/
+- [Tabletop Motion Alarm, 1.0.0 (build 8)](https://rp-digital-legal-portal.web.app/tabletop-motion-alarm.html)
+- [Rotate 180°, 0.8.4 (build 14)](https://rp-digital-legal-portal.web.app/rotate-180.html)
+- Release live `1798470920541000`, versione Hosting `86ffc8cafdcbe8f6`,
+  tipo DEPLOY, osservata il `2026-12-28T15:15:20.541Z`.
+
+Tutti e cinque i GET anonimi HTTPS hanno restituito HTTP 200, TLS valido,
+nessun redirect, MIME coerente e identico SHA-256 dei byte rispetto all'export
+approvato. Il controllo canonico della coerenza del receipt è riuscito.
+Riepilogo pubblico dei byte osservati (28 dicembre; non verifica continua):
+
+| Percorso | MIME | SHA-256 |
+|---|---|---|
+| `/` | `text/html; charset=utf-8` | `9d311360ad00920bfe270819122f47a3f2fddc064e215ad48f306b26b8545eab` |
+| `/robots.txt` | `text/plain; charset=utf-8` | `16ceb5ee3e0dc13aa9adf31a3ebbe45a1d965b8c2b9f72eaf84e5911e140ed95` |
+| `/rotate-180.html` | `text/html; charset=utf-8` | `1bc2081b6e7332d07869583e41f207754e12cfd98796675d129b6f9261048cd6` |
+| `/style.css` | `text/css; charset=utf-8` | `27dbf0c53681658435d22ec07bbb39367bbf31790e1402cd08096591a41dc5b6` |
+| `/tabletop-motion-alarm.html` | `text/html; charset=utf-8` | `f778b26f9e3c7b7e3279010b65e5f8626f9019d150ec77952fde804799c228c4` |
+
+Le prove originali, il pacchetto di revisione e il receipt completo restano
+conservati privatamente, fuori dal repository. Il precedente endpoint Vercel
+di Rotate non è stato sovrascritto. Questa registrazione è circoscritta alle
+policy osservate: i cataloghi e i renderer di staging restano invariati;
+nessun nuovo gate, permesso, workflow o deployment automatico. I link
+nell'app e in Play Console, la firma commerciale, le dichiarazioni, i test
+fisici e la pubblicazione Store restano da verificare separatamente sui
+rispettivi candidati.
 
 ## Controlli locali
 
@@ -86,13 +133,21 @@ la data effettiva, titolare/contatto, fatti di supporto/Gmail/basi giuridiche/di
 proprietà e configurazione del progetto/sito Spark dedicato, termini/trasferimenti,
 assenza di sovrascrittura e rollback, e autorizzazione al deploy effettivo.
 
-### Stato della revisione owner al 26 dicembre 2026
+### Stato storico della revisione owner al 28 dicembre 2026 (prima del deploy)
 
-Il titolare ha approvato i testi finali IT/EN per gli esatti candidati indicati
-in questa Fase 2, vincolati ai digest `final_policy_sha256` seguenti:
+Il titolare aveva approvato il 26 dicembre i testi finali IT/EN per gli
+esatti candidati allora indicati, vincolati ai digest `final_policy_sha256`:
 
-- Tabletop Motion Alarm, build 7: `9213a681c0809cfc6573cd9951e73e9e45823691b05b255217734b87a5ed9c88`.
-- Rotate 180°, build 14: `d33a6a91cf106490ace5bb752ec1f4a72d1a81087e0c7b794e328cf98f882da5`.
+- Tabletop Motion Alarm, build 7 (storico, non più applicabile al candidato corrente): `9213a681c0809cfc6573cd9951e73e9e45823691b05b255217734b87a5ed9c88`.
+- Rotate 180°, build 14: `d33a6a91cf106490ace5bb752ec1f4a72d1a81087e0c7b794e328cf98f882da5`. Approvazione esatta invariata.
+
+Nuovo testo proposto, **da approvare nuovamente** per Tabletop build 8:
+`31326775a69c8735e7dca971b86ff782f591f1c670a9dab8bf04de8d540886be`.
+Il digest della bozza è
+`0355f512008d6a317e601e6d3c4e022d3954fbd22dcf313e1c45d73422c72510`.
+La precedente approvazione build 7 non si trasferisce al nuovo candidato.
+L'unica modifica sostanziale al testo è la gestione della cronologia
+non leggibile, oltre all'aggiornamento dell'identità versione.
 
 Il riferimento alla decisione è conservato nella revisione privata esterna al
 repository. L'approvazione riguarda solo i testi e non autentica la conformità
@@ -102,7 +157,9 @@ nessuna data è anticipata o retrodatata. Restano necessari i riferimenti reali
 della revisione legale, le evidenze di proprietà/configurazione/termini e
 trasferimenti del sito, il primo rilascio/rollback e la verifica HTTPS
 successiva al deploy. I record JSON restano invariati DRAFT_NOT_PUBLISHABLE;
-nessun pacchetto completo o receipt osservato è dichiarato. I gate 5a/5b
+in questa istantanea pre-deploy non era ancora dichiarato un receipt osservato.
+La registrazione successiva è riportata nella sezione di pubblicazione osservata.
+I gate 5a/5b
 sono distinti nel documento `../HOSTING_AUDIT_2026-12-03.md`.
 
 `--check-final-policy` stampa soltanto i digest della trasformazione testuale
@@ -139,3 +196,153 @@ controlla la coerenza di `state: OBSERVED_PUBLIC_HTTPS`, `manifest_sha256`,
 `body_sha256`, `content_type`, `anonymous`, `tls_valid`, `no_redirect`. Non effettua
 richieste né attesta la veridicità delle osservazioni. Nessun gate Android/Store
 viene rimosso; nessuna credenziale, nuovo provider o deploy automatico.
+
+## Estensione incrementale approvata — solo aggiunte, nessun deploy
+
+Il modulo separato `incremental.py` riusa i controlli locali della prima
+release, senza cambiare `build.py`, i suoi pin, digest o receipt storico.
+Non modifica la Fase 1 né converte le sue bozze in testi pubblicabili. La
+registry canonica `admitted_candidates.json` è inizialmente vuota: i due
+digest di custodia precedenti sono deliberatamente `null`, non prove
+inserite per simulazione. Solo una futura PR con revisione indipendente può
+ammettere un'app, agganciando i digest effettivi del manifest e receipt
+precedente, l'inventario osservato completo e le identità effettive.
+Le funzioni di verifica non autenticano le referenze o le osservazioni.
+
+Ogni nuovo record usa i campi legacy di bozza, più `final_policy` IT/EN
+esplicita e i riferimenti `candidate_scope_review_reference`,
+`hold_scope_review_reference`, `admission_review_reference`. Nessun
+testo sorgente incompleto viene trasformato automaticamente nel testo finale.
+Richiede APK/AAB reali e distinti, package/identità coerenti, SHA, versione,
+run candidato e scope INTERNAL/PRODUCTION qualificato (non QA separata).
+I campi data, review e URL nella bozza restano null. La review di HOLD deve
+attestare un perimetro effettivamente autorizzato; non rimuove HOLD.
+I riferimenti di approvazione devono essere verificati realmente da un operatore
+autorizzato. Il supporto e hosting comuni già approvati non richiedono
+una nuova conferma se invariati nel medesimo perimetro; il testo app-specifico,
+le basi giuridiche e i dati effettivi richiedono comunque review.
+
+Il record precedente in registry contiene release/versione Firebase osservate,
+nomi/slug già pubblicati, hash esatti di tutti i file e digest del manifest/
+receipt originali (prove private effettive). Per ogni incremento successivo
+aggiornare tale ancora solo da precedente receipt autentico e verificato,
+con review indipendente. L'export non procede finché i pin di custodia mancano.
+I file di input privati devono essere esterni al repository, regolari, senza
+symlink, in directory controllate dal revisore; non fornire credenziali.
+
+Il packet esterno schema2 usa state `LEGAL_SITE_INCREMENTAL_PREDEPLOY_REVIEWED_BY_OWNER`,
+site con gli stessi SITE_REFS, `previous_inventory_sha256`,
+`previous_manifest_sha256`, `previous_receipt_sha256`, `records` e
+`release_packet_sha256` (digest di tutti gli altri campi). Ogni record seleziona
+solo uno slug ammesso non già pubblicato, con i campi review della prima release
+e `admission_sha256` del record registry esatto, più `release_review_sha256`.
+L'inventario precedente esterno contiene `release_id`, `hosting_version`,
+`files`, `observed_reference`, `rollback_reference`: tutti corrispondenti a
+evidenze reali in custodia, non una nuova verifica di rete automatica.
+
+```sh
+python3 release-kit/legal-portal/phase2/incremental.py --check-admissions
+python3 release-kit/legal-portal/phase2/incremental.py --check-release \
+  --previous-manifest /private/manifest.json --previous-receipt /private/receipt.json \
+  --previous-files /private/previous-export --inventory /private/live-inventory.json \
+  --approval /private/incremental-review.json
+```
+
+Sostituire `--check-release` con `--export-release --out /private/new-export`
+per soli byte locali, in directory nuova; dopo deploy separatamente autorizzato,
+`--check-release-receipt --receipt /private/new-receipt.json` controlla la
+coerenza della ricevuta contro tutti i file. Il risultato è sempre un piano
+locale, senza attivazione Firebase. `--publish` è permanentemente bloccato.
+
+Prima del deploy Gate 5a: ricontrollare da fonti effettive inventario completo del
+sito e release corrente, proprietà/configurazione Spark, termini, esatto export
+e autorizzazione al deploy, rollback alla release precedente. Un cambiamento
+inatteso o impossibilità di verificare tutto blocca il deploy; la CLI confronta
+input e digest e non garantisce assenza di concorrenza sul server. L'export
+include l'intero sito: vecchie policy, CSS e robots conservati byte per byte,
+nuove pagine ammesse, indice rigenerato. La sostituzione di policy esistenti non
+è supportata in questa corsia. Prima del deploy approvare l'esatto manifest
+completo; nessuna prova privata viene copiata nei file pubblici. Gate 5b:
+verificare HTTP anonimo 200/TLS/no redirect/MIME/digest per ogni file e registrare
+riferimento release effettivo. Solo allora una nuova informativa può essere
+dichiarata pubblicata. Firma commerciale, collaudo, link in-app, dichiarazioni
+e pubblicazione Store restano gate distinti. Nessun aggiornamento automatico:
+non esiste workflow di deploy aggiunto.
+
+
+## Ricertificazione eccezionale della primissima release (nessun deploy)
+
+La prima release legale ha un receipt osservato conservato, con digest canonico
+`b364300325fb8b0f4d426ba73d48842a43bb5ee87fcb03ec56fb4384ab7ee976` e hash dei byte
+`897853d895f5ab29520063d4d47c4daf6ed32afd2d7ea3f79486d5ee5931c0ee`. Il manifest
+originale attestato dal receipt (`78e4fda49a5efc3a06436c6dac8ffbaa52b5ab4fc3a0915a07fe6f1995091d33`)
+**non è stato recuperato**. Non ricostruire o rinominare un manifest sintetico:
+il percorso normale con il manifest e receipt originali resta invariato.
+
+Il percorso alternativo, autorizzato per la ricertificazione della sola release
+storica con due policy e cinque file esatti, resta inattivo. La registry
+`recovery_anchor` è inizialmente `null`; i pin originali manifest/receipt
+restano null e nessuna nuova app è ammessa. Una futura PR revisionata può
+registrare soltanto i digest effettivi della nuova prova privata:
+`type: RECOVERY_EVIDENCE_ANCHOR_V1`, `manifest_recovery: NOT_RECOVERED`,
+`evidence_sha256`, `receipt_sha256`. Non inserire riferimenti privati o
+contenuti del receipt storico nel repository. L'ammissione delle app e le
+approvazioni 5a/5b non cambiano. Nessuna autorizzazione al deploy deriva dalla
+ricertificazione.
+
+La prova privata ha schema1, tipo e stato come sopra, i tre digest storici
+attestati, digest dell'inventario osservato, origine, release/versione Firebase,
+hash dei cinque file e record delle due policy storiche ricavati dai pin e
+testi legacy effettivi, non dal manifest perso. I record includono package,
+versione, firma INTERNAL qualificata, sorgente, APK/AAB, run, digest della
+bozza e del testo finale, data effettiva 2026-12-28 e URL. Il digest della
+review originale resta `null` con provenienza esplicita, senza inventare
+un'approvazione storica. I riferimenti autentici della decisione owner,
+revisione indipendente, dossier storico e custodia del receipt sono richiesti
+separatamente. Il nuovo receipt di revisione è schema1, stesso tipo,
+`state: RECERTIFICATION_EVIDENCE_REVIEWED_NOT_ORIGINAL_RECEIPT`, con digest
+dell'evidence, inventario, e riferimenti owner/revisore corrispondenti. Entrambi
+i digest nuovi devono essere fissati e revisionati nella registry prima dell'uso.
+
+Prima di qualsiasi export alternativo occorre un inventario autenticato,
+completo e attuale del progetto/sito Spark dedicato: origine, release/versione
+esatte, rollback alla stessa versione storica, configurazione, Analytics false,
+esatto roster dei cinque file pubblici e relativi SHA-256. L'inventario dichiara
+`authenticated: true`, `complete_inventory: true`, `observed_file_count`,
+`files`, `provider_metadata`, riferimenti reali all'inventario, rollback e
+configurazione. La CLI non autentica tali affermazioni; l'operatore le verifica
+indipendentemente tramite accesso autorizzato. Il conteggio Hosting può includere
+file tecnici generati dal provider, ma **nessun extra è presunto**: per ogni
+metadata separato occorrono path, SHA-256, classificazione
+`PROVIDER_GENERATED_NOT_PUBLIC_EXPORT` e riferimenti reali al provider/revisione.
+Il conteggio totale deve coincidere con il roster effettivamente provato.
+Un file pubblico inatteso, metadata ignoto, conteggio non riconciliato,
+inventario parziale o rollback non verificato blocca tutto. La UI che mostra
+sette file non prova la natura dei due ulteriori elementi; fino a verifica
+dell'inventario autentico, il gate rimane OPEN.
+
+La modalità con recovery impone il receipt storico originale, prova nuova e
+nuovo receipt distinti; rifiuta il mix con `--previous-manifest`. Il packet
+esterno schema3 usa state
+`LEGAL_SITE_INCREMENTAL_RECOVERY_PREDEPLOY_REVIEWED_BY_OWNER`, i normali site e
+record per-app sigillati, `previous_inventory_sha256`,
+`recovery_evidence_sha256`, `recovery_receipt_sha256` e digest del packet
+integrale. I campi del normale manifest/receipt non vengono riutilizzati per
+mascherare i digest di recovery.
+
+```sh
+python3 release-kit/legal-portal/phase2/incremental.py --check-release \
+  --previous-recovery /private/recertification-evidence.json \
+  --previous-receipt /private/original-observed-receipt.json \
+  --recovery-receipt /private/recertification-review-receipt.json \
+  --previous-files /private/first-release-files --inventory /private/live-inventory.json \
+  --approval /private/incremental-recovery-review.json
+```
+
+Stesse regole di output esterno/atomico, nessuna rete o deploy, preservazione
+byte-identica delle policy e file statici esistenti, solo indice aggiornabile;
+`--publish` continua a essere bloccato. Il nuovo manifest di piano, privato,
+dichiara `historical_recovery` con i digest distinti e NOT_RECOVERED. Se una
+futura release incrementale viene separatamente autorizzata, esportata e
+osservata, il suo **reale** manifest/receipt diventa la prossima ancora normale
+solo dopo nuova review. Nessuna prova sintetica ammessa in produzione.

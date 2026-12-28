@@ -1,4 +1,4 @@
-"""Fail-closed tests for the nine staging drafts and inert preview generator."""
+"""Fail-closed tests for the twenty-five staging drafts and inert preview generator."""
 import json
 from pathlib import Path
 import subprocess
@@ -26,9 +26,10 @@ class LegalPortalTests(unittest.TestCase):
             cmd += ["--catalog", str(self.copy)]
         return subprocess.run(cmd, capture_output=True, text=True, check=False)
 
-    def test_exact_nine_drafts_check(self):
+    def test_exact_twenty_five_drafts_check(self):
         response = self.run_build("--check")
         self.assertEqual(response.returncode, 0, response.stderr)
+        self.assertIn("twenty-five source-scoped drafts", response.stdout)
         self.assertIn("PUBLICATION BLOCKED", response.stdout)
 
     def test_preview_explicit_and_noindex(self):
@@ -36,7 +37,7 @@ class LegalPortalTests(unittest.TestCase):
         response = self.run_build("--preview", "--out", str(output))
         self.assertEqual(response.returncode, 0, response.stderr)
         pages = list(output.glob("*.html"))
-        self.assertEqual(len(pages), 10)
+        self.assertEqual(len(pages), 26)
         for page in pages:
             txt = page.read_text(encoding="utf-8")
             self.assertIn("noindex,nofollow,noarchive", txt)
@@ -69,7 +70,7 @@ class LegalPortalTests(unittest.TestCase):
             "tabletop-motion-alarm": ("riccardopinato/Tabletop-Motion-Alarm",
                 "com.riccardopinato.tabletopalarm", "release-kit/PRIVACY_POLICY_DRAFT.md"),
             "framelab": ("riccardopinato/FrameLab-Google-AI-Studio",
-                "com.framelab.framelab", "release-kit/DATA_SAFETY_SOURCE_MATRIX.md"),
+                "com.riccardopinato.framelab", "release-kit/DATA_SAFETY_SOURCE_MATRIX.md"),
             "gallerydrift": ("riccardopinato/GalleryDrift",
                 "com.riccardopinato.gallerydrift", "README.md"),
         }
@@ -90,10 +91,145 @@ class LegalPortalTests(unittest.TestCase):
                 rendered = (out / f"{slug}.html").read_text(encoding="utf-8")
                 self.assertIn(package_id, rendered)
                 self.assertIn(app["commit"], rendered)
+                if slug == "framelab":
+                    # Retain the distinct historical QA identity without promoting it.
+                    self.assertIn("com.framelab.framelab", rendered)
+                    self.assertIn("3d671dc00a9662e454c31e05592a18464280a88e", rendered)
                 self.assertIn("noindex,nofollow,noarchive", rendered)
                 self.data["apps"] = [row for row in original if row["slug"] != slug]
                 self.assertEqual(self.run_build("--check", modified=True).returncode, 2)
         self.data["apps"] = original
+
+    def test_second_wave_candidates_are_source_scoped_and_required(self):
+        expected = {
+            "cooking-anime": (
+                "riccardopinato/CookingAnime", "com.riccardopinato.animekitchen",
+                "b8390d03e7882121b2932cddcb59aa02d38c69e6",
+                "release-kit/privacy-policy-draft.md",
+                ("162 ricette", "SharedPreferences", "#107", "#44", "Google Fonts")),
+            "world-days": (
+                "riccardopinato/World-Days", "com.riccardopinato.world_days",
+                "b6415f8b525c499841f9580a1d66787fdd465e1f",
+                "docs/DATA_SAFETY_INPUTS.md",
+                ("POST_NOTIFICATIONS", "RECEIVE_BOOT_COMPLETED", "OWNER_RELEASE_HOLD",
+                 "world_days_remove_ads_lifetime", "Google Mobile Ads", "UMP",
+                 "Google Play Billing")),
+        }
+        original = self.data["apps"][:]
+        out = self.root / "second-wave-preview"
+        self.assertEqual(self.run_build("--preview", "--out", str(out)).returncode, 0)
+        index = (out / "index.html").read_text(encoding="utf-8")
+        self.assertIn("Venticinque bozze", index)
+        for slug, (repository, package_id, commit, source, markers) in expected.items():
+            with self.subTest(slug=slug):
+                matches = [app for app in original if app["slug"] == slug]
+                self.assertEqual(len(matches), 1)
+                app = matches[0]
+                self.assertEqual((app["repository"], app["package_id"], app["commit"],
+                                  app["source"]), (repository, package_id, commit, source))
+                self.assertEqual(app["state"], "DRAFT_NOT_PUBLISHABLE")
+                for field in ("legal_operator", "privacy_contact", "effective_date",
+                              "review_reference", "publication_url"):
+                    self.assertIsNone(app[field])
+                rendered = (out / f"{slug}.html").read_text(encoding="utf-8")
+                self.assertIn(package_id, rendered)
+                self.assertIn(f"https://github.com/{repository}/blob/{commit}/{source}",
+                              rendered)
+                self.assertIn("noindex,nofollow,noarchive", rendered)
+                self.assertIn("BOZZA INTERNA", rendered)
+                self.assertIn(f'href="{slug}.html"', index)
+                for marker in markers:
+                    self.assertIn(marker, rendered)
+                self.data["apps"] = [row for row in original if row["slug"] != slug]
+                self.assertEqual(self.run_build("--check", modified=True).returncode, 2)
+        self.data["apps"] = original
+
+    def test_remaining_fourteen_drafts_are_source_scoped_and_required(self):
+        expected = {
+            "trailpath": (
+                "riccardopinato/TrailPath", "com.riccardopinato.trail_path",
+                "21f3fc6e1f36d5448046aacb0b6db4fde5e6f93b",
+                "docs/PLAY_DATA_SAFETY_INPUTS.md"),
+            "adaptive-landscape-android": (
+                "riccardopinato/Adaptive-Landscape-Android", "it.riccardopinato.adaptive_landscape",
+                "b5693197e3e6643fae963df57f00998080a1752d",
+                "docs/PRIVACY_IT.md"),
+            "parentsai": (
+                "riccardopinato/ParentsAI", "com.aistudio.genitoriai.vpxmbq",
+                "838e79191a3a6a35cd23d79c26eafab5dc3b3fa5",
+                "release-kit/DATA_SAFETY_SOURCE_MATRIX.md"),
+            "focussense": (
+                "riccardopinato/FocuSense", "com.utilitylab.focussense",
+                "c5a8896d07447b62b9ec13a47bc86e50aa8e68cf",
+                "release-kit/DATA_SAFETY_SOURCE_MATRIX.md"),
+            "notification-control": (
+                "riccardopinato/Notification-Control", "com.riccardopinato.notificationcontrol",
+                "379d521ebef59b2a83d03abd232885037dc74e9f",
+                "release-kit/DATA_SAFETY_SOURCE_MATRIX.md"),
+            "notes-ecosistema": (
+                "riccardopinato/Notes-Ecosistema", "it.notes.ecosystem.lymlyc",
+                "0e201bd7ddbd36bfd13af9f23734dff5d2046370",
+                "release-kit/DATA_SAFETY_SOURCE_MATRIX.md"),
+            "corpo-umano": (
+                "riccardopinato/App-corpo-umano", "com.riccardopinato.edu_01",
+                "a26b5194148ac972c3715f21530f633c00d18d5e",
+                "release-kit/DATA_SAFETY_SOURCE_MATRIX.md"),
+            "pocket-guard": (
+                "riccardopinato/Pocket-Guard", "com.riccardopinato.pocketguard",
+                "f14e638bc5f3891e881f83e18e5ee10d3c7d26ea",
+                "release-kit/DATA_SAFETY_SOURCE_MATRIX.md"),
+            "phone-guard": (
+                "riccardopinato/Phone-Guard", "com.riccardopinato.phoneguard",
+                "70e50f829b22fd828db109002444730a79964c1e",
+                "PRIVACY_POLICY_DRAFT_0_9_7.md"),
+            "cashmate-ai": (
+                "riccardopinato/CashMateAI", "com.aistudio.cashmate.aqzwlx",
+                "af32524df48e7ed5c95438dd913f92259f1cd35b",
+                "release-kit/DATA_SAFETY_SOURCE_MATRIX.md"),
+            "camperboss": (
+                "riccardopinato/CamperBoss", "com.camperboss.camperboss",
+                "fe3b10d435e120cc952a90cd6bc06c66b6b2521a",
+                "docs/privacy/data-inventory.md"),
+            "art-drift": (
+                "riccardopinato/ArtDrift-Infinite-Art-Gallery", "com.riccardopinato.artdrift",
+                "11e22a884e25fe8fbb4e73355acc321870ca10f9",
+                "docs/PLAY_DATA_SAFETY_SOURCE_DRAFT.md"),
+            "annas-diary": (
+                "riccardopinato/Agenda-per-Anna", "com.riccardopinato.agenda_per_anna",
+                "633a75e077c1091ac45a328a3b04b2d4951531c1",
+                "docs/PLAY_STORE_DATA_SAFETY.md"),
+            "wonderlog": (
+                "riccardopinato/Wonderlog", "com.aistudio.wanderlogmemories.pqrzmx",
+                "d84b2685b42935042183cc70937dc981001fdb16",
+                "release-kit/DATA_SAFETY_SOURCE_MATRIX.md"),
+        }
+        original = self.data["apps"][:]
+        out = self.root / "portfolio-preview"
+        self.assertEqual(self.run_build("--preview", "--out", str(out)).returncode, 0)
+        index = (out / "index.html").read_text(encoding="utf-8")
+        for slug, (repository, package_id, commit, source) in expected.items():
+            with self.subTest(slug=slug):
+                matches = [app for app in original if app["slug"] == slug]
+                self.assertEqual(len(matches), 1)
+                app = matches[0]
+                self.assertEqual((app["repository"], app["package_id"], app["commit"],
+                                  app["source"]), (repository, package_id, commit, source))
+                self.assertEqual(app["state"], "DRAFT_NOT_PUBLISHABLE")
+                for field in ("legal_operator", "privacy_contact", "effective_date",
+                              "review_reference", "publication_url"):
+                    self.assertIsNone(app[field])
+                    app[field] = "not approved"
+                    self.assertEqual(self.run_build("--check", modified=True).returncode, 2)
+                    app[field] = None
+                rendered = (out / f"{slug}.html").read_text(encoding="utf-8")
+                self.assertIn(package_id, rendered)
+                self.assertIn(f"https://github.com/{repository}/blob/{commit}/{source}", rendered)
+                self.assertIn("noindex,nofollow,noarchive", rendered)
+                self.assertIn("BOZZA INTERNA", rendered)
+                self.assertIn(f'href="{slug}.html"', index)
+                self.data["apps"] = [row for row in original if row["slug"] != slug]
+                self.assertEqual(self.run_build("--check", modified=True).returncode, 2)
+                self.data["apps"] = original
 
     def test_never_publish_even_if_requested(self):
         output = self.root / "public"

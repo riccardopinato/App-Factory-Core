@@ -318,13 +318,14 @@
       "slug": "framelab",
       "name": "FrameLab",
       "repository": "riccardopinato/FrameLab-Google-AI-Studio",
-      "commit": "081ac96f6b2a06888c7a5022e4174f940970e133",
+      "commit": "48938cf9e2b30e423e74547e65694985a59a991b",
       "source": "release-kit/DATA_SAFETY_SOURCE_MATRIX.md",
-      "package_id": "com.framelab.framelab",
+      "package_id": "com.riccardopinato.framelab",
       "sections": [
         {
           "heading": "Apprendimento fotografico e uso locale",
           "paragraphs": [
+            "Identità Android commerciale scelta dal titolare e presente nel nuovo sorgente: com.riccardopinato.framelab. Il precedente record 081ac96f6b2a06888c7a5022e4174f940970e133 e il candidato QA storico 3d671dc00a9662e454c31e05592a18464280a88e riguardavano com.framelab.framelab. La CI 52341224315 ha osservato il nuovo package nell'APK interno, senza consegna binaria o test fisico; nessuna migrazione di dati, firma commerciale o prova Play del nuovo ID. L'integrazione Studio Luce separata non fa parte di questo SHA.",
             "La matrice sorgente descrive preferenze fotografiche, livello e attrezzatura, contenuti salvati, raccolte, note e stati di completamento. La prova QA storica ha riaperto profilo, nota e raccolta nello stesso archivio SQLite privato su emulatore offline; non dimostra backup, restore cloud o trasferimento tra telefoni."
           ]
         },
@@ -384,6 +385,707 @@
         "Confermare identità, recapito pubblico, data, revisione e URL HTTPS approvato; il riepilogo in-app non è la policy pubblica.",
         "Verificare merged manifest, permessi media e necessità accesso ampio, SDK ML Kit/dipendenze, rete, backup e retention sul candidato esatto.",
         "Provare accesso negato, parziale e revocato, conferma cestino e cancellazione indice; mantenere NO-GO fino alle evidenze fisiche e Store."
+      ],
+      "state": "DRAFT_NOT_PUBLISHABLE",
+      "legal_operator": null,
+      "privacy_contact": null,
+      "effective_date": null,
+      "review_reference": null,
+      "publication_url": null
+    },
+    {
+      "slug": "cooking-anime",
+      "name": "Cooking Anime (In Cucina con gli Anime)",
+      "repository": "riccardopinato/CookingAnime",
+      "commit": "b8390d03e7882121b2932cddcb59aa02d38c69e6",
+      "source": "release-kit/privacy-policy-draft.md",
+      "package_id": "com.riccardopinato.animekitchen",
+      "sections": [
+        {
+          "heading": "Ricette e dati memorizzati sul dispositivo",
+          "paragraphs": [
+            "Il sorgente 0.10.0+10 contiene 162 ricette consultabili senza un account dell’app, con immagini incluse nel pacchetto. Preferiti, lista della spesa, lingua e tema sono memorizzati tramite SharedPreferences; il flusso di cucina guidata conserva i passaggi completati, il progresso e le informazioni dei timer per riprendere la preparazione. È prevista anche la memorizzazione della scelta locale sugli annunci e del relativo timestamp. Non è documentata una sincronizzazione dell’account o un’esportazione server di questi dati."
+          ]
+        },
+        {
+          "heading": "Rimozione dei dati e backup",
+          "paragraphs": [
+            "L’utente può rimuovere preferiti e voci della spesa e reimpostare la scelta locale sugli annunci. La cancellazione dei dati dell’app dalle impostazioni Android rimuove la copia locale e può essere irreversibile; non certifica la cancellazione di eventuali copie di backup o dati presso provider. Il backup e il ripristino dipendono dalla configurazione effettiva del pacchetto e del dispositivo e non sono ancora verificati."
+          ]
+        },
+        {
+          "heading": "Servizi e traffico di rete",
+          "paragraphs": [
+            "Nel pubspec del sorgente osservato non sono montati SDK AdMob, UMP o Play Billing e non è dichiarato un provider di account. La scelta locale sugli annunci non costituisce consenso a un provider pubblicitario. L’app usa Google Fonts (Caveat): eventuale recupero del font dalla rete, diagnostica, SDK transitivi, permessi effettivi e trattamento dei dati devono essere verificati sull’AAB finale. La variante commerciale prevista dalla PR #107 è separata e resta bloccata; la presente scheda non descrive pubblicità o acquisti attivi e non afferma assenza di raccolta o trasferimenti."
+          ]
+        }
+      ],
+      "open_gates": [
+        "Confermare titolare, recapito privacy, data, revisione finale e URL HTTPS specifico; predisporre l’informativa in-app separatamente dal controllo locale degli annunci.",
+        "Verificare il candidato AAB commerciale autorizzato: merged manifest, SDK, traffico (compresi font e diagnostica), backup/ripristino, conservazione e cancellazione dei dati; riconciliare Data safety, dichiarazioni annunci/acquisti e consenso soltanto su tale candidato.",
+        "Preservare HOLD commerciale #107 e revisione culinaria #44; verificare diritti dei contenuti, immagini e riferimenti agli anime separatamente. Nessuna approvazione legale, editoriale o pubblicazione implicata."
+      ],
+      "state": "DRAFT_NOT_PUBLISHABLE",
+      "legal_operator": null,
+      "privacy_contact": null,
+      "effective_date": null,
+      "review_reference": null,
+      "publication_url": null
+    },
+    {
+      "slug": "world-days",
+      "name": "World Days",
+      "repository": "riccardopinato/World-Days",
+      "commit": "b6415f8b525c499841f9580a1d66787fdd465e1f",
+      "source": "docs/DATA_SAFETY_INPUTS.md",
+      "package_id": "com.riccardopinato.world_days",
+      "sections": [
+        {
+          "heading": "Account e dati conservati sul dispositivo",
+          "paragraphs": [
+            "Le evidenze sorgente descrivono un'app informativa senza account obbligatorio né backend proprietario di account. Preferenze di lingua, tema e mercato, preferiti, ricorrenze consultate, progressi e promemoria, stato del widget e cache dei diritti d'acquisto sono gestiti localmente. Non è documentata una pipeline separata di analisi comportamentale proprietaria. La conservazione, la cancellazione, l'eventuale cifratura a riposo e il backup o trasferimento gestito dal sistema devono essere verificati sul candidato effettivo; non si attesta che ogni dato resti sempre sul dispositivo."
+          ]
+        },
+        {
+          "heading": "Promemoria, widget e condivisione",
+          "paragraphs": [
+            "Le funzioni documentate comprendono promemoria locali facoltativi, riconciliazione dopo riavvio o aggiornamento dell'app, proiezione delle ricorrenze nel widget Android e condivisione di schede su iniziativa dell'utente tramite l'interfaccia di sistema. Lo scaffold Android aggiunge POST_NOTIFICATIONS e RECEIVE_BOOT_COMPLETED. La consegna, il widget, le autorizzazioni effettive e il comportamento dopo negazione o revoca richiedono il manifest unificato e prove sul candidato autorizzato; non sono verificati da un controllo sorgente o Web."
+          ]
+        },
+        {
+          "heading": "Pubblicità, consenso e acquisti facoltativi",
+          "paragraphs": [
+            "Le dipendenze documentate comprendono Google Mobile Ads, UMP per le scelte sulla privacy e Google Play Billing. Il codice pubblicitario mobile è progettato per richiedere annunci soltanto dopo l'idoneità riportata dal flusso di consenso e per sopprimerli in presenza del diritto Remove Ads. Identificatori, diagnostica e dati di interazione possono essere trattati dai fornitori in funzione di configurazione, mercato e consenso. L'inventario dei dati effettivi dei fornitori e le relative dichiarazioni non sono verificati sul candidato commerciale.",
+            "Il prodotto facoltativo una tantum Remove Ads ha identificativo predefinito world_days_remove_ads_lifetime. Google Play gestisce l'account di acquisto, il pagamento e l'autorizzazione della transazione. L'app documenta cache del diritto, stato di acquisto e, se necessario per completare una transazione, un record locale minimo con identificativo prodotto, transazione e momento registrato; non documenta la memorizzazione dei dati della carta. Attivazione del prodotto, prezzo, consensi, acquisto, ripristino e soppressione degli annunci richiedono verifica; nessuna prova di Google Play Billing o configurazione commerciale è attestata."
+          ]
+        },
+        {
+          "heading": "Catalogo offline, aggiornamenti e siti esterni",
+          "paragraphs": [
+            "Il catalogo incluso è il fallback offline. Le varianti mobili supportate possono interrogare un manifesto e un payload di catalogo pubblico su GitHub Pages mediante HTTPS; i sorgenti documentano richieste senza allegare preferiti, cronologia locale, promemoria, impostazioni o stato di acquisto. Il fornitore può ricevere normali metadati di rete. Il controllo SHA-256 documentato riguarda l'integrità del catalogo, non prova cifratura dei dati locali. La disponibilità degli aggiornamenti, il traffico effettivo, i log, la conservazione dei fornitori e le dipendenze indirette del candidato finale restano da verificare.",
+            "La Web Preview e le visite a siti di fonti esterne hanno contesti diversi dall'app mobile. La pagina informativa esistente nel sorgente web/privacy.html non dimostra l'approvazione o la disponibilità pubblica di un nuovo indirizzo legale per il candidato finale. Le scelte UMP nelle impostazioni non sostituiscono il collegamento a un'informativa legale verificata."
+          ]
+        }
+      ],
+      "open_gates": [
+        "OWNER_RELEASE_HOLD attivo: APK Android, firma, QA fisico, Play Billing e submission restano sospesi. Questa anteprima non cambia il mandato, non autorizza build, firma, pubblicazione o caricamenti Play e non è una dichiarazione approvata.",
+        "Confermare identità e recapito pubblico del titolare, data, revisione, informativa coerente in-app e URL HTTPS approvato. Le informazioni legali restano non compilate.",
+        "Sul candidato autorizzato verificare manifesto unificato, inventario SDK e traffico, consenso UMP e configurazione del pubblico, log, conservazione, cancellazione e backup o trasferimento Android; completare le dichiarazioni Data Safety e permessi solo con evidenza.",
+        "Confermare configurazione Ads, app-ads.txt, prodotto lifetime Remove Ads, comportamento di acquisto pendente, annullamento, ripristino e soppressione annunci nella variante finale; verifiche di Console e dispositivo non eseguite.",
+        "Confermare fonti, diritti e ammissioni editoriali del catalogo effettivo; i dossier research-only e le revisioni in HOLD non sono pubblicazioni o approvazioni legali."
+      ],
+      "state": "DRAFT_NOT_PUBLISHABLE",
+      "legal_operator": null,
+      "privacy_contact": null,
+      "effective_date": null,
+      "review_reference": null,
+      "publication_url": null
+    },
+    {
+      "slug": "trailpath",
+      "name": "TrailPath",
+      "repository": "riccardopinato/TrailPath",
+      "commit": "21f3fc6e1f36d5448046aacb0b6db4fde5e6f93b",
+      "source": "docs/PLAY_DATA_SAFETY_INPUTS.md",
+      "package_id": "com.riccardopinato.trail_path",
+      "sections": [
+        {
+          "heading": "Posizione e registrazioni locali",
+          "paragraphs": [
+            "Il sorgente documenta la posizione approssimativa o precisa per le funzioni avviate dall’utente: posizione sulla mappa, registrazione GPS, navigazione e Back to Car. Percorsi salvati, geometrie delle attività, impostazioni, aree offline e posizione Back to Car sono conservati localmente tramite Drift.",
+            "La registrazione produce anche bozze incomplete persistite localmente. Una bozza recuperabile può essere ripristinata dopo un’interruzione; le scritture non confermate non garantiscono la conservazione di tutti i punti. Il salvataggio finale può fallire e lasciare una bozza recuperabile; la cancellazione delle bozze e delle attività è distinta dall’arresto della registrazione. Il sorgente corrente (lib/features/recording/application/recording_controller.dart e lib/core/database/app_database.dart) rende espliciti gli errori di persistenza e aspetta la conferma della scrittura prima della finalizzazione."
+          ]
+        },
+        {
+          "heading": "Mappe, ricerca, percorso e condivisione",
+          "paragraphs": [
+            "Il sorgente documenta richieste di mappe a OpenFreeMap tramite MapLibre, ricerche di luoghi tramite Nominatim, coordinate dei waypoint al servizio di routing OpenStreetMap e campioni di coordinate per l’altimetria Open-Meteo. I fornitori possono ricevere i dati necessari alla richiesta e metadati della connessione; finalità, condizioni commerciali, attribuzioni, conservazione e traffico effettivo restano da verificare.",
+            "La condivisione GPX o della posizione avviene su iniziativa dell’utente attraverso il sistema Android; il destinatario scelto e il relativo servizio possono trattare il contenuto condiviso. Nel sorgente non sono dichiarati account propri, sincronizzazione cloud proprietaria, SDK pubblicitari o acquisti in-app; non si deduce l’assenza di ogni trasmissione o trattamento degli SDK indiretti."
+          ]
+        },
+        {
+          "heading": "Permessi, conservazione e backup",
+          "paragraphs": [
+            "Il manifest sorgente dichiara INTERNET, posizione precisa e approssimativa, FOREGROUND_SERVICE e FOREGROUND_SERVICE_LOCATION, WAKE_LOCK e POST_NOTIFICATIONS per le funzioni di posizione e registrazione. Non dichiara esplicitamente ACCESS_BACKGROUND_LOCATION; il servizio effettivo, i permessi unificati e il comportamento a schermo spento non sono verificati sul candidato commerciale.",
+            "Nel sorgente Android allowBackup e fullBackupContent sono disattivati e le regole di estrazione escludono root, file, database, preferenze condivise ed external storage per backup cloud e trasferimento; il manifest imposta usesCleartextTraffic=false. Queste dichiarazioni non provano il comportamento di tutto il traffico né garantiscono il comportamento OEM, l’effettivo ripristino, l’eliminazione di copie esterne o la cifratura a riposo. Verificare cancellazione, bozze recuperate e dati persistiti sul candidato."
+          ]
+        }
+      ],
+      "open_gates": [
+        "Confermare titolare, recapito privacy, data, revisione finale e URL HTTPS specifico; predisporre l’informativa in-app.",
+        "Verificare AAB firmato, merged manifest, SDK, traffico e condizioni dei fornitori mappe/routing/geocoding/altimetria; riconciliare Data safety, retention, cancellazione e dichiarazione del servizio in primo piano.",
+        "Collaudare GPS, posizione precisa/approssimativa, rifiuto/revoca, notifiche, registrazione a schermo spento, OEM e ripristino/cancellazione bozze, senza dichiarare garanzie fisiche o Store non dimostrate."
+      ],
+      "state": "DRAFT_NOT_PUBLISHABLE",
+      "legal_operator": null,
+      "privacy_contact": null,
+      "effective_date": null,
+      "review_reference": null,
+      "publication_url": null
+    },
+    {
+      "slug": "adaptive-landscape-android",
+      "name": "Adaptive Landscape Android",
+      "repository": "riccardopinato/Adaptive-Landscape-Android",
+      "commit": "b5693197e3e6643fae963df57f00998080a1752d",
+      "source": "docs/PRIVACY_IT.md",
+      "package_id": "it.riccardopinato.adaptive_landscape",
+      "sections": [
+        {
+          "heading": "Preferenze e profili locali",
+          "paragraphs": [
+            "Il sorgente documenta preferenze di visualizzazione: tema, palette, intensità del movimento, numero di righe e colonne, coordinate normalizzate delle aree occupate e nomi dei profili scelti dall’utente. Sono memorizzate sul dispositivo; l’anteprima Web usa la memoria locale del browser, distinta dall’app Android.",
+            "La copia negli appunti e l’importazione di un profilo JSON sono azioni esplicite dell’utente. Non è documentata una registrazione, un account proprio, una trasmissione delle configurazioni a un server, né un accesso ai nomi o alle posizioni effettive delle icone del launcher o alle app installate. L’anteprima Web non prova le funzioni native Android."
+          ]
+        },
+        {
+          "heading": "Sfondo animato e permessi",
+          "paragraphs": [
+            "Il manifest Android registra AdaptiveWallpaperService con il permesso di binding BIND_WALLPAPER gestito dal sistema operativo; non costituisce accesso alle app installate. Il manifest osservato non dichiara INTERNET, AccessibilityService o acquisizione schermo. L’identità, i permessi unificati e i componenti/SDK effettivi del candidato finale restano da verificare. Non attribuire a questa app le funzionalità di launcher, accessibilità o acquisizione dello schermo di altri prodotti o studi."
+          ]
+        },
+        {
+          "heading": "Rimozione dei profili, backup e servizi",
+          "paragraphs": [
+            "I profili restano nella memoria locale e possono essere eliminati dall’interfaccia mantenendone almeno uno; la cancellazione dell’archiviazione dell’app dalle impostazioni Android rimuove i dati locali. La gestione di testo/profili esportati o copiati negli appunti è distinta dalla memorizzazione dell’app.",
+            "Nel sorgente non sono dichiarati account, pubblicità, acquisti in-app o cloud sync. Eventuali backup o trasferimenti Android automatici, SDK indiretti, diagnostica e traffico della variante finale restano da verificare; non formulare una promessa di assenza di raccolta, backup o cifratura."
+          ]
+        }
+      ],
+      "open_gates": [
+        "Confermare titolare, recapito privacy, data, revisione finale e URL HTTPS specifico; predisporre informativa in-app.",
+        "Verificare package e firma del candidato AAB commerciale, merged manifest, dipendenze/SDK, backup/ripristino, conservazione e cancellazione effettiva dei dati; gli APK CI con eventuale firma debug non sono una release Play.",
+        "Verificare grafica/asset e licenze, consumo e comportamento dello sfondo animato su dispositivi, reboot/OEM e screenshot Android autentici; non trasferire diritti o evidenze di Deskland."
+      ],
+      "state": "DRAFT_NOT_PUBLISHABLE",
+      "legal_operator": null,
+      "privacy_contact": null,
+      "effective_date": null,
+      "review_reference": null,
+      "publication_url": null
+    },
+    {
+      "slug": "parentsai",
+      "name": "GenitoriAI / ParentsAI",
+      "repository": "riccardopinato/ParentsAI",
+      "commit": "838e79191a3a6a35cd23d79c26eafab5dc3b3fa5",
+      "source": "release-kit/DATA_SAFETY_SOURCE_MATRIX.md",
+      "package_id": "com.aistudio.genitoriai.vpxmbq",
+      "sections": [
+        {
+          "heading": "Finalità e dati dei minori",
+          "paragraphs": [
+            "Il sorgente descrive un diario per genitori e caregiver con profili dei figli, date, crescita, routine, tappe, eventi e foto. Sono dati potenzialmente sensibili su minori e non una certificazione sanitaria o pediatrica. La valutazione del pubblico effettivo è distinta dal trattamento di dati dei figli."
+          ]
+        },
+        {
+          "heading": "Memoria, cancellazione e trasferimento",
+          "paragraphs": [
+            "I registri sono locali, tramite Room e file dell'app. Il backup ZIP e la condivisione sono iniziati dall'utente verso la destinazione scelta; lo ZIP può contenere dati dei minori e il percorso esaminato non implementa una cifratura/password propria. Non considerare disponibile il ripristino legacy. Verificare cancellazione, retention, copie già condivise e accessi."
+          ]
+        },
+        {
+          "heading": "Permessi e backup Android",
+          "paragraphs": [
+            "Il manifest sorgente richiede la rimozione in fase di merge di Internet, fotocamera e autorizzazioni media/storage indicate; il FileProvider non esportato usa concessioni URI temporanee. Il manifest disabilita il backup e le regole escludono dati da cloud backup e trasferimento dispositivo. Non sono una prova dell'artefatto finale o del comportamento di ogni OEM."
+          ]
+        },
+        {
+          "heading": "Servizi esterni e AI",
+          "paragraphs": [
+            "Il profilo sorgente esaminato non dichiara account, annunci o acquisti in-app e il copilota AI risulta disattivato. Retrofit, OkHttp e Coil sono documentati tra le dipendenze: la loro presenza non dimostra traffico. Nessuna affermazione di zero raccolta, cloud attivo, cifratura end-to-end o validazione clinica."
+          ]
+        }
+      ],
+      "open_gates": [
+        "Preservare i HOLD su dati dei minori, funzioni cliniche e pubblicazione; verificare finalità, minimizzazione, accesso dei caregiver, base giuridica ed eventuale DPIA con valutazione qualificata; nessun dato reale dei minori nei dossier.",
+        "Verificare il selettore foto, i permessi effettivi, i destinatari ZIP e il trattamento dei dati condivisi, nonché il comportamento di cancellazione e backup sul candidato.",
+        "Riconciliare la variante AAB firmata esatta con inventario SDK e manifest unificato, traffico, versionamento, retention, test fisico e Data Safety; nessuna certificazione o pubblicazione implicata.",
+        "Riesaminare e approvare il testo specifico, titolare e contatto effettivo, data di efficacia, URL pubblico HTTPS e collegamento in-app; le attestazioni Play restano aperte."
+      ],
+      "state": "DRAFT_NOT_PUBLISHABLE",
+      "legal_operator": null,
+      "privacy_contact": null,
+      "effective_date": null,
+      "review_reference": null,
+      "publication_url": null
+    },
+    {
+      "slug": "focussense",
+      "name": "FocuSense",
+      "repository": "riccardopinato/FocuSense",
+      "commit": "c5a8896d07447b62b9ec13a47bc86e50aa8e68cf",
+      "source": "release-kit/DATA_SAFETY_SOURCE_MATRIX.md",
+      "package_id": "com.utilitylab.focussense",
+      "sections": [
+        {
+          "heading": "Finalità, sessioni e sensori",
+          "paragraphs": [
+            "Il monitor audio sorgente usa AudioRecord e campioni PCM transitori per calcolare il livello numerico RMS/dBFS; non è stato identificato un percorso di registrazione audio nel componente esaminato. Il prodotto elabora anche luce, movimento, valutazioni e dati delle sessioni, con tempi, note e tag memorizzati tramite Room/DataStore. Verificare campioni, conservazione e trasferimenti nella variante effettiva."
+          ]
+        },
+        {
+          "heading": "Permessi, servizio e notifiche",
+          "paragraphs": [
+            "Il manifest sorgente dichiara Internet, microfono, notifiche, servizio in primo piano e tipo microfono, wake lock e vibrazione; il servizio FocusSessionService è non esportato. Sensori e microfono sono hardware facoltativo. La concessione/revoca contestuale e il funzionamento a sessione attiva richiedono riscontro."
+          ]
+        },
+        {
+          "heading": "Profilo e monetizzazione",
+          "paragraphs": [
+            "Sono presenti le implementazioni Credential Manager/Google ID e la persistenza locale di eventuale ID, email, nome e URI foto del profilo; nel sorgente esaminato il segnaposto della configurazione impedisce il login attivo. Google Mobile Ads, UMP e Play Billing figurano nelle dipendenze; consenso, annunci fuori sessione, identificativi, diagnostica e acquisto/ripristino dipendono da configurazione ed esecuzione. Il flag accounts=false nel kit è preliminare."
+          ]
+        },
+        {
+          "heading": "Backup e cancellazione",
+          "paragraphs": [
+            "Il manifest consente backup Android; le regole includono database, preferenze e file DataStore nei percorsi cloud/trasferimento. Possono comprendere preferenze di profilo se presenti. Non è dimostrata cifratura applicativa a riposo del database o DataStore. Cancellazione locale, revoca del profilo, copie di backup e registri dei servizi vanno distinti."
+          ]
+        }
+      ],
+      "open_gates": [
+        "Qualificare flusso audio e numerico, durata sessioni, esportazioni, revoca microfono, dimostrazione FGS microphone e disclosure in-app sul candidato.",
+        "Risolvere incoerenza preliminare accounts=false rispetto al codice profilo, verificare cancellazione e backup; non dichiarare l'assenza di account attivi come permanente.",
+        "Riconciliare esatte versioni native Ads/UMP/Billing, configurazione, consenso, diritti Premium, acquisto/ripristino e trattamento dati SDK; non dedurre zero raccolta dal calcolo locale.",
+        "Riconciliare la variante AAB firmata esatta con inventario SDK e manifest unificato, traffico, versionamento, retention, test fisico e Data Safety; nessuna certificazione o pubblicazione implicata.",
+        "Riesaminare e approvare il testo specifico, titolare e contatto effettivo, data di efficacia, URL pubblico HTTPS e collegamento in-app; le attestazioni Play restano aperte."
+      ],
+      "state": "DRAFT_NOT_PUBLISHABLE",
+      "legal_operator": null,
+      "privacy_contact": null,
+      "effective_date": null,
+      "review_reference": null,
+      "publication_url": null
+    },
+    {
+      "slug": "notification-control",
+      "name": "Notification Control",
+      "repository": "riccardopinato/Notification-Control",
+      "commit": "379d521ebef59b2a83d03abd232885037dc74e9f",
+      "source": "release-kit/DATA_SAFETY_SOURCE_MATRIX.md",
+      "package_id": "com.riccardopinato.notificationcontrol",
+      "sections": [
+        {
+          "heading": "Finalità e dati delle notifiche",
+          "paragraphs": [
+            "Il listener e Vault sorgente gestiscono notifiche di applicazioni terze, testi, mittenti, identificativi delle app, orari e cronologia; possono comprendere dati sensibili di utenti e altre persone. Sono documentati Room, ricerche, revisioni, media e recuperi. Verificare limiti Free/Premium, retention, accesso e cancellazione."
+          ]
+        },
+        {
+          "heading": "Accessi e permessi Android",
+          "paragraphs": [
+            "Il manifest principale comprende listener notifiche con autorizzazione speciale, overlay, fotocamera/flash, wake lock, notifiche e permessi media/storage. Il manifest release esaminato rimuove READ_MEDIA_IMAGES, READ_MEDIA_VISUAL_USER_SELECTED e READ_EXTERNAL_STORAGE; non equiparare le varianti QA e release. Il solo permesso Camera non prova la cattura di fotografie; verificare flusso SAF e accesso media effettivo."
+          ]
+        },
+        {
+          "heading": "Backup, esportazione e cancellazione",
+          "paragraphs": [
+            "Il manifest disabilita il backup Android e le regole escludono cloud e trasferimento. Sono documentati backup protetti con AES-GCM e derivazione password, Recovery Point con metadati protetti e sidecar media privati, ed esportazioni leggibili CSV/JSON non cifrate. La protezione del backup non dimostra cifratura del database Room, dei media o di ogni copia esportata. Le destinazioni sono gestite separatamente."
+          ]
+        },
+        {
+          "heading": "Profilo e servizi esterni",
+          "paragraphs": [
+            "Sono documentati profilo Google opzionale con Credential Manager/Google ID, separato dal Vault, e Play Billing per Premium. Non risultano SDK pubblicitari nelle dipendenze esaminate. Verificare dati account e acquisti, configurazione reale, eventuali flussi esterni e revoca/ripristino. Nessuna asserzione di zero raccolta o attività pubblicitaria esclusa dal candidato finale."
+          ]
+        }
+      ],
+      "open_gates": [
+        "Verificare disclosure e consenso per accesso notifiche, testi di terzi e media; usare fixture sintetiche, mai notifiche personali reali o dati di terzi nel dossier.",
+        "Verificare variante release/QA e merged manifest, SAF/media con accesso negato/revocato, overlay/flash e retention/cancellazione Vault.",
+        "Qualificare backup/restore, sidecar e file leggibili, cifratura effettiva ed export controls; riconciliare profilo Google, cancellazione account e Billing su candidato Play.",
+        "Preservare le restrizioni esistenti sui canali di firma/QA e sulle distribuzioni binarie; nessun rilascio o certificazione Store.",
+        "Riconciliare la variante AAB firmata esatta con inventario SDK e manifest unificato, traffico, versionamento, retention, test fisico e Data Safety; nessuna certificazione o pubblicazione implicata.",
+        "Riesaminare e approvare il testo specifico, titolare e contatto effettivo, data di efficacia, URL pubblico HTTPS e collegamento in-app; le attestazioni Play restano aperte."
+      ],
+      "state": "DRAFT_NOT_PUBLISHABLE",
+      "legal_operator": null,
+      "privacy_contact": null,
+      "effective_date": null,
+      "review_reference": null,
+      "publication_url": null
+    },
+    {
+      "slug": "notes-ecosistema",
+      "name": "Notes Ecosistema",
+      "repository": "riccardopinato/Notes-Ecosistema",
+      "commit": "0e201bd7ddbd36bfd13af9f23734dff5d2046370",
+      "source": "release-kit/DATA_SAFETY_SOURCE_MATRIX.md",
+      "package_id": "it.notes.ecosystem.lymlyc",
+      "sections": [
+        {
+          "heading": "Finalità e dati locali",
+          "paragraphs": [
+            "Il sorgente Flutter gestisce note, attività, raccolte, bozze, revisioni e allegati come audio, foto e documenti; dati potenzialmente sensibili sono memorizzati in SQLite e preferenze. Import/export e backup manuale JSON possono contenere dati reali: non è dimostrata cifratura del contenuto. Verificare retention, cancellazione e copie esportate."
+          ]
+        },
+        {
+          "heading": "Sincronizzazione e condivisione facoltative",
+          "paragraphs": [
+            "La sincronizzazione documentata usa un token GitHub configurato dall'utente e un repository scelto; note e allegati possono essere trasferiti via HTTPS a GitHub. Gli spazi condivisi possono associare ID e login GitHub; i collaboratori e gli accessi dipendono dalle autorizzazioni esterne. Il default è repository privato, ma esiste un'opzione esplicita per consentire uno pubblico. Disconnettere la configurazione locale non revoca il token presso GitHub e non cancella le copie remote."
+          ]
+        },
+        {
+          "heading": "Protezione delle credenziali e backup",
+          "paragraphs": [
+            "L'override Android esaminato usa Android Keystore e AES-GCM per proteggere il token; ciphertext e IV sono in SharedPreferences private. Una precedente descrizione noBackupFilesDir non coincide con questa implementazione. Il manifest Android è generato e non certifica esclusioni backup/D2D o recupero della chiave. La protezione del token non si estende automaticamente a note, media, backup JSON o copie GitHub."
+          ]
+        },
+        {
+          "heading": "AI, OCR, permessi e monetizzazione",
+          "paragraphs": [
+            "Sono documentati OCR e scansione ML Kit, percorso AI locale/on-demand Needle 3 20L/AICore, e diritto UI Plus; non risultano Ads/Billing diretti nel profilo Flutter esaminato e la release resta Free finché il billing non sia collegato e verificato. Il workflow genera Android con Internet, notifiche, microfono e FileProvider; altri permessi/SDK possono essere introdotti in merge. Modelli, download, licenze, diagnostica, flussi e capacità di redazione PrivacyCopy non sono certificati."
+          ]
+        }
+      ],
+      "open_gates": [
+        "Preservare HOLD firma/migrazione Kotlin→Flutter, pacchetti QA distinti e divieto di operazioni remote/Store non autorizzate; riconciliare effettiva variante e package storico.",
+        "Verificare configurazione PAT, backup e ripristino token con fixture sintetiche, revoca, ACL e repository pubblico consentito, retention di copie e cancellazione remota; non promettere cifratura end-to-end.",
+        "Qualificare AI/OCR, download/SDK, trattamento input, permessi runtime generati, backup/export e Free/Plus prima delle dichiarazioni.",
+        "Riconciliare la variante AAB firmata esatta con inventario SDK e manifest unificato, traffico, versionamento, retention, test fisico e Data Safety; nessuna certificazione o pubblicazione implicata.",
+        "Riesaminare e approvare il testo specifico, titolare e contatto effettivo, data di efficacia, URL pubblico HTTPS e collegamento in-app; le attestazioni Play restano aperte."
+      ],
+      "state": "DRAFT_NOT_PUBLISHABLE",
+      "legal_operator": null,
+      "privacy_contact": null,
+      "effective_date": null,
+      "review_reference": null,
+      "publication_url": null
+    },
+    {
+      "slug": "corpo-umano",
+      "name": "Corpo Umano",
+      "repository": "riccardopinato/App-corpo-umano",
+      "commit": "a26b5194148ac972c3715f21530f633c00d18d5e",
+      "source": "release-kit/DATA_SAFETY_SOURCE_MATRIX.md",
+      "package_id": "com.riccardopinato.edu_01",
+      "sections": [
+        {
+          "heading": "Studio e preferiti sul dispositivo",
+          "paragraphs": [
+            "Il sorgente Flutter è destinato allo studio dell’anatomia e della fisiologia. SharedPreferences conserva i preferiti dell’atlante separatamente dai progressi didattici: tentativi e risposte corrette per domanda, ripassi, date e conteggi giornalieri, errori per regione o struttura, XP, streak, ultimo giorno di studio e punteggi degli esami (al massimo 20 inserimenti mantenuti dal percorso di registrazione). Il reset del percorso di studio azzera tali progressi; non prova la cancellazione di ogni archivio o copia di backup."
+          ]
+        },
+        {
+          "heading": "Contenuti e natura dei dati",
+          "paragraphs": [
+            "Le evidenze descrivono dati di utilizzo e apprendimento; non dimostrano raccolta di dati clinici personali. L’app è descritta come educativa, non come strumento diagnostico o terapeutico. Il modulo denominato Exam & Study Pro non è prova di acquisti o account. Non sono attestati accuratezza medica, licenze o adeguatezza per minori."
+          ]
+        },
+        {
+          "heading": "Dipendenze, rete e backup",
+          "paragraphs": [
+            "Il pubspec osservato dichiara Flutter, flutter_svg e shared_preferences; non evidenzia dipendenze dirette per pubblicità, billing o account. Il workflow genera lo scaffold Android e scarica SVG in fase di build; questo non dimostra traffico dell’app sul dispositivo. Manifest unificato, SDK transitivi, regole di backup e trasferimento, permessi, rete e cifratura a riposo del bundle finale restano da verificare. La scheda non descrive prototipi Godot separati né attribuisce loro le evidenze del sorgente Flutter."
+          ]
+        }
+      ],
+      "open_gates": [
+        "Verificare il candidato effettivamente autorizzato: package, versione, manifest unificato, SDK, traffico, dati di studio, reset, eventuale backup, conservazione e cancellazione; confermare account e pubblicità soltanto con evidenza.",
+        "Conservare il HOLD dei contenuti e diritti #9 e verificare separatamente provenienza, licenze e accuratezza anatomica; nessuna attestazione di salute, sicurezza clinica o ammissione di contenuti privati.",
+        "Definire pubblico, eventuali minori, Health apps, IARC, Data Safety e altre dichiarazioni in base al candidato distribuito; predisporre operatore, contatto, data, revisione e informativa HTTPS specifica in-app prima della pubblicazione."
+      ],
+      "state": "DRAFT_NOT_PUBLISHABLE",
+      "legal_operator": null,
+      "privacy_contact": null,
+      "effective_date": null,
+      "review_reference": null,
+      "publication_url": null
+    },
+    {
+      "slug": "pocket-guard",
+      "name": "Pocket Guard (Pockara)",
+      "repository": "riccardopinato/Pocket-Guard",
+      "commit": "f14e638bc5f3891e881f83e18e5ee10d3c7d26ea",
+      "source": "release-kit/DATA_SAFETY_SOURCE_MATRIX.md",
+      "package_id": "com.riccardopinato.pocketguard",
+      "sections": [
+        {
+          "heading": "Protezione e dati locali",
+          "paragraphs": [
+            "Il dossier Pockara descrive elaborazione locale dei segnali di prossimità, luce e movimento durante il monitoraggio, dati di calibrazione, preferenze e cronologia degli eventi. Non documenta un account proprietario o un backend dell’app. L’utente può cancellare la cronologia in-app o la copia locale tramite le impostazioni Android; eventuali copie di backup e registri della piattaforma richiedono verifica separata. Il monitoraggio serve a segnalare eventi, non garantisce di prevenire furti."
+          ]
+        },
+        {
+          "heading": "Autenticazione, backup e permessi",
+          "paragraphs": [
+            "Il sorgente prevede PIN opzionale con verificatore derivato e Android Keystore e autenticazione biometrica locale. Questo non prova cifratura generale dei dati a riposo. Il manifest dichiara backup attivo, ma le regole cloud e trasferimento consentono soltanto il DataStore delle impostazioni pocket_guard_settings.preferences_pb; il DataStore di sicurezza è distinto. Verificare su dispositivo cosa venga effettivamente trasferito e ripristinato.",
+            "Il manifest sorgente dichiara foreground service specialUse, notifiche, vibrazione, wake lock, biometria e CAMERA; il dossier limita la fotocamera alla torcia opzionale e non a foto o video. Le dichiarazioni del candidato e il comportamento dopo negazione o revoca richiedono prova fisica."
+          ]
+        },
+        {
+          "heading": "Acquisti e servizi di piattaforma",
+          "paragraphs": [
+            "Il sorgente include Google Play Billing per transazioni e diritto di acquisto, distinto dalla protezione locale. Il dossier non dichiara SDK pubblicitari o di analisi proprietari e non descrive upload dei dati di protezione a un server dell’app. Le dipendenze Billing possono comportare trattamenti e traffico di piattaforma non verificati; non si afferma assenza di raccolta, trasferimenti o permessi nel bundle finale."
+          ]
+        }
+      ],
+      "open_gates": [
+        "Verificare AAB firmato, inventario SDK e traffico Billing, gestione diritto/acquisto/ripristino e destinatari, effettive regole di conservazione, backup e cancellazione. Non attribuire all’app la rimozione dei registri d’acquisto Google.",
+        "Conservare il gate/HOLD del ripristino calibrazione; collaudare monitoraggio, allarmi, blocchi OEM, permessi e revoca, torcia, FGS specialUse e notifica su hardware. Nessuna garanzia antifurto.",
+        "Confermare titolare, supporto privacy, data, revisione e HTTPS in-app; Data Safety, FGS, pubblico, IARC e dichiarazioni Play soltanto sul candidato effettivo."
+      ],
+      "state": "DRAFT_NOT_PUBLISHABLE",
+      "legal_operator": null,
+      "privacy_contact": null,
+      "effective_date": null,
+      "review_reference": null,
+      "publication_url": null
+    },
+    {
+      "slug": "phone-guard",
+      "name": "Phone Guard",
+      "repository": "riccardopinato/Phone-Guard",
+      "commit": "70e50f829b22fd828db109002444730a79964c1e",
+      "source": "PRIVACY_POLICY_DRAFT_0_9_7.md",
+      "package_id": "com.riccardopinato.phoneguard",
+      "sections": [
+        {
+          "heading": "Monitoraggio su richiesta e dati locali",
+          "paragraphs": [
+            "Phone Guard descrive la valutazione di motion, prossimità, luce, rotazione e, nei modi scelti dall’utente, stato di ricarica o accessori audio. La cronologia locale può contenere data e ora, modalità, causa, riepilogo sensori, output allarme e confini di sessione; è cancellabile in-app. La condivisione di un rapporto testuale avviene soltanto su iniziativa dell’utente verso l’app Android da lui scelta.",
+            "Il contesto di attività facoltativo (cammino, corsa, bicicletta, veicolo, immobile) usa Google Play Services Activity Recognition con consenso separato: non è GPS. Il sorgente non documenta registrazione audio o foto/video, ma l’uso della torcia richiede CAMERA. Le effettive autorizzazioni e il traffico del bundle finale restano da verificare."
+          ]
+        },
+        {
+          "heading": "Autenticazione e trasferimento",
+          "paragraphs": [
+            "Il PIN non è archiviato in chiaro; il sorgente usa un verificatore con PBKDF2 e Android Keystore, oltre a biometria facoltativa. Le regole di backup/trasferimento consentono il DataStore delle impostazioni ed escludono sicurezza, eventi e stato attivo/lease del volume; occorre provare il comportamento effettivo di Android/OEM. Questi controlli non dimostrano cifratura generale a riposo."
+          ]
+        },
+        {
+          "heading": "Servizi e controllo della protezione",
+          "paragraphs": [
+            "Il sorgente documenta foreground service specialUse con armamento esplicito, modalità opzionali Auto Guard e auto-armamento in ricarica, notifiche e recupero dopo riavvio. L’utente può disabilitare le modalità opzionali; una sessione armata non viene disattivata silenziosamente disabilitando lo standby. Il dossier non dichiara account obbligatorio, SDK Ads/analytics/Billing o server proprietario; l’SDK Activity Recognition richiede un controllo distinto dei dati. Non si presume assenza di traffico o accessi nel manifest unificato. Restrizioni del sistema e del produttore possono sospendere il monitoraggio; non vi è garanzia contro spegnimento, arresto forzato o furto."
+          ]
+        }
+      ],
+      "open_gates": [
+        "Preservare la differita di lifecycle, permessi/FGS e consumi; verificare stop, riavvio, monitoraggio, negazione/revoca e fallback di Activity Recognition, torcia, falsi allarmi e consumo su dispositivi reali.",
+        "Verificare SDK, permessi unificati, dati di attività, destinatari/traffico, backup/trasferimento, condivisione e cancellazione sul candidato AAB firmato; eventuale prezzo e modello commerciale restano decisioni distinte.",
+        "Confermare titolare, supporto privacy, data, revisione e HTTPS in-app; riconciliare Data Safety, App access, pubblico, IARC e dichiarazioni FGS/permessi senza presumere l’assenza di SDK transitivi."
+      ],
+      "state": "DRAFT_NOT_PUBLISHABLE",
+      "legal_operator": null,
+      "privacy_contact": null,
+      "effective_date": null,
+      "review_reference": null,
+      "publication_url": null
+    },
+    {
+      "slug": "cashmate-ai",
+      "name": "CashMate AI",
+      "repository": "riccardopinato/CashMateAI",
+      "commit": "af32524df48e7ed5c95438dd913f92259f1cd35b",
+      "source": "release-kit/DATA_SAFETY_SOURCE_MATRIX.md",
+      "package_id": "com.aistudio.cashmate.aqzwlx",
+      "sections": [
+        {
+          "heading": "Dati finanziari nel profilo recovery",
+          "paragraphs": [
+            "Il sorgente recovery consente uso offline esplicito e conserva in Room movimenti finanziari, saldi, conti e note. I flussi cloud, account Google/email, sincronizzazione, backup cloud, AI Coach e Premium sono sospesi e non sono descritti come attivi. Questi dati riguardano il registro personale; non si afferma che l’app esegua pagamenti, fornisca consulenza finanziaria o garantisca risultati."
+          ]
+        },
+        {
+          "heading": "Backup scelto dall’utente e conservazione",
+          "paragraphs": [
+            "Il sorgente descrive un backup logico cifrato mediante passphrase e file scelto tramite Storage Access Framework; il fornitore di destinazione selezionato può essere esterno al dispositivo. Il ripristino richiede un archivio vuoto e il documento avverte che la passphrase non è recuperabile. La cifratura di questo file non dimostra cifratura dell’intero database Room. La configurazione sorgente dichiara allowBackup=false, ma le regole di trasferimento e il comportamento Android/OEM sono da verificare; nessuna promessa di cancellazione di copie esterne."
+          ]
+        },
+        {
+          "heading": "SDK, account e servizi sospesi",
+          "paragraphs": [
+            "Le dipendenze includono Firebase Auth, Firestore, Firebase AI, AppCheck, Google Play Services Auth e librerie di rete. Il sorgente dichiara INTERNET e disabilita le operazioni cloud nella variante recovery, ma presenza e inizializzazione degli SDK possono comportare traffico; non è accertata l’assenza di raccolta, trasferimenti o diagnostica. Un’eventuale futura riattivazione di account/cloud richiede informativa, modalità di cancellazione dati/account, destinatari, conservazione e garanzie distinti."
+          ]
+        }
+      ],
+      "open_gates": [
+        "Preservare HOLD #9 e qualificare migrazioni legacy, integrità backup/ripristino, perdita passphrase e identità/firma sul candidato prima di qualsiasi consegna; non cancellare o migrare dati finanziari reali senza evidenze.",
+        "Verificare AAB definitivo, SDK e traffico effettivo anche all’avvio, configurazione cloud/AI/Premium, permessi unificati, cifratura e conservazione dei dati locali/remoti, SAF/provider/backup/diritti di cancellazione. Non attivare account, cloud, pagamenti o servizi sospesi in questa preparazione.",
+        "Confermare titolare, contatto, data, revisione, HTTPS specifico in-app, dichiarazioni App access, Data Safety, finanziarie, IARC e pubblico sulla variante autorizzata; nessuna classificazione commerciale, finanziaria o esportazione attestata."
+      ],
+      "state": "DRAFT_NOT_PUBLISHABLE",
+      "legal_operator": null,
+      "privacy_contact": null,
+      "effective_date": null,
+      "review_reference": null,
+      "publication_url": null
+    },
+    {
+      "slug": "camperboss",
+      "name": "CamperBoss",
+      "repository": "riccardopinato/CamperBoss",
+      "commit": "fe3b10d435e120cc952a90cd6bc06c66b6b2521a",
+      "source": "docs/privacy/data-inventory.md",
+      "package_id": "com.camperboss.camperboss",
+      "sections": [
+        {
+          "heading": "Dati locali e archivio del camper",
+          "paragraphs": [
+            "Il sorgente documenta profilo veicolo, viaggi e tappe, posizione selezionata o corrente, diario, checklist, spese, carburante, prenotazioni, manutenzione, documenti, PDF, immagini, tracce GPX e ricordi. Ricerca e promemoria sono gestiti localmente. Non è documentato un account obbligatorio per il nucleo attuale; accesso Google e backup cloud sono decisioni future, non comportamento attestato."
+          ]
+        },
+        {
+          "heading": "Mappe, posizione e servizi esterni",
+          "paragraphs": [
+            "Quando l'utente utilizza mappe, meteo, geocodifica, calcolo itinerario o pacchetti offline, i servizi configurati possono ricevere richieste HTTPS, indirizzo IP, coordinate, testo della tappa e, per il calcolo camper, dimensioni del veicolo. Le fonti documentano Open-Meteo o endpoint commerciale configurato, provider mappe/CDN, proxy/provider routing e host HTTPS ammessi per download offline. La configurazione commerciale, condizioni, flussi effettivi e conservazione presso i provider restano da verificare."
+          ]
+        },
+        {
+          "heading": "Documenti, notifiche e permessi",
+          "paragraphs": [
+            "Le funzioni di acquisizione documenti e OCR sono progettate con elaborazione ML Kit sul dispositivo; i documenti e il testo OCR confermato dall'utente sono conservati nell'archivio privato dell'app. Il manifest sorgente dichiara INTERNET, ACCESS_COARSE_LOCATION, ACCESS_FINE_LOCATION, POST_NOTIFICATIONS e RECEIVE_BOOT_COMPLETED. I permessi unificati, i componenti scanner/download, eventuali flussi SDK e comportamento dopo revoca devono essere verificati sul candidato effettivo."
+          ]
+        },
+        {
+          "heading": "Backup, esportazione e cancellazione",
+          "paragraphs": [
+            "Il manifest sorgente disabilita il backup automatico e documenta regole di estrazione dati. L'esportazione e il ripristino sono iniziati dall'utente verso una destinazione scelta; non è documentato un caricamento cloud automatico del nucleo attuale. Le regole di cancellazione mirano a preservare allegati ancora referenziati da altre entità. Il sorgente non attesta la cifratura dell'intero archivio: SHA-256 verifica integrità e un'interfaccia astratta di cifratura non dimostra implementazione. Retention, cancellazione e trasferimento effettivi richiedono prove."
+          ]
+        },
+        {
+          "heading": "Monetizzazione e rilascio",
+          "paragraphs": [
+            "Le dipendenze documentate del nucleo non includono SDK pubblicitari o di pagamento attivi. Non attestare assenza di trattamento dai servizi di mappa/meteo/scanner o dipendenze indirette. La futura configurazione commerciale dei provider, il candidato installabile e l'eventuale monetizzazione rimangono da qualificare."
+          ]
+        }
+      ],
+      "open_gates": [
+        "Confermare titolare, contatto, data e testo coerente in-app, URL HTTPS verificato e dichiarazioni Play sul candidato effettivo; nessun dato legale inserito.",
+        "Verificare licenze e condizioni commerciali dei provider, configurazione, traffico, posizione/consenso, ML Kit, manifest unificato e SDK; prove di revoca/offline e retention.",
+        "Verificare backup/trasferimento, archivio, protezione dei documenti, dati di spesa e cancellazione; valutazione app content e dati finanziari con titolare senza qualificare un servizio finanziario dal solo budget viaggi.",
+        "Preservare il gate commerciale dei provider e la condizione release-kit/manifest non integrato nella fonte fissata. Nessun APK, Store, Pages o deploy è autorizzato dalla bozza."
+      ],
+      "state": "DRAFT_NOT_PUBLISHABLE",
+      "legal_operator": null,
+      "privacy_contact": null,
+      "effective_date": null,
+      "review_reference": null,
+      "publication_url": null
+    },
+    {
+      "slug": "art-drift",
+      "name": "Art Drift",
+      "repository": "riccardopinato/ArtDrift-Infinite-Art-Gallery",
+      "commit": "11e22a884e25fe8fbb4e73355acc321870ca10f9",
+      "source": "docs/PLAY_DATA_SAFETY_SOURCE_DRAFT.md",
+      "package_id": "com.riccardopinato.artdrift",
+      "sections": [
+        {
+          "heading": "Stato locale e catalogo incluso",
+          "paragraphs": [
+            "Nel sorgente Flutter esaminato, preferiti per identificatore del provider, eventuali snapshot di metadati di opere, stato e posizione canvas, preferenze, catalogo e cache immagini sono gestiti localmente. Le miniature e un catalogo sono inclusi per la consultazione iniziale offline. Non è documentato un login obbligatorio; le funzionalità del prototipo museale separato non sono attestate da questo commit."
+          ]
+        },
+        {
+          "heading": "Ricerche e immagini dei musei",
+          "paragraphs": [
+            "La consultazione può richiedere immagini di dimensioni maggiori e metadati, aprire siti esterni dei musei e inviare ricerche volontarie al catalogo remoto. L'API D1 museale richiede una configurazione build-time ARTDRIFT_CATALOG_API_BASE esplicita; le richieste HTTPS possono trasmettere ricerca, scope o cursore e normali metadati di rete. I fornitori possono trattare tali dati secondo le proprie condizioni. Endpoint, traffico e conservazione effettivi, caching e presenza di analytics dei provider non sono verificati."
+          ]
+        },
+        {
+          "heading": "Wallpaper, permessi e gestione dei dati",
+          "paragraphs": [
+            "Il generatore Android aggiunge INTERNET e SET_WALLPAPER; il bridge nativo imposta l'immagine e la destinazione indicate dall'azione esplicita dell'utente dopo verifica del supporto. Non attestare assenza complessiva di permessi, servizi o SDK dalla sola sorgente del bridge. La rimozione dei preferiti e la gestione locale non implicano cancellazione dei log dei provider o copie di backup; cache, backup, cancellazione e protezione a riposo rimangono da verificare."
+          ]
+        },
+        {
+          "heading": "Account, pubblicità e diritti delle opere",
+          "paragraphs": [
+            "Le dipendenze dirette esaminate non documentano un SDK di account obbligatorio, Ads/UMP o Billing. Eventuali servizi e monetizzazione futura non sono attestati su questa sorgente. I diritti d'uso commerciali e attribuzioni devono essere verificati per singola opera, immagine e catalogo finale; una generica etichetta Open Access non costituisce approvazione."
+          ]
+        }
+      ],
+      "open_gates": [
+        "Confermare titolare, contatto, data, testo e URL HTTPS approvato; verificare i link nelle app e Console sul candidato effettivo.",
+        "Preservare NO-GO #31 per diritti immagini e memoria bitmap e il perimetro di consegna APK in pausa; nessuna ammissione di opere o diritti né nuova build autorizzata.",
+        "Verificare manifest unificato, SDK, endpoint opzionali, rete, cancellazione/cache/backup e wallpaper con attivazione volontaria; separare dati app da log dei provider.",
+        "Confermare licenze e attribuzioni per l'effettivo catalogo distribuito, configurazione commerciale e dichiarazioni Store. Il prototipo museale separato non costituisce prova del prodotto esaminato."
+      ],
+      "state": "DRAFT_NOT_PUBLISHABLE",
+      "legal_operator": null,
+      "privacy_contact": null,
+      "effective_date": null,
+      "review_reference": null,
+      "publication_url": null
+    },
+    {
+      "slug": "annas-diary",
+      "name": "Anna’s Diary",
+      "repository": "riccardopinato/Agenda-per-Anna",
+      "commit": "633a75e077c1091ac45a328a3b04b2d4951531c1",
+      "source": "docs/PLAY_STORE_DATA_SAFETY.md",
+      "package_id": "com.riccardopinato.agenda_per_anna",
+      "sections": [
+        {
+          "heading": "Diario personale e funzioni riservate",
+          "paragraphs": [
+            "Il sorgente documenta agenda, diario, fotografie, note vocali, persone, abitudini, allenamenti, liste e ricordi memorizzati localmente. Fotocamera, selezione media e registrazione audio sono associate alle funzioni scelte dall’utente. La matrice descrive OCR sul dispositivo, Cassaforte privata e osservazioni del Cycle Tracker cifrate localmente ed escluse da normale sync, ricerca e backup; non garantisce il comportamento della variante distribuita o di tutti gli export. Le stime del Cycle Tracker non costituiscono diagnosi, contraccezione o consiglio medico."
+          ]
+        },
+        {
+          "heading": "Account, condivisione e fornitori",
+          "paragraphs": [
+            "L’uso ordinario non richiede un account; le funzioni opzionali di accesso Google/Supabase, sincronizzazione dei dati e media e spazi condivisi Noi possono comportare trattamento di UUID, email, nome/avatar e contenuti scelti. La matrice descrive credenziali condivise cifrate sul client e metadati di protocollo inviati al backend. FCM/Web Push tratta token/endpoint e metadati di consegna, incluso, nei promemoria Web, testo, titolo e orario temporanei. Nelle build Store configurate RevenueCat può trattare identificatori tecnici anche prima dell’acquisto e dati di acquisto/entitlement. Verificare effettiva configurazione, destinatari, autorizzazioni, retention, traffico e cancellazione dei dati associati."
+          ]
+        },
+        {
+          "heading": "Calendario esterno, backup e cancellazione",
+          "paragraphs": [
+            "Distinguere due funzioni: l’overlay legge il calendario Android; l’export facoltativo è disattivato per impostazione iniziale e scrive appuntamenti privati nel calendario scrivibile scelto dall’utente, con permessi lettura e scrittura distinti. Il sorgente usa titolo, inizio/fine, giornata intera, fuso orario e marcatore di proprietà; esclude note, media, appuntamenti condivisi e Cassaforte. L’export avviene a senso unico mentre l’app è in esecuzione; un calendario sincronizzato può trasferire eventi a Google. La disattivazione non cancella le esportazioni precedenti e gli eventi spostati/eliminati esternamente non vengono ricreati in modo silenzioso.",
+            "La policy HTML sorgente del 13 ottobre 2026 descrive soltanto l’overlay in sola lettura e non copre il nuovo export; la matrice #400 registra questa discrepanza. Backup/export utente e cancellazione locale sono distinti dai dati sincronizzati o da copie del calendario. La cancellazione dell’account documentata nell’app e via percorso Web deve essere verificata end-to-end con eventuali dati remoti associati."
+          ]
+        }
+      ],
+      "open_gates": [
+        "Confermare identità, recapito, revisione, data, URL HTTPS privacy e cancellazione account; riconciliare policy esistente con export calendario e informativa in-app prima della pubblicazione.",
+        "Verificare AAB, permessi effettivi inclusi calendario/biometria/audio/notifiche e SDK, backend/RLS/storage, RevenueCat, push, health/Vault, backup/export/cancellazione, retention e trasferimenti; nessuna promessa generale di cifratura o cancellazione remota.",
+        "Confermare dichiarazioni Data safety/Health app (Cycle Tracker e allenamenti) e destinatari/IARC sul candidato; usare dati sintetici per prove di account/condivisione, calendario, cancellazione e cloud."
+      ],
+      "state": "DRAFT_NOT_PUBLISHABLE",
+      "legal_operator": null,
+      "privacy_contact": null,
+      "effective_date": null,
+      "review_reference": null,
+      "publication_url": null
+    },
+    {
+      "slug": "wonderlog",
+      "name": "Wonderlog",
+      "repository": "riccardopinato/Wonderlog",
+      "commit": "d84b2685b42935042183cc70937dc981001fdb16",
+      "source": "release-kit/DATA_SAFETY_SOURCE_MATRIX.md",
+      "package_id": "com.aistudio.wanderlogmemories.pqrzmx",
+      "sections": [
+        {
+          "heading": "Diario di viaggio, media e memoria locale",
+          "paragraphs": [
+            "La sorgente Flutter documenta viaggi, ricordi, foto e media, luoghi e coordinate, itinerari, cache mappe, allegati ed esportazioni PDF. Drift/SQLite e preferenze conservano dati locali. Non è richiesto un account per il nucleo locale; l'identità opzionale, quando configurata, usa Supabase Google OAuth (openid, email, profile) o accesso email. Non si attesta cifratura dell'intero database o assenza di trasferimenti."
+          ]
+        },
+        {
+          "heading": "Backup Premium e account",
+          "paragraphs": [
+            "Il backup cloud descritto richiede identità autenticata e diritto Premium, è facoltativo e l'automatismo è inizialmente disattivato; la configurazione documenta opzioni Wi-Fi e inclusione foto. Il provider Supabase può ricevere viaggi, ricordi, metadati foto e file media; RevenueCat/Play Billing gestisce metadati di acquisto e diritti quando configurati. RLS, bucket, retention, ripristino, cancellazione ed effettiva configurazione e trattamento degli SDK richiedono prove. Il sign-out e le operazioni di rimozione di singole entità cloud non dimostrano cancellazione completa dell'account."
+          ]
+        },
+        {
+          "heading": "Mappe e integrazione con altre app",
+          "paragraphs": [
+            "Geocodifica Nominatim tramite HTTPS può trasmettere ricerche e coordinate, MapLibre usa provider configurati per rendering/download mappe, routing richiede servizio configurato. I fornitori possono ricevere normali metadati di rete. Il sorgente prevede Life Bridge verso Anna's Diary con modalità COPY/LINK e scelte dell'utente; non attestare condivisione automatica o trasferimento dell'intero diario. Dati trasferiti, revoca e permanenza delle copie richiedono verifica."
+          ]
+        },
+        {
+          "heading": "Permessi e protezione, esportazione e cancellazione",
+          "paragraphs": [
+            "Il generatore Android mantiene la storica identità package e aggiunge il deep link OAuth; l'elenco unificato dei permessi, i plugin mappe/media/identità/pagamenti e regole Android backup/trasferimento non sono verificati. SHA-256 documentato per integrità dei media non prova cifratura di contenuti locali. Esportazione/ripristino sono funzioni da verificare; cancellazione locale non elimina automaticamente dati cloud, copie Life Bridge o acquisti. Non risulta un SDK pubblicitario diretto nelle dipendenze esaminate; le elaborazioni dei servizi configurati rimangono separate."
+          ]
+        }
+      ],
+      "open_gates": [
+        "Confermare titolare, contatto, data, testo e URL HTTPS/in-app e procedura completa di cancellazione account; nessun URL legalmente approvato e pubblicato attestato.",
+        "Verificare account/cloud backup/restore, RLS/storage e cancellazione di account e dati, autorizzazioni e migrazione Room→Drift senza perdita dati; prove sintetiche su candidato effettivo.",
+        "Verificare permessi/merged manifest, SDK RevenueCat/Billing, configurazione mappe/routing/geocoding, licenze commerciali/provider, traffico, backup/trasferimento Android e Life Bridge.",
+        "Mantenere identità package storica nella fonte fissata e verifica separata del brand/nome; nessuna rinomina o approvazione marchio. Preservare eventuali HOLD di release/Pages e non dichiarare pubblicabile o pubblicata la bozza."
       ],
       "state": "DRAFT_NOT_PUBLISHABLE",
       "legal_operator": null,

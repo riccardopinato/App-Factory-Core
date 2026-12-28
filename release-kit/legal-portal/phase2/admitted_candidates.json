@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "state": "DRAFT_NOT_PUBLISHABLE",
+  "previous": {
+    "release_id": "1798470920541000",
+    "hosting_version": "86ffc8cafdcbe8f6",
+    "manifest_sha256": null,
+    "receipt_sha256": null,
+    "published": {
+      "rotate-180": "Rotate 180°",
+      "tabletop-motion-alarm": "Tabletop Motion Alarm"
+    },
+    "files": {
+      "index.html": "9d311360ad00920bfe270819122f47a3f2fddc064e215ad48f306b26b8545eab",
+      "robots.txt": "16ceb5ee3e0dc13aa9adf31a3ebbe45a1d965b8c2b9f72eaf84e5911e140ed95",
+      "rotate-180.html": "1bc2081b6e7332d07869583e41f207754e12cfd98796675d129b6f9261048cd6",
+      "style.css": "27dbf0c53681658435d22ec07bbb39367bbf31790e1402cd08096591a41dc5b6",
+      "tabletop-motion-alarm.html": "f778b26f9e3c7b7e3279010b65e5f8626f9019d150ec77952fde804799c228c4"
+    }
+  },
+  "admitted": [],
+  "recovery_anchor": null
+}

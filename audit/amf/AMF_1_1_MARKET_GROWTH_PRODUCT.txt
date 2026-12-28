@@ -1,0 +1,72 @@
+# AMF 1.1 — MARKET, GROWTH & PRODUCT INTELLIGENCE
+Modulo B — sei ambiti commerciali e di esperienza
+
+## 0. Contratto e unità di prova
+
+Companion del Master Audit §26. Integra §§1–3,10–11,15,17,20,24–25 e AMF-01/03/04/05/06/11/15/16; è parte dello stesso comando Audit in SOLA LETTURA. Non modifica Product Bible, priorità approvate, Quality Gate, scope, regole Store, prezzo, marketing, analytics, account, budget o release. Non apre campagne, non contatta utenti/concorrenti, non pubblica, non simula recensioni e non amplia acquisizione o trattamento dei dati. Riutilizza controlli/evidenze canoniche senza duplicarli. Nessun servizio a pagamento o free trial.
+
+Per ciascun ID usa il record di §25.1: domanda/ipotesi, scope, stato, evidenza, data, versione/SHA o listing esatto, mercato/lingua/canale, metodo, criteri prima dell'esito, limiti, confidenza, impatto e prossimo intervento verificabile. Distingui fonte ufficiale, osservazione diretta di prodotto, dichiarazione di marketing, recensione, proxy, stima e dato effettivo. Non dare rating quantitativi per prove assenti. Prima del lancio, i proxy sono indicatori di plausibilità, non conversioni, retention o ricavi osservati. Dopo il lancio, attribuisci risultati soltanto a coorti e periodi effettivi. Per app personali o prodotti senza intento commerciale, applicabilità N/A motivata; mai imporre monetizzazione o telemetria.
+
+## AMF-B01 — Market intelligence: domanda, nicchia e saturazione
+
+B01.1 — Definizione del mercato: ricostruire persona, job-to-be-done, frequenza del problema, costo/frizione delle alternative (incluse soluzioni non-app: manuale, foglio, servizio gratuito), proposta di valore, contesto d'uso e geografia/lingue. Evidenza: Product Bible, feedback realmente disponibili, fonti di settore, casi d'uso. Accettazione: segmento e problema specifici, non un mercato generico basato solo su categoria Store.
+
+B01.2 — Segnali di domanda: triangolare, quando disponibili, trend di ricerca relativi, visibilità nei cataloghi, classifiche pubbliche, attività competitiva, richieste utenti e discussioni pertinenti. Annotare finestra, paese, termini, fonte, granularità e limiti. Un picco di ricerche, un download bucket, una recensione o un ranking non sono stima di vendite o utenti attivi. Quantificare mercato servibile e raggiungibile soltanto con denominatori, fonti e ipotesi dichiarate; altrimenti N/D. Non inferire metriche private dei concorrenti.
+
+B01.3 — Saturazione e bisogni non coperti: segmentare alternative dirette, indirette e gratuite; verificare concentrazione di offerte, differenze di piattaforma, privacy, accessibilità, lingua, offline, prezzo, qualità e bisogni ripetuti. Una carenza in un concorrente non è una lacuna generale del mercato. Accettazione: almeno una tesi di differenziazione sostenuta da osservazioni, con controevidenze e limiti; se non c'è, presentare anche l'opzione NON FARE.
+
+B01.4 — Rischio e timing: distinguere interesse transitorio, stagionalità, cambi piattaforma, barriere di adozione, trend emergenti e bisogni ricorrenti. Collegare opportunità ai vincoli §24 e a un esperimento di validazione proporzionato, senza attuarlo nell'audit. Indicare il fatto che potrebbe cambiare la raccomandazione e il trigger di riesame. Fonti e conclusioni datate; nessuna previsione presentata come certezza.
+
+## AMF-B02 — Competitor intelligence: benchmark verificabile
+
+B02.1 — Selezione: riusare i 3–5 concorrenti pertinenti di §15 quando disponibili; criteri espliciti di pubblico, compito, piattaforma, modello economico, accessibilità e regione. Aggiungere alternative indirette quando cambiano una decisione, non per quota. Scheda comparabile: nome, URL e data, release/versione pubblicamente verificabile, prezzo effettivamente osservato e modello, lingua/mercato, valore principale, limiti. Separare marketing da prova hands-on; se l'app non è accessibile o è a pagamento, non installare/acquistare, indicare NOT_VERIFIED.
+
+B02.2 — Feature/task benchmark: confrontare flussi essenziali, risultato ottenibile, passi/tempo solo se osservati, error handling, accessibilità, offline, privacy dichiarata/effettiva quando verificabile, prestazioni con metodo comparabile, monetizzazione trasparente. Matrice: compito | nostro stato/prova | concorrente/prova | gap | valore | differentiator. Non confondere numero di feature con qualità; rispettare licenze e identità altrui.
+
+B02.3 — Review intelligence: campione trasparente di recensioni pubbliche realmente accessibili; fonte, data, versione se nota, lingua, metodo/selezione e campione N; distinguere frequenze nel campione da popolazione totale. Codificare temi (problema, severità, fase del journey, workaround, risposta del produttore), includere evidenze positive e negative, segnalare bias e duplicati. Non inventare conteggi, aggregare metriche incompatibili o estrarre identità personali non necessarie. Ipotesi derivata da recensione deve essere verificata sul nostro prodotto prima di chiamarla bug.
+
+B02.4 — Evoluzione competitiva: osservare aggiornamenti, changelog, prezzo/packaging e posizionamento con date, non presumere roadmap private; registrare opportunità uniche con una condizione di falsificazione. Classificare conseguenze: gap P1 del compito principale, miglioramento P2, idea da valutare, non pertinente o già coperta. Non clonare funzioni o asset; privilegiare vantaggio specifico e sostenibile.
+
+## AMF-B05 — Marketing, ASO e identità commerciale
+
+B05.1 — Discoverability: inventario per store/paese/lingua dei termini con intento reale, titoli, sottotitoli, descrizioni, categorie e posizionamento. Verificare regole correnti del canale su fonti ufficiali e dati osservabili sulle keyword; non garantire ranking, volume o indicizzazione. Distinguere proposta di parola chiave da traffico misurato; evitare keyword stuffing, marchi altrui e claim non verificati.
+
+B05.2 — Listing truth: mappare ogni promessa, bullet, prezzo, paywall e requisito a funzionalità consegnabile con esatto candidato/artefatto. Riconciliare listing, privacy, supporto, disclosure, lingua, paese e versione; verificare link pubblici solo quando autorizzati. Niente screenshot simulati come reali, disponibilità mai dimostrata da un mockup, né claim ingannevoli di sicurezza, salute, AI o risultati garantiti.
+
+B05.3 — Asset commerciali: icona, feature graphic/cover, screenshot/video/trailer autentici e rappresentativi della piattaforma esatta, leggibilità su card piccola, gerarchia e messaggio, coerenza con brand e stile, alt text quando supportato, licenze documentate, metadati/safe area, localizzazione. Evidenziare ciò che è design draft vs acquisizione reale vs accettato dallo store. Valutare visual evidence con AMF-04/05; non ricontare lo stesso asset. Accettazione: il visitatore capisce cosa fa il prodotto senza descrizioni fuorvianti.
+
+B05.4 — Piano acquisizione: confrontare organic Store, SEO Web, comunità pertinenti, referral/condivisione consensuale, partnership e campagne come ipotesi senza impegni. Definire messaggio, target, ipotesi, canale, criterio di successo, effort/costo e rischio. Identificare costi di contenuti/manutenzione e vincoli privacy. Nessuna pubblicazione, outreach, ad account, campagna o spesa. Per esperimenti futuri, A/B con identica metrica, campione minimo giustificato e regola di arresto; nessun risultato inventato.
+
+## AMF-B06 — Acquisizione, attivazione, fidelizzazione e conversione
+
+B06.1 — Funnel reale o progettato: visita/listing → installazione/avvio → onboarding → primo valore → ritorno → azione significativa → acquisto, restore o rinnovo se applicabile. Per ogni passaggio indica attore/coorte, evento, periodo, origine, drop-off, risultato e azione successiva. Pre-lancio: walkthrough/test autorizzato del first-value, tempo/tap solo osservati, feedback reale di tester, proxy distinti. Non dedurre utenti o conversioni da una schermata o un test headless.
+
+B06.2 — Metriche con denominatori: tasso di attivazione = nuovi utenti eleggibili che raggiungono il valore definito / nuovi utenti eleggibili della stessa coorte; conversione = utenti eleggibili con acquisto confermato / utenti eleggibili nel funnel definito; retention Dn = membri della coorte attiva al giorno n / membri osservabili della stessa coorte con finestra maturata. Definire giorno/fuso, unità, evento, periodo, deduplica, opt-out e copertura; segnalare censura e dati mancanti. Non equiparare utenti attivi a download né confondere retained, renewed e reactivated. Se dati assenti, N/D e metodo minimo di validazione; nessuna nuova raccolta o modifica consenso.
+
+B06.3 — Frizione UX: riusare prove AMF-01/02/03/05/15 di onboarding interrotto, permessi negati, primo task, errori, paywall, restore, cancellazione e ritorno. Identificare loop naturale di riutilizzo e non notifiche artificiali; review prompt volontario, non condizionato a voto positivo, senza dark patterns. Per utility a bassa frequenza adattare misura di successo al compito (task ripetuto quando serve), non penalizzare assenza di daily use.
+
+B06.4 — Esperimento e responsabilità: proposta esplicita, non implementazione: problema, azione, variante/control, metrica primaria e guardrail privacy/qualità, popolazione, durata, criterio stop, rischio, costo e owner. Misurazioni piccole/non rappresentative non sono causalità. Priorità al core loop e a bug P0/P1; eventuale notifica, tracking o campagna richiede le approvazioni pertinenti.
+
+## AMF-B07 — Qualità percepita e valore rispetto al prezzo
+
+B07.1 — Benchmark visivo e di prodotto: osservare screenshot/video autentici della stessa build, viewport, lingua, tema, contenuto, e riferimenti professionali pertinenti. Riusare AMF-04/05/06/11; valutare gerarchia, tipografia, spazi, colore, motion, feedback, stati vuoti/errore, accessibilità, coerenza cross-platform e fluidità reale. Nessuna valutazione di qualità grafica da codice o mockup soltanto. Verifica Muse/revisore indipendente quando utile, non fonte di autorizzazioni.
+
+B07.2 — Trust e polish: primo minuto, azione centrale, loading, animazioni non invasive, scorrevolezza, copy, assenza di placeholder, messaggi di errore/recovery, interruzioni, accessibilità e coerenza brand. Evidenza per schermata/journey; separare problemi bloccanti da polish post-release. Per giochi/3D, verificare presentazione effettiva, camera, controlli, asset, prestazioni; desktop non prova mobile.
+
+B07.3 — Value-for-money: confrontare modello/prezzo approvato e valore effettivo del pacchetto con alternative gratuite/premium, frequenza d'uso e differenziatori. Verificare chiarezza del prezzo e delle funzioni incluse, assenza di upsell ingannevole, restore quando applicabile, limiti e supporto. Non cambiare prezzo, promettere willingness-to-pay o inventare test commerciali; distinguere feedback diretto, ipotesi e benchmark.
+
+B07.4 — Criteri di accettazione: per ciascun finding fornire schermata+SHA, problema osservato, impatto utente, cambiamento minimo rispetto all'identità approvata, scenario di verifica prima/dopo (dimensioni/font scale/lingua/stato), priorità ed effort. Non sostituire i test di accessibilità o il collaudo con un voto estetico. Senza screenshot reali, qualità visiva NOT_VERIFIED, non voto arbitrario.
+
+## AMF-B08 — Post-pubblicazione: supporto, reputazione e ciclo di feedback
+
+B08.1 — Preparazione operativa: canali supporto pubblici approvati, funzionamento dei link, istruzioni/ticket, tempi e responsabilità documentate, incidenti/dati sensibili, escalation e recovery/rollback per versione. Non pubblicare contatti o rispondere agli utenti; verificare accessibilità solo se consentita. Distinguere runbook da supporto effettivamente attivo. Piano pre-release prima dei dati reali, non performance di assistenza inventata.
+
+B08.2 — Salute del prodotto: riusare errori/crash/ANR, affidabilità sync, performance, ticket e feedback già autorizzati; per ogni metrica dichiarare fonte, versione, coorte, finestra, unità, denominatore, utenti/traffico osservabili, privacy e limiti. Non imporre analytics o SDK a prodotti local-first. Segnalare leak di dati o nuovi rischi con severità canonica, preservare dati sintetici e minimizzazione. Crash-free/response time solo con denominatori e prove reali.
+
+B08.3 — Reputazione: leggere feedback/recensioni autorizzate con campione trasparente, deduplica e temi; separare problemi confermati, richieste, percezioni, trend e casi isolati; evitare review gating, incentivazione indebita, recensioni finte, risposte automatiche o promesse non approvate. Distinguere soddisfazione dichiarata da comportamento e vendite. Verificare risoluzione di regressioni contro nuova build e test pertinenti, non assumere dal changelog.
+
+B08.4 — Roadmap post-lancio: collegare problemi e opportunità alla prossima milestone autorizzata, impatto, severità, effort, costo, priorità, proprietario, criterio di chiusura, finestra di riesame e condizione stop. Incidenti e dati precedono crescita. Una release è occasione di osservazione, non motivo per introdurre complessità preventiva. Se non pubblicato, indicare canale/protocollo proposto, attività preparabili e dati futuri N/D. Nessuna modifica remota o contatto senza autorizzazione.
+
+## Output senza duplicati
+
+Aggancia B01/B02 a K/L/S; B05 a K/L/I/N; B06 a C/G/L/N; B07 a C/G/K/L; B08 a G/I/N/P/S. Una stessa prova o controllo esistente resta una sola riga primaria con alias. La sintesi commerciale resta separata da qualità tecnica e gate di release (§26.2); evidenze mancanti, controevidenze e incertezza restano visibili.

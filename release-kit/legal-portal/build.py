@@ -11,7 +11,12 @@ HERE = Path(__file__).resolve().parent
 REPO_ROOT = HERE.parents[1]
 EXPECTED_SLUGS = {"rotate-180", "send-to-pc", "battery-guard",
                   "android-omni-cleaner", "tasteai", "pdf-unifier",
-                  "tabletop-motion-alarm", "framelab", "gallerydrift"}
+                  "tabletop-motion-alarm", "framelab", "gallerydrift",
+                  "cooking-anime", "world-days",
+                  "trailpath", "adaptive-landscape-android", "parentsai",
+                  "focussense", "notification-control", "notes-ecosistema",
+                  "corpo-umano", "pocket-guard", "phone-guard", "cashmate-ai",
+                  "camperboss", "art-drift", "annas-diary", "wonderlog"}
 LEGAL_NULL = ("legal_operator", "privacy_contact", "effective_date",
               "review_reference", "publication_url")
 FIELDS = {"slug", "name", "repository", "commit", "source", "package_id",
@@ -114,7 +119,7 @@ def check_catalog(data):
         ):
             problems.append(f"{tag}.source unsafe")
     if seen != EXPECTED_SLUGS:
-        problems.append("exactly the nine staging app slugs are required")
+        problems.append("exactly the twenty-five staging app slugs are required")
     return problems
 
 def esc(value):
@@ -159,7 +164,7 @@ def page(app):
 def index(apps):
     blocks = [
         "<h1>Portale legale — anteprime interne</h1>",
-        '<p class="muted">Nove bozze per verifica documentale. Nessuna è pronta per pubblicazione.</p>',
+        '<p class="muted">Venticinque bozze per verifica documentale. Nessuna è pronta per pubblicazione.</p>',
     ]
     for app in apps:
         blocks.append(
@@ -195,7 +200,7 @@ def main():
         if args.out:
             print("INVALID: --check must not specify output", file=sys.stderr)
             return 2
-        print("PASS: nine source-scoped drafts; PUBLICATION BLOCKED; no legal compliance implied")
+        print("PASS: twenty-five source-scoped drafts; PUBLICATION BLOCKED; no legal compliance implied")
         return 0
     if not args.out:
         print("INVALID: --preview requires --out", file=sys.stderr)

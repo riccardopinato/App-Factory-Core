@@ -1,3 +1,11 @@
+## 2026-12-28 — Additive AMF 1.1 Business, Growth & Release Intelligence (candidate)
+- Add ten approved business/commercial, growth, compliance/release, platform and portfolio areas via two sealed companion modules of the existing Audit entrypoint; preserve §§0–25, all gates, A–S and read-only routing.
+- Extend the existing audit contract tests to verify module integrity, coverage, scope and three independent valuations. Synchronize command pins, Master alias and fallback; no app code, Golden, CI workflow, permissions or publication changes.
+
+## 2026-12-28 — Additive Audit Master Framework AMF 1.0 (candidate)
+- Extend the existing 360 audit with 16 stable control lenses, 48 negative/verification control groups, platform adapters, evidence coverage, audit levels and a non-authoritative score rubric. Preserve all prior rules and read-only routing.
+- Synchronize audit contract and Core mirror, command SHA pins and generated fallback; no Golden, legacy v26.8, permission, workflow or release change.
+
 ## 2026-12-25 — Performance Regression Fixtures: scoped COPY-READY process
 - Owner-authorized promotion of existing `performance_regression_fixtures` only. Core #52 generalized reference harness and FrameLab #28 independent test-only consumer: exact-head run 51714936854, 125/125 tests, immutable input/source/test/lock pins and repeated cold/warm/hot integrity receipts.
 - Synchronize Registry admission/freshness review date, both v32 Index aliases and Golden in place; retain historical filename/ID and donor scope. No CERTIFIED/E5, device, timing threshold, performance speedup or Store claim, no changes to Master, validators, app production code or workflows.

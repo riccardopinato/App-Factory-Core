@@ -6,7 +6,7 @@
     {
       "repository": "riccardopinato/Tabletop-Motion-Alarm",
       "package_id": "com.riccardopinato.tabletopalarm",
-      "source_sha": "a323b6042d8f84fadde3e9b3d94f8750604b0a53",
+      "source_sha": "476d5973cf37647e5f38a780b1b4fa582c47dc4a",
       "scope": "SOURCE_ONLY",
       "manifest_path": "app/src/main/AndroidManifest.xml",
       "declarations": {
@@ -16,15 +16,15 @@
           "evidence": [
             {
               "path": "app/build.gradle.kts",
-              "sha": "a323b6042d8f84fadde3e9b3d94f8750604b0a53"
+              "sha": "476d5973cf37647e5f38a780b1b4fa582c47dc4a"
             },
             {
               "path": "app/src/main/AndroidManifest.xml",
-              "sha": "a323b6042d8f84fadde3e9b3d94f8750604b0a53"
+              "sha": "476d5973cf37647e5f38a780b1b4fa582c47dc4a"
             },
             {
               "path": "release-kit/DATA_SAFETY_SOURCE_MATRIX.md",
-              "sha": "a323b6042d8f84fadde3e9b3d94f8750604b0a53"
+              "sha": "476d5973cf37647e5f38a780b1b4fa582c47dc4a"
             }
           ]
         },
@@ -34,15 +34,15 @@
           "evidence": [
             {
               "path": "app/src/main/AndroidManifest.xml",
-              "sha": "a323b6042d8f84fadde3e9b3d94f8750604b0a53"
+              "sha": "476d5973cf37647e5f38a780b1b4fa582c47dc4a"
             },
             {
               "path": "app/src/main/java/com/riccardopinato/tabletopalarm/data/SecurityRepository.kt",
-              "sha": "a323b6042d8f84fadde3e9b3d94f8750604b0a53"
+              "sha": "476d5973cf37647e5f38a780b1b4fa582c47dc4a"
             },
             {
               "path": "app/src/main/java/com/riccardopinato/tabletopalarm/auth/BiometricAuthManager.kt",
-              "sha": "a323b6042d8f84fadde3e9b3d94f8750604b0a53"
+              "sha": "476d5973cf37647e5f38a780b1b4fa582c47dc4a"
             }
           ]
         },
@@ -58,23 +58,27 @@
         },
         "data_safety": {
           "state": "DRAFT_SOURCE",
-          "answer": "Sensors and session/event history processed locally; PIN salt/hash and preferences stored locally. Android backup allows settings only; PIN, events, consent excluded. Final commercial AAB/runtime, platform support and hosted privacy policy unverified.",
+          "answer": "Sensors and session/event history processed locally; PIN salt/hash and preferences stored locally. Android backup allows settings only; PIN, events, session state and consent excluded. If stored event history is unreadable, code 8 withholds additions and clearing rather than overwriting it. Final commercial AAB/runtime, platform support and hosted privacy policy unverified.",
           "evidence": [
             {
               "path": "app/src/main/AndroidManifest.xml",
-              "sha": "a323b6042d8f84fadde3e9b3d94f8750604b0a53"
+              "sha": "476d5973cf37647e5f38a780b1b4fa582c47dc4a"
             },
             {
               "path": "app/src/main/res/xml/backup_rules.xml",
-              "sha": "a323b6042d8f84fadde3e9b3d94f8750604b0a53"
+              "sha": "476d5973cf37647e5f38a780b1b4fa582c47dc4a"
             },
             {
               "path": "app/src/main/res/xml/data_extraction_rules.xml",
-              "sha": "a323b6042d8f84fadde3e9b3d94f8750604b0a53"
+              "sha": "476d5973cf37647e5f38a780b1b4fa582c47dc4a"
             },
             {
               "path": "release-kit/DATA_SAFETY_SOURCE_MATRIX.md",
-              "sha": "a323b6042d8f84fadde3e9b3d94f8750604b0a53"
+              "sha": "476d5973cf37647e5f38a780b1b4fa582c47dc4a"
+            },
+            {
+              "path": "app/src/main/java/com/riccardopinato/tabletopalarm/data/EventRepository.kt",
+              "sha": "476d5973cf37647e5f38a780b1b4fa582c47dc4a"
             }
           ]
         },
@@ -84,15 +88,15 @@
           "evidence": [
             {
               "path": "app/build.gradle.kts",
-              "sha": "a323b6042d8f84fadde3e9b3d94f8750604b0a53"
+              "sha": "476d5973cf37647e5f38a780b1b4fa582c47dc4a"
             },
             {
               "path": "app/src/main/AndroidManifest.xml",
-              "sha": "a323b6042d8f84fadde3e9b3d94f8750604b0a53"
+              "sha": "476d5973cf37647e5f38a780b1b4fa582c47dc4a"
             },
             {
               "path": "app/src/main/java/com/riccardopinato/tabletopalarm/data/SecurityRepository.kt",
-              "sha": "a323b6042d8f84fadde3e9b3d94f8750604b0a53"
+              "sha": "476d5973cf37647e5f38a780b1b4fa582c47dc4a"
             }
           ]
         },
@@ -112,11 +116,11 @@
           "evidence": [
             {
               "path": "app/src/main/AndroidManifest.xml",
-              "sha": "a323b6042d8f84fadde3e9b3d94f8750604b0a53"
+              "sha": "476d5973cf37647e5f38a780b1b4fa582c47dc4a"
             },
             {
               "path": "app/src/main/java/com/riccardopinato/tabletopalarm/service/AlarmForegroundService.kt",
-              "sha": "a323b6042d8f84fadde3e9b3d94f8750604b0a53"
+              "sha": "476d5973cf37647e5f38a780b1b4fa582c47dc4a"
             }
           ]
         },
@@ -126,15 +130,15 @@
           "evidence": [
             {
               "path": "app/src/main/AndroidManifest.xml",
-              "sha": "a323b6042d8f84fadde3e9b3d94f8750604b0a53"
+              "sha": "476d5973cf37647e5f38a780b1b4fa582c47dc4a"
             },
             {
               "path": "app/src/main/java/com/riccardopinato/tabletopalarm/security/AutoLockAfterArm.kt",
-              "sha": "a323b6042d8f84fadde3e9b3d94f8750604b0a53"
+              "sha": "476d5973cf37647e5f38a780b1b4fa582c47dc4a"
             },
             {
               "path": "app/src/main/java/com/riccardopinato/tabletopalarm/hardware/AlarmOutputs.kt",
-              "sha": "a323b6042d8f84fadde3e9b3d94f8750604b0a53"
+              "sha": "476d5973cf37647e5f38a780b1b4fa582c47dc4a"
             }
           ]
         },
@@ -144,19 +148,19 @@
           "evidence": [
             {
               "path": "app/src/main/java/com/riccardopinato/tabletopalarm/data/SecurityRepository.kt",
-              "sha": "a323b6042d8f84fadde3e9b3d94f8750604b0a53"
+              "sha": "476d5973cf37647e5f38a780b1b4fa582c47dc4a"
             },
             {
               "path": "app/src/main/java/com/riccardopinato/tabletopalarm/auth/BiometricAuthManager.kt",
-              "sha": "a323b6042d8f84fadde3e9b3d94f8750604b0a53"
+              "sha": "476d5973cf37647e5f38a780b1b4fa582c47dc4a"
             },
             {
               "path": "app/build.gradle.kts",
-              "sha": "a323b6042d8f84fadde3e9b3d94f8750604b0a53"
+              "sha": "476d5973cf37647e5f38a780b1b4fa582c47dc4a"
             },
             {
               "path": "app/src/main/res/xml/data_extraction_rules.xml",
-              "sha": "a323b6042d8f84fadde3e9b3d94f8750604b0a53"
+              "sha": "476d5973cf37647e5f38a780b1b4fa582c47dc4a"
             }
           ]
         }
@@ -328,7 +332,7 @@
     {
       "repository": "riccardopinato/Send-to-pc",
       "package_id": "com.riccardopinato.inviaalpc",
-      "source_sha": "9444f9d84d42d38387bbc8b6b40541a47663e8c8",
+      "source_sha": "d1522cdbb3504b2afa834c93ada9b540fa82353c",
       "scope": "SOURCE_ONLY",
       "manifest_path": "app/src/main/AndroidManifest.xml",
       "declarations": {
@@ -358,15 +362,15 @@
           "evidence": [
             {
               "path": "app/build.gradle.kts",
-              "sha": "9444f9d84d42d38387bbc8b6b40541a47663e8c8"
+              "sha": "d1522cdbb3504b2afa834c93ada9b540fa82353c"
             },
             {
               "path": "store/DATA_SAFETY.md",
-              "sha": "9444f9d84d42d38387bbc8b6b40541a47663e8c8"
+              "sha": "d1522cdbb3504b2afa834c93ada9b540fa82353c"
             },
             {
               "path": "store/PLAY_CONSOLE.md",
-              "sha": "9444f9d84d42d38387bbc8b6b40541a47663e8c8"
+              "sha": "d1522cdbb3504b2afa834c93ada9b540fa82353c"
             }
           ]
         },
@@ -376,29 +380,37 @@
           "evidence": [
             {
               "path": "app/src/main/AndroidManifest.xml",
-              "sha": "9444f9d84d42d38387bbc8b6b40541a47663e8c8"
+              "sha": "d1522cdbb3504b2afa834c93ada9b540fa82353c"
             },
             {
               "path": "store/DATA_SAFETY.md",
-              "sha": "9444f9d84d42d38387bbc8b6b40541a47663e8c8"
+              "sha": "d1522cdbb3504b2afa834c93ada9b540fa82353c"
             }
           ]
         },
         "data_safety": {
           "state": "DRAFT_SOURCE",
-          "answer": "File/text/photo/link transfers on LAN TLS; ads and consent are separate SDK flows. Backup disabled in source. Verify signed Store AAB, traffic, consent and policy; don't infer no collection.",
+          "answer": "File/text/photo/link transfers on LAN TLS; ads and consent are separate SDK flows. Backup disabled in source. Verify signed Store AAB, traffic, consent and policy; don't infer no collection. Local resume checkpoint stores upload ID, filename/MIME, size/offset, local MediaStore URI, hashes when available, state and timestamps. #90 durably records the publication attempt and final-chunk SHA-256 before publication; final-chunk checking is not full-file verification. Ordinary checkpoint cleanup threshold is 24 hours; ambiguous pending and unknown provider states may remain beyond it. Published files are not removed by checkpoint cleanup or late cancellation. No new external SDK or permission; verify local retention, cancel/resume and the Redmi/Windows flow physically on the signed Store candidate.",
           "evidence": [
             {
               "path": "app/src/main/AndroidManifest.xml",
-              "sha": "9444f9d84d42d38387bbc8b6b40541a47663e8c8"
+              "sha": "d1522cdbb3504b2afa834c93ada9b540fa82353c"
             },
             {
               "path": "app/build.gradle.kts",
-              "sha": "9444f9d84d42d38387bbc8b6b40541a47663e8c8"
+              "sha": "d1522cdbb3504b2afa834c93ada9b540fa82353c"
             },
             {
               "path": "store/DATA_SAFETY.md",
-              "sha": "9444f9d84d42d38387bbc8b6b40541a47663e8c8"
+              "sha": "d1522cdbb3504b2afa834c93ada9b540fa82353c"
+            },
+            {
+              "path": "app/src/main/java/com/riccardopinato/inviaalpc/transfer/ResumableUploadStore.kt",
+              "sha": "d1522cdbb3504b2afa834c93ada9b540fa82353c"
+            },
+            {
+              "path": "app/src/main/java/com/riccardopinato/inviaalpc/transfer/ReceivedFileStore.kt",
+              "sha": "d1522cdbb3504b2afa834c93ada9b540fa82353c"
             }
           ]
         },
@@ -408,11 +420,11 @@
           "evidence": [
             {
               "path": "release-kit/manifest.json",
-              "sha": "9444f9d84d42d38387bbc8b6b40541a47663e8c8"
+              "sha": "d1522cdbb3504b2afa834c93ada9b540fa82353c"
             },
             {
               "path": "store/DATA_SAFETY.md",
-              "sha": "9444f9d84d42d38387bbc8b6b40541a47663e8c8"
+              "sha": "d1522cdbb3504b2afa834c93ada9b540fa82353c"
             }
           ]
         },
@@ -422,11 +434,11 @@
           "evidence": [
             {
               "path": "app/src/main/AndroidManifest.xml",
-              "sha": "9444f9d84d42d38387bbc8b6b40541a47663e8c8"
+              "sha": "d1522cdbb3504b2afa834c93ada9b540fa82353c"
             },
             {
               "path": "store/PLAY_CONSOLE.md",
-              "sha": "9444f9d84d42d38387bbc8b6b40541a47663e8c8"
+              "sha": "d1522cdbb3504b2afa834c93ada9b540fa82353c"
             }
           ]
         },
@@ -436,11 +448,11 @@
           "evidence": [
             {
               "path": "app/src/main/AndroidManifest.xml",
-              "sha": "9444f9d84d42d38387bbc8b6b40541a47663e8c8"
+              "sha": "d1522cdbb3504b2afa834c93ada9b540fa82353c"
             },
             {
               "path": "store/DATA_SAFETY.md",
-              "sha": "9444f9d84d42d38387bbc8b6b40541a47663e8c8"
+              "sha": "d1522cdbb3504b2afa834c93ada9b540fa82353c"
             }
           ]
         },
@@ -450,15 +462,15 @@
           "evidence": [
             {
               "path": "app/src/main/java/com/riccardopinato/inviaalpc/transfer/LocalTlsIdentity.kt",
-              "sha": "9444f9d84d42d38387bbc8b6b40541a47663e8c8"
+              "sha": "d1522cdbb3504b2afa834c93ada9b540fa82353c"
             },
             {
               "path": "TLS-TRANSPORT.md",
-              "sha": "9444f9d84d42d38387bbc8b6b40541a47663e8c8"
+              "sha": "d1522cdbb3504b2afa834c93ada9b540fa82353c"
             },
             {
               "path": "store/DATA_SAFETY.md",
-              "sha": "9444f9d84d42d38387bbc8b6b40541a47663e8c8"
+              "sha": "d1522cdbb3504b2afa834c93ada9b540fa82353c"
             }
           ]
         }
@@ -706,8 +718,8 @@
     },
     {
       "repository": "riccardopinato/FrameLab-Google-AI-Studio",
-      "package_id": "com.framelab.framelab",
-      "source_sha": "f4914042821b35b478feb622f6cc6387140366b3",
+      "package_id": "com.riccardopinato.framelab",
+      "source_sha": "48938cf9e2b30e423e74547e65694985a59a991b",
       "scope": "SOURCE_ONLY",
       "manifest_path": "android/app/src/main/AndroidManifest.xml",
       "declarations": {
@@ -733,7 +745,7 @@
         },
         "ads": {
           "state": "DRAFT_SOURCE",
-          "answer": "No direct ads/billing declarations in inspected source; final commercial variant pending.",
+          "answer": "No direct ads/billing declarations in inspected source; final commercial variant pending. Current host package com.riccardopinato.framelab; direct dependency list unchanged from historical source.",
           "evidence": [
             {
               "path": "android/app/build.gradle.kts",
@@ -742,6 +754,18 @@
             {
               "path": "release-kit/manifest.json",
               "sha": "f4914042821b35b478feb622f6cc6387140366b3"
+            },
+            {
+              "path": "android/app/build.gradle.kts",
+              "sha": "48938cf9e2b30e423e74547e65694985a59a991b"
+            },
+            {
+              "path": "release-kit/manifest.json",
+              "sha": "48938cf9e2b30e423e74547e65694985a59a991b"
+            },
+            {
+              "path": "pubspec.yaml",
+              "sha": "48938cf9e2b30e423e74547e65694985a59a991b"
             }
           ]
         },
@@ -752,7 +776,7 @@
         },
         "data_safety": {
           "state": "DRAFT_SOURCE",
-          "answer": "User profile/preferences (level/attrezzatura, language, goals), local Drift/SQLite app documents, content notes, saved items/collections/progress; no direct ads, billing, account or network SDK in pubspec. No direct app network flow in cited MVP source; no photo upload/account/AI service declared. Lockfile crypto 3.0.7 transitive; neither evidence of encrypted DB nor proof of absence of network/telemetry. Main manifest omits allowBackup, fullBackupContent, dataExtractionRules: OS defaults/transfer possible. Existing DATA_SAFETY_SOURCE_MATRIX exact older QA confirms same; do not disable backup without migration/recovery. Final variant review pending.",
+          "answer": "User profile/preferences (level/attrezzatura, language, goals), local Drift/SQLite app documents, content notes, saved items/collections/progress; no direct ads, billing, account or network SDK in pubspec. No direct app network flow in cited MVP source; no photo upload/account/AI service declared. Lockfile crypto 3.0.7 transitive; neither evidence of encrypted DB nor proof of absence of network/telemetry. Main manifest omits allowBackup, fullBackupContent, dataExtractionRules: OS defaults/transfer possible. Existing DATA_SAFETY_SOURCE_MATRIX exact older QA confirms same; do not disable backup without migration/recovery. Final variant review pending. Current host package com.riccardopinato.framelab; historical offline SQLite QA was com.framelab.framelab (source 3d671dc00a9662e454c31e05592a18464280a88e), so its sandbox, restore and continuity evidence do not transfer. New-package CI metadata only, run 52341224315; physical QA and migration not established. Separate Studio Luce integration is not present at this source SHA.",
           "evidence": [
             {
               "path": "android/app/src/main/AndroidManifest.xml",
@@ -765,6 +789,26 @@
             {
               "path": "release-kit/manifest.json",
               "sha": "f4914042821b35b478feb622f6cc6387140366b3"
+            },
+            {
+              "path": "android/app/src/main/AndroidManifest.xml",
+              "sha": "48938cf9e2b30e423e74547e65694985a59a991b"
+            },
+            {
+              "path": "release-kit/DATA_SAFETY_SOURCE_MATRIX.md",
+              "sha": "48938cf9e2b30e423e74547e65694985a59a991b"
+            },
+            {
+              "path": "release-kit/manifest.json",
+              "sha": "48938cf9e2b30e423e74547e65694985a59a991b"
+            },
+            {
+              "path": "pubspec.yaml",
+              "sha": "48938cf9e2b30e423e74547e65694985a59a991b"
+            },
+            {
+              "path": "pubspec.lock",
+              "sha": "48938cf9e2b30e423e74547e65694985a59a991b"
             }
           ]
         },
@@ -780,7 +824,7 @@
         },
         "permission_disclosures": {
           "state": "DRAFT_SOURCE",
-          "answer": "Main manifest has no declared uses-permission. Debug/profile manifests separate; verify merged release. ACTION_PROCESS_TEXT query not a permission. Final commercial merged manifest/SDK/traffic; disclose backup default and local file encryption not verified; owner editorial rights/provenance; privacy draft HTML explicitly noindex, no live URL/in-app link.",
+          "answer": "Main manifest has no declared uses-permission. Debug/profile manifests separate; verify merged release. ACTION_PROCESS_TEXT query not a permission. Final commercial merged manifest/SDK/traffic; disclose backup default and local file encryption not verified; owner editorial rights/provenance; privacy draft HTML explicitly noindex, no live URL/in-app link. New-package internal CI metadata (run 52341224315) reports target 36, one package-local DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION and no INTERNET permission; no retained APK, no physical QA or commercial merged AAB.",
           "evidence": [
             {
               "path": "android/app/src/main/AndroidManifest.xml",
@@ -789,12 +833,20 @@
             {
               "path": "release-kit/DATA_SAFETY_SOURCE_MATRIX.md",
               "sha": "f4914042821b35b478feb622f6cc6387140366b3"
+            },
+            {
+              "path": "android/app/src/main/AndroidManifest.xml",
+              "sha": "48938cf9e2b30e423e74547e65694985a59a991b"
+            },
+            {
+              "path": "release-kit/DATA_SAFETY_SOURCE_MATRIX.md",
+              "sha": "48938cf9e2b30e423e74547e65694985a59a991b"
             }
           ]
         },
         "export_cryptography": {
           "state": "DRAFT_SOURCE",
-          "answer": "Transitive Dart crypto 3.0.7 is present, not proof of data encryption. Local Drift/SQLite storage; final dependency use and legal export classification NOT VERIFIED.",
+          "answer": "Transitive Dart crypto 3.0.7 is present, not proof of data encryption. Local Drift/SQLite storage; final dependency use and legal export classification NOT VERIFIED. Current lockfile crypto entry remains 3.0.7; previous evidence remains historical old package. Separate Studio Luce/Godot integration is not part of this source; re-review exact commercial engine and dependency inventory if included.",
           "evidence": [
             {
               "path": "android/app/build.gradle.kts",
@@ -811,6 +863,22 @@
             {
               "path": "lib/core/database/app_database.dart",
               "sha": "f4914042821b35b478feb622f6cc6387140366b3"
+            },
+            {
+              "path": "android/app/build.gradle.kts",
+              "sha": "48938cf9e2b30e423e74547e65694985a59a991b"
+            },
+            {
+              "path": "android/app/src/main/AndroidManifest.xml",
+              "sha": "48938cf9e2b30e423e74547e65694985a59a991b"
+            },
+            {
+              "path": "pubspec.lock",
+              "sha": "48938cf9e2b30e423e74547e65694985a59a991b"
+            },
+            {
+              "path": "lib/core/database/app_database.dart",
+              "sha": "48938cf9e2b30e423e74547e65694985a59a991b"
             }
           ]
         }
@@ -2629,14 +2697,14 @@
     {
       "repository": "riccardopinato/World-Days",
       "package_id": "com.riccardopinato.world_days",
-      "source_sha": "b9d85fe0e068aad06ed797a2c38736503d0048cf",
+      "source_sha": "af53d175472bee0be2dbbeae34660be62c731bf7",
       "scope": "SOURCE_ONLY",
       "manifest_path": "tool/bootstrap_platforms.sh",
       "hold": "OWNER_RELEASE_HOLD; fonti e gate editoriali, Ads/IAP da confermare per variante",
       "declarations": {
         "ads": {
           "state": "DRAFT_SOURCE",
-          "answer": "Direct google_mobile_ads 9.1.0, UMP flow behind mobile consent adapter, and in_app_purchase 3.3.1; lifetime Remove Ads entitlements. Runtime ads fail-closed until eligible, actual paid product/placement/consent/provider processing not certified. Owner release HOLD and no Play billing test.",
+          "answer": "Direct google_mobile_ads 9.1.0, UMP flow behind mobile consent adapter, and in_app_purchase 3.3.1; lifetime Remove Ads entitlements. Runtime ads fail-closed until eligible, actual paid product/placement/consent/provider processing not certified. Owner release HOLD and no Play billing test. Identical direct dependency and mobile monetization/billing source blobs at af53d175; source-default one-time product world_days_remove_ads_lifetime and production AdMob/UMP setup remain unverified. Reviewer can use the free path without purchasing; a Play-installed licensed test is required later for purchase/pending/cancel/restore/ack and ad suppression. No Play billing operation while HOLD.",
           "evidence": [
             {
               "path": "pubspec.yaml",
@@ -2657,12 +2725,40 @@
             {
               "path": "release-kit/OWNER_RELEASE_HOLD.json",
               "sha": "b9d85fe0e068aad06ed797a2c38736503d0048cf"
+            },
+            {
+              "path": "pubspec.yaml",
+              "sha": "af53d175472bee0be2dbbeae34660be62c731bf7"
+            },
+            {
+              "path": "lib/core/monetization/monetization_controller_mobile.dart",
+              "sha": "af53d175472bee0be2dbbeae34660be62c731bf7"
+            },
+            {
+              "path": "lib/core/entitlements/store_billing_adapter_mobile.dart",
+              "sha": "af53d175472bee0be2dbbeae34660be62c731bf7"
+            },
+            {
+              "path": "docs/DATA_SAFETY_INPUTS.md",
+              "sha": "af53d175472bee0be2dbbeae34660be62c731bf7"
+            },
+            {
+              "path": "release-kit/OWNER_RELEASE_HOLD.json",
+              "sha": "af53d175472bee0be2dbbeae34660be62c731bf7"
+            },
+            {
+              "path": "docs/PLAY_PHASE_K_SUBMISSION_PREP_2026-11-03.md",
+              "sha": "af53d175472bee0be2dbbeae34660be62c731bf7"
+            },
+            {
+              "path": "lib/features/settings/settings_page.dart",
+              "sha": "af53d175472bee0be2dbbeae34660be62c731bf7"
             }
           ]
         },
         "app_access": {
           "state": "DRAFT_SOURCE",
-          "answer": "No required app account or first-party account backend documented; optional Remove Ads uses provider/store account, not equivalent to app account. Final signed commercial variant and reviewer access pending.",
+          "answer": "No required app account or first-party account backend documented; optional Remove Ads uses provider/store account, not equivalent to app account. Final signed commercial variant and reviewer access pending. Reviewer draft for the current host: launch and browse Today, Discover, Calendar and observance details; use Saved and Settings without an app account. A purchase is not required for ordinary access; Settings Ads & privacy may show UMP choices and the optional Remove Ads flow, which is not an app login. Confirm actual Play reviewer access, entitlement paths and the final signed candidate later; no real user credentials or test purchases requested here.",
           "evidence": [
             {
               "path": "docs/DATA_SAFETY_INPUTS.md",
@@ -2675,6 +2771,26 @@
             {
               "path": "release-kit/manifest.json",
               "sha": "b9d85fe0e068aad06ed797a2c38736503d0048cf"
+            },
+            {
+              "path": "docs/DATA_SAFETY_INPUTS.md",
+              "sha": "af53d175472bee0be2dbbeae34660be62c731bf7"
+            },
+            {
+              "path": "pubspec.yaml",
+              "sha": "af53d175472bee0be2dbbeae34660be62c731bf7"
+            },
+            {
+              "path": "release-kit/manifest.json",
+              "sha": "af53d175472bee0be2dbbeae34660be62c731bf7"
+            },
+            {
+              "path": "lib/features/settings/settings_page.dart",
+              "sha": "af53d175472bee0be2dbbeae34660be62c731bf7"
+            },
+            {
+              "path": "docs/PLAY_STORE_LISTING_DRAFT_2026-11-03.md",
+              "sha": "af53d175472bee0be2dbbeae34660be62c731bf7"
             }
           ]
         },
@@ -2690,7 +2806,7 @@
         },
         "data_safety": {
           "state": "DRAFT_SOURCE",
-          "answer": "Local preferences, favorites, recents, streak/reminder/widget projection, entitlement cache and minimal pending purchase record (product/transaction/time); store manages payment, no app-card storage per docs. SDK Ads/UMP/billing can process identifiers, diagnostics, purchase state depending on config/consent. Public GitHub Pages catalog HTTPS GET (bundled fallback), request metadata visible to provider; policy docs no attachment of local prefs in requests, final traffic/backup/restore/SDK declarations unverified. Do not infer no data from local-first. Web preview distinct, no release authorization.",
+          "answer": "Local preferences, favorites, recents, streak/reminder/widget projection, entitlement cache and minimal pending purchase record (product/transaction/time); store manages payment, no app-card storage per docs. SDK Ads/UMP/billing can process identifiers, diagnostics, purchase state depending on config/consent. Public GitHub Pages catalog HTTPS GET (bundled fallback), request metadata visible to provider; policy docs no attachment of local prefs in requests, final traffic/backup/restore/SDK declarations unverified. Do not infer no data from local-first. Web preview distinct, no release authorization. Current exact main post-merge Development checks run 52355653449 succeeded (241 Flutter tests, 12 Rome civil-date tests, validated Web build and source dataset 1005 canonical/1001 visible, pack 2026.12.01.4; Android gate and APK upload skipped). #286 only fixes the civil-day scheduling of favorite/category reminders; no newly documented data fields or monetization change. Distinguish source-admitted runtime entries from research-only drafts #275/#278; no new publication or human content certification. Existing web/privacy.html is source only, not verified legal URL for the final candidate; manifest privacy/support links are still null and the conditional UMP Privacy choices is not a substitute for in-app policy. Preserve OWNER_RELEASE_HOLD.",
           "evidence": [
             {
               "path": "pubspec.yaml",
@@ -2723,12 +2839,60 @@
             {
               "path": "lib/core/monetization/monetization_controller_mobile.dart",
               "sha": "b9d85fe0e068aad06ed797a2c38736503d0048cf"
+            },
+            {
+              "path": "pubspec.yaml",
+              "sha": "af53d175472bee0be2dbbeae34660be62c731bf7"
+            },
+            {
+              "path": "docs/DATA_SAFETY_INPUTS.md",
+              "sha": "af53d175472bee0be2dbbeae34660be62c731bf7"
+            },
+            {
+              "path": "lib/data/preferences_repository.dart",
+              "sha": "af53d175472bee0be2dbbeae34660be62c731bf7"
+            },
+            {
+              "path": "lib/core/content_pack/content_pack_manager.dart",
+              "sha": "af53d175472bee0be2dbbeae34660be62c731bf7"
+            },
+            {
+              "path": "lib/core/content_pack/content_pack_runtime_mobile.dart",
+              "sha": "af53d175472bee0be2dbbeae34660be62c731bf7"
+            },
+            {
+              "path": "lib/core/entitlements/entitlement_store.dart",
+              "sha": "af53d175472bee0be2dbbeae34660be62c731bf7"
+            },
+            {
+              "path": "lib/core/entitlements/store_billing_adapter_mobile.dart",
+              "sha": "af53d175472bee0be2dbbeae34660be62c731bf7"
+            },
+            {
+              "path": "lib/core/monetization/monetization_controller_mobile.dart",
+              "sha": "af53d175472bee0be2dbbeae34660be62c731bf7"
+            },
+            {
+              "path": "lib/core/notifications/reminder_plan.dart",
+              "sha": "af53d175472bee0be2dbbeae34660be62c731bf7"
+            },
+            {
+              "path": "web/privacy.html",
+              "sha": "af53d175472bee0be2dbbeae34660be62c731bf7"
+            },
+            {
+              "path": "release-kit/manifest.json",
+              "sha": "af53d175472bee0be2dbbeae34660be62c731bf7"
+            },
+            {
+              "path": "release-kit/OWNER_RELEASE_HOLD.json",
+              "sha": "af53d175472bee0be2dbbeae34660be62c731bf7"
             }
           ]
         },
         "account_deletion": {
           "state": "DRAFT_SOURCE",
-          "answer": "No mandatory app account or first-party account backend documented; Google Play purchase/entitlement and Ads/UMP flows separate from app accounts. Local deletion/backup/provider rights and Console applicability pending.",
+          "answer": "No mandatory app account or first-party account backend documented; Google Play purchase/entitlement and Ads/UMP flows separate from app accounts. Local deletion/backup/provider rights and Console applicability pending. Current Data Safety source and manifest unchanged; no account deletion or local data/export capability is certified. Reconcile platform/provider rights and device-local deletion on the exact candidate.",
           "evidence": [
             {
               "path": "docs/DATA_SAFETY_INPUTS.md",
@@ -2737,6 +2901,14 @@
             {
               "path": "release-kit/manifest.json",
               "sha": "b9d85fe0e068aad06ed797a2c38736503d0048cf"
+            },
+            {
+              "path": "docs/DATA_SAFETY_INPUTS.md",
+              "sha": "af53d175472bee0be2dbbeae34660be62c731bf7"
+            },
+            {
+              "path": "release-kit/manifest.json",
+              "sha": "af53d175472bee0be2dbbeae34660be62c731bf7"
             }
           ]
         },
@@ -2757,7 +2929,7 @@
         },
         "permission_disclosures": {
           "state": "DRAFT_SOURCE",
-          "answer": "Generated Flutter shell; native retention tool injects POST_NOTIFICATIONS/RECEIVE_BOOT_COMPLETED, local reminders/widget; provider ads/billing and remote catalog dependency/merged permissions pending, no verified absence of location/mic/camera in exact build. No new physical or Play action permitted by HOLD.",
+          "answer": "Generated Flutter shell; native retention tool injects POST_NOTIFICATIONS/RECEIVE_BOOT_COMPLETED, local reminders/widget; provider ads/billing and remote catalog dependency/merged permissions pending, no verified absence of location/mic/camera in exact build. No new physical or Play action permitted by HOLD. Current exact source scaffolds and declared dependencies unchanged. #286 source corrects late reminders to their intended local civil date; actual post CI passed source/Web and Rome timezone tests only. No Android APK, merged manifest, physical notification/widget/delivery, or Play permission verification under HOLD. Test deny/revoke/resume, reboot, widget refresh and merged dependency permissions only when separately authorized.",
           "evidence": [
             {
               "path": "tool/bootstrap_platforms.sh",
@@ -2782,12 +2954,44 @@
             {
               "path": "release-kit/OWNER_RELEASE_HOLD.json",
               "sha": "b9d85fe0e068aad06ed797a2c38736503d0048cf"
+            },
+            {
+              "path": "tool/bootstrap_platforms.sh",
+              "sha": "af53d175472bee0be2dbbeae34660be62c731bf7"
+            },
+            {
+              "path": "tool/configure_native_retention.py",
+              "sha": "af53d175472bee0be2dbbeae34660be62c731bf7"
+            },
+            {
+              "path": "tool/configure_native_monetization.py",
+              "sha": "af53d175472bee0be2dbbeae34660be62c731bf7"
+            },
+            {
+              "path": "pubspec.yaml",
+              "sha": "af53d175472bee0be2dbbeae34660be62c731bf7"
+            },
+            {
+              "path": "docs/DATA_SAFETY_INPUTS.md",
+              "sha": "af53d175472bee0be2dbbeae34660be62c731bf7"
+            },
+            {
+              "path": "release-kit/OWNER_RELEASE_HOLD.json",
+              "sha": "af53d175472bee0be2dbbeae34660be62c731bf7"
+            },
+            {
+              "path": "lib/core/notifications/reminder_plan.dart",
+              "sha": "af53d175472bee0be2dbbeae34660be62c731bf7"
+            },
+            {
+              "path": "release-kit/manifest.json",
+              "sha": "af53d175472bee0be2dbbeae34660be62c731bf7"
             }
           ]
         },
         "export_cryptography": {
           "state": "DRAFT_SOURCE",
-          "answer": "Direct crypto 3.0.7 used in content_pack_manager SHA-256 comparison of downloaded catalog against manifest (integrity, not confidentiality); HTTPS catalog requests (platform transport) and APK signing (integrity identity) separate. No at-rest encryption proof for preferences/entitlements; actual SDK crypto and legal export classification unverified.",
+          "answer": "Direct crypto 3.0.7 used in content_pack_manager SHA-256 comparison of downloaded catalog against manifest (integrity, not confidentiality); HTTPS catalog requests (platform transport) and APK signing (integrity identity) separate. No at-rest encryption proof for preferences/entitlements; actual SDK crypto and legal export classification unverified. Same cited source blobs and direct dependency version at af53d175; no new cryptography certification or Store declaration.",
           "evidence": [
             {
               "path": "pubspec.yaml",
@@ -2808,6 +3012,26 @@
             {
               "path": "docs/DATA_SAFETY_INPUTS.md",
               "sha": "b9d85fe0e068aad06ed797a2c38736503d0048cf"
+            },
+            {
+              "path": "pubspec.yaml",
+              "sha": "af53d175472bee0be2dbbeae34660be62c731bf7"
+            },
+            {
+              "path": "lib/core/content_pack/content_pack_manager.dart",
+              "sha": "af53d175472bee0be2dbbeae34660be62c731bf7"
+            },
+            {
+              "path": "lib/core/content_pack/content_pack_runtime_mobile.dart",
+              "sha": "af53d175472bee0be2dbbeae34660be62c731bf7"
+            },
+            {
+              "path": "tool/configure_android_signing.py",
+              "sha": "af53d175472bee0be2dbbeae34660be62c731bf7"
+            },
+            {
+              "path": "docs/DATA_SAFETY_INPUTS.md",
+              "sha": "af53d175472bee0be2dbbeae34660be62c731bf7"
             }
           ]
         }
