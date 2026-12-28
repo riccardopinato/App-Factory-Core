@@ -392,6 +392,94 @@
       "effective_date": null,
       "review_reference": null,
       "publication_url": null
+    },
+    {
+      "slug": "cooking-anime",
+      "name": "Cooking Anime (In Cucina con gli Anime)",
+      "repository": "riccardopinato/CookingAnime",
+      "commit": "b8390d03e7882121b2932cddcb59aa02d38c69e6",
+      "source": "release-kit/privacy-policy-draft.md",
+      "package_id": "com.riccardopinato.animekitchen",
+      "sections": [
+        {
+          "heading": "Ricette e dati memorizzati sul dispositivo",
+          "paragraphs": [
+            "Il sorgente 0.10.0+10 contiene 162 ricette consultabili senza un account dell’app, con immagini incluse nel pacchetto. Preferiti, lista della spesa, lingua e tema sono memorizzati tramite SharedPreferences; il flusso di cucina guidata conserva i passaggi completati, il progresso e le informazioni dei timer per riprendere la preparazione. È prevista anche la memorizzazione della scelta locale sugli annunci e del relativo timestamp. Non è documentata una sincronizzazione dell’account o un’esportazione server di questi dati."
+          ]
+        },
+        {
+          "heading": "Rimozione dei dati e backup",
+          "paragraphs": [
+            "L’utente può rimuovere preferiti e voci della spesa e reimpostare la scelta locale sugli annunci. La cancellazione dei dati dell’app dalle impostazioni Android rimuove la copia locale e può essere irreversibile; non certifica la cancellazione di eventuali copie di backup o dati presso provider. Il backup e il ripristino dipendono dalla configurazione effettiva del pacchetto e del dispositivo e non sono ancora verificati."
+          ]
+        },
+        {
+          "heading": "Servizi e traffico di rete",
+          "paragraphs": [
+            "Nel pubspec del sorgente osservato non sono montati SDK AdMob, UMP o Play Billing e non è dichiarato un provider di account. La scelta locale sugli annunci non costituisce consenso a un provider pubblicitario. L’app usa Google Fonts (Caveat): eventuale recupero del font dalla rete, diagnostica, SDK transitivi, permessi effettivi e trattamento dei dati devono essere verificati sull’AAB finale. La variante commerciale prevista dalla PR #107 è separata e resta bloccata; la presente scheda non descrive pubblicità o acquisti attivi e non afferma assenza di raccolta o trasferimenti."
+          ]
+        }
+      ],
+      "open_gates": [
+        "Confermare titolare, recapito privacy, data, revisione finale e URL HTTPS specifico; predisporre l’informativa in-app separatamente dal controllo locale degli annunci.",
+        "Verificare il candidato AAB commerciale autorizzato: merged manifest, SDK, traffico (compresi font e diagnostica), backup/ripristino, conservazione e cancellazione dei dati; riconciliare Data safety, dichiarazioni annunci/acquisti e consenso soltanto su tale candidato.",
+        "Preservare HOLD commerciale #107 e revisione culinaria #44; verificare diritti dei contenuti, immagini e riferimenti agli anime separatamente. Nessuna approvazione legale, editoriale o pubblicazione implicata."
+      ],
+      "state": "DRAFT_NOT_PUBLISHABLE",
+      "legal_operator": null,
+      "privacy_contact": null,
+      "effective_date": null,
+      "review_reference": null,
+      "publication_url": null
+    },
+    {
+      "slug": "world-days",
+      "name": "World Days",
+      "repository": "riccardopinato/World-Days",
+      "commit": "b6415f8b525c499841f9580a1d66787fdd465e1f",
+      "source": "docs/DATA_SAFETY_INPUTS.md",
+      "package_id": "com.riccardopinato.world_days",
+      "sections": [
+        {
+          "heading": "Account e dati conservati sul dispositivo",
+          "paragraphs": [
+            "Le evidenze sorgente descrivono un'app informativa senza account obbligatorio né backend proprietario di account. Preferenze di lingua, tema e mercato, preferiti, ricorrenze consultate, progressi e promemoria, stato del widget e cache dei diritti d'acquisto sono gestiti localmente. Non è documentata una pipeline separata di analisi comportamentale proprietaria. La conservazione, la cancellazione, l'eventuale cifratura a riposo e il backup o trasferimento gestito dal sistema devono essere verificati sul candidato effettivo; non si attesta che ogni dato resti sempre sul dispositivo."
+          ]
+        },
+        {
+          "heading": "Promemoria, widget e condivisione",
+          "paragraphs": [
+            "Le funzioni documentate comprendono promemoria locali facoltativi, riconciliazione dopo riavvio o aggiornamento dell'app, proiezione delle ricorrenze nel widget Android e condivisione di schede su iniziativa dell'utente tramite l'interfaccia di sistema. Lo scaffold Android aggiunge POST_NOTIFICATIONS e RECEIVE_BOOT_COMPLETED. La consegna, il widget, le autorizzazioni effettive e il comportamento dopo negazione o revoca richiedono il manifest unificato e prove sul candidato autorizzato; non sono verificati da un controllo sorgente o Web."
+          ]
+        },
+        {
+          "heading": "Pubblicità, consenso e acquisti facoltativi",
+          "paragraphs": [
+            "Le dipendenze documentate comprendono Google Mobile Ads, UMP per le scelte sulla privacy e Google Play Billing. Il codice pubblicitario mobile è progettato per richiedere annunci soltanto dopo l'idoneità riportata dal flusso di consenso e per sopprimerli in presenza del diritto Remove Ads. Identificatori, diagnostica e dati di interazione possono essere trattati dai fornitori in funzione di configurazione, mercato e consenso. L'inventario dei dati effettivi dei fornitori e le relative dichiarazioni non sono verificati sul candidato commerciale.",
+            "Il prodotto facoltativo una tantum Remove Ads ha identificativo predefinito world_days_remove_ads_lifetime. Google Play gestisce l'account di acquisto, il pagamento e l'autorizzazione della transazione. L'app documenta cache del diritto, stato di acquisto e, se necessario per completare una transazione, un record locale minimo con identificativo prodotto, transazione e momento registrato; non documenta la memorizzazione dei dati della carta. Attivazione del prodotto, prezzo, consensi, acquisto, ripristino e soppressione degli annunci richiedono verifica; nessuna prova di Google Play Billing o configurazione commerciale è attestata."
+          ]
+        },
+        {
+          "heading": "Catalogo offline, aggiornamenti e siti esterni",
+          "paragraphs": [
+            "Il catalogo incluso è il fallback offline. Le varianti mobili supportate possono interrogare un manifesto e un payload di catalogo pubblico su GitHub Pages mediante HTTPS; i sorgenti documentano richieste senza allegare preferiti, cronologia locale, promemoria, impostazioni o stato di acquisto. Il fornitore può ricevere normali metadati di rete. Il controllo SHA-256 documentato riguarda l'integrità del catalogo, non prova cifratura dei dati locali. La disponibilità degli aggiornamenti, il traffico effettivo, i log, la conservazione dei fornitori e le dipendenze indirette del candidato finale restano da verificare.",
+            "La Web Preview e le visite a siti di fonti esterne hanno contesti diversi dall'app mobile. La pagina informativa esistente nel sorgente web/privacy.html non dimostra l'approvazione o la disponibilità pubblica di un nuovo indirizzo legale per il candidato finale. Le scelte UMP nelle impostazioni non sostituiscono il collegamento a un'informativa legale verificata."
+          ]
+        }
+      ],
+      "open_gates": [
+        "OWNER_RELEASE_HOLD attivo: APK Android, firma, QA fisico, Play Billing e submission restano sospesi. Questa anteprima non cambia il mandato, non autorizza build, firma, pubblicazione o caricamenti Play e non è una dichiarazione approvata.",
+        "Confermare identità e recapito pubblico del titolare, data, revisione, informativa coerente in-app e URL HTTPS approvato. Le informazioni legali restano non compilate.",
+        "Sul candidato autorizzato verificare manifesto unificato, inventario SDK e traffico, consenso UMP e configurazione del pubblico, log, conservazione, cancellazione e backup o trasferimento Android; completare le dichiarazioni Data Safety e permessi solo con evidenza.",
+        "Confermare configurazione Ads, app-ads.txt, prodotto lifetime Remove Ads, comportamento di acquisto pendente, annullamento, ripristino e soppressione annunci nella variante finale; verifiche di Console e dispositivo non eseguite.",
+        "Confermare fonti, diritti e ammissioni editoriali del catalogo effettivo; i dossier research-only e le revisioni in HOLD non sono pubblicazioni o approvazioni legali."
+      ],
+      "state": "DRAFT_NOT_PUBLISHABLE",
+      "legal_operator": null,
+      "privacy_contact": null,
+      "effective_date": null,
+      "review_reference": null,
+      "publication_url": null
     }
   ]
 }
