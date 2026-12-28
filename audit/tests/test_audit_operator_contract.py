@@ -34,6 +34,47 @@ CONTRACT_SCENARIOS = {
     "T14_repeatability_fixed_sha": ("riproducibilita", "SHA", "stabilità"),
 }
 
+# AMF 1.1 companion module seals and coverage. These are structural checks,
+# not a certification of auditor behavior, market demand or release readiness.
+AMF11_MODULES = {
+    "audit/amf/AMF_1_1_MARKET_GROWTH_PRODUCT.txt": {
+        "B01", "B02", "B05", "B06", "B07", "B08",
+    },
+    "audit/amf/AMF_1_1_RELEASE_ECONOMICS_PORTFOLIO.txt": {
+        "R01", "R02", "R03", "R04",
+    },
+}
+
+
+def read_amf11_contract(spec, read_bytes):
+    section = spec.split("## 26. AMF 1.1", 1)
+    if len(section) != 2:
+        raise ValueError("AMF 1.1 entrypoint missing")
+    pins = re.findall(
+        r"(?m)^- AMF_MODULE `([^`]+)` git_blob_sha `([0-9a-f]{40})`$",
+        section[1],
+    )
+    if len(pins) != len(AMF11_MODULES) or {p for p, _ in pins} != set(AMF11_MODULES):
+        raise ValueError("AMF 1.1 module pins missing, duplicate, or unexpected")
+    for path, digest in pins:
+        try:
+            raw = read_bytes(path)
+        except (OSError, KeyError) as exc:
+            raise ValueError("AMF 1.1 module unavailable: " + path) from exc
+        actual = hashlib.sha1(b"blob " + str(len(raw)).encode() + b"\0" + raw).hexdigest()
+        if actual != digest:
+            raise ValueError("AMF 1.1 module seal mismatch: " + path)
+        text = raw.decode("utf-8")
+        groups = re.findall(r"(?m)^## AMF-([BR][0-9]{2}) —", text)
+        controls = re.findall(r"(?m)^([BR][0-9]{2}\.[1-4]) —", text)
+        desired = {f"{g}.{i}" for g in AMF11_MODULES[path] for i in range(1, 5)}
+        if len(groups) != len(AMF11_MODULES[path]) or set(groups) != AMF11_MODULES[path]:
+            raise ValueError("AMF 1.1 area coverage drift: " + path)
+        if len(controls) != len(desired) or set(controls) != desired:
+            raise ValueError("AMF 1.1 control coverage drift: " + path)
+    return dict(pins)
+
+
 class AuditOperatorContractTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -129,6 +170,48 @@ class AuditOperatorContractTest(unittest.TestCase):
         ):
             with self.subTest(marker=marker):
                 self.assertIn(marker.casefold(), self.action.casefold())
+
+    def test_amf11_module_seals_and_ten_area_coverage(self):
+        pins = read_amf11_contract(self.spec, lambda path: (ROOT / path).read_bytes())
+        self.assertEqual(len(pins), 2)
+        self.assertEqual(sum(len(x) for x in AMF11_MODULES.values()), 10)
+        self.assertEqual(sum(len(x) * 4 for x in AMF11_MODULES.values()), 40)
+        section = self.spec.split("## 26. AMF 1.1", 1)[1]
+        for marker in (
+            "TECHNICAL/PRODUCT QUALITY", "COMMERCIAL POTENTIAL", "RELEASE MATURITY",
+            "AUDIT MODULE UNAVAILABLE", "NOT_VERIFIED", "No global average",
+            "AUDIT_ONLY / READ_ONLY", "existing applicable authoritative gates",
+        ):
+            self.assertIn(marker, section)
+        self.assertIn("A–S", section)
+        self.assertIn("prelaunch proxies", section)
+        self.assertIn("actual post-launch", section)
+
+    def test_amf11_integrity_fail_closed_negative_vectors(self):
+        modules = {p: (ROOT / p).read_bytes() for p in AMF11_MODULES}
+        path = next(iter(modules))
+        pin_line = next(line for line in self.spec.splitlines()
+                        if line.startswith("- AMF_MODULE") and path in line)
+        with self.assertRaisesRegex(ValueError, "seal mismatch"):
+            read_amf11_contract(self.spec, lambda p: modules[p] + (b"x" if p == path else b""))
+        with self.assertRaisesRegex(ValueError, "unavailable"):
+            read_amf11_contract(self.spec, lambda p: {}[p])
+        for damaged in (
+            self.spec.replace(pin_line, ""),
+            self.spec.replace(pin_line, pin_line + "\n" + pin_line),
+            self.spec.replace(path, "../unexpected.txt"),
+        ):
+            with self.assertRaisesRegex(ValueError, "pins"):
+                read_amf11_contract(damaged, modules.__getitem__)
+        # Even a repinned malformed module must not erase a control.
+        old = modules[path]
+        altered = old.replace(b"B01.1", b"B01.2", 1)
+        digest = hashlib.sha1(b"blob " + str(len(altered)).encode() + b"\0" + altered).hexdigest()
+        old_digest = hashlib.sha1(b"blob " + str(len(old)).encode() + b"\0" + old).hexdigest()
+        modules[path] = altered
+        with self.assertRaisesRegex(ValueError, "control coverage drift"):
+            read_amf11_contract(self.spec.replace(old_digest, digest), modules.__getitem__)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
