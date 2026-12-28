@@ -196,3 +196,75 @@ controlla la coerenza di `state: OBSERVED_PUBLIC_HTTPS`, `manifest_sha256`,
 `body_sha256`, `content_type`, `anonymous`, `tls_valid`, `no_redirect`. Non effettua
 richieste né attesta la veridicità delle osservazioni. Nessun gate Android/Store
 viene rimosso; nessuna credenziale, nuovo provider o deploy automatico.
+
+## Estensione incrementale approvata — solo aggiunte, nessun deploy
+
+Il modulo separato `incremental.py` riusa i controlli locali della prima
+release, senza cambiare `build.py`, i suoi pin, digest o receipt storico.
+Non modifica la Fase 1 né converte le sue bozze in testi pubblicabili. La
+registry canonica `admitted_candidates.json` è inizialmente vuota: i due
+digest di custodia precedenti sono deliberatamente `null`, non prove
+inserite per simulazione. Solo una futura PR con revisione indipendente può
+ammettere un'app, agganciando i digest effettivi del manifest e receipt
+precedente, l'inventario osservato completo e le identità effettive.
+Le funzioni di verifica non autenticano le referenze o le osservazioni.
+
+Ogni nuovo record usa i campi legacy di bozza, più `final_policy` IT/EN
+esplicita e i riferimenti `candidate_scope_review_reference`,
+`hold_scope_review_reference`, `admission_review_reference`. Nessun
+testo sorgente incompleto viene trasformato automaticamente nel testo finale.
+Richiede APK/AAB reali e distinti, package/identità coerenti, SHA, versione,
+run candidato e scope INTERNAL/PRODUCTION qualificato (non QA separata).
+I campi data, review e URL nella bozza restano null. La review di HOLD deve
+attestare un perimetro effettivamente autorizzato; non rimuove HOLD.
+I riferimenti di approvazione devono essere verificati realmente da un operatore
+autorizzato. Il supporto e hosting comuni già approvati non richiedono
+una nuova conferma se invariati nel medesimo perimetro; il testo app-specifico,
+le basi giuridiche e i dati effettivi richiedono comunque review.
+
+Il record precedente in registry contiene release/versione Firebase osservate,
+nomi/slug già pubblicati, hash esatti di tutti i file e digest del manifest/
+receipt originali (prove private effettive). Per ogni incremento successivo
+aggiornare tale ancora solo da precedente receipt autentico e verificato,
+con review indipendente. L'export non procede finché i pin di custodia mancano.
+I file di input privati devono essere esterni al repository, regolari, senza
+symlink, in directory controllate dal revisore; non fornire credenziali.
+
+Il packet esterno schema2 usa state `LEGAL_SITE_INCREMENTAL_PREDEPLOY_REVIEWED_BY_OWNER`,
+site con gli stessi SITE_REFS, `previous_inventory_sha256`,
+`previous_manifest_sha256`, `previous_receipt_sha256`, `records` e
+`release_packet_sha256` (digest di tutti gli altri campi). Ogni record seleziona
+solo uno slug ammesso non già pubblicato, con i campi review della prima release
+e `admission_sha256` del record registry esatto, più `release_review_sha256`.
+L'inventario precedente esterno contiene `release_id`, `hosting_version`,
+`files`, `observed_reference`, `rollback_reference`: tutti corrispondenti a
+evidenze reali in custodia, non una nuova verifica di rete automatica.
+
+```sh
+python3 release-kit/legal-portal/phase2/incremental.py --check-admissions
+python3 release-kit/legal-portal/phase2/incremental.py --check-release \
+  --previous-manifest /private/manifest.json --previous-receipt /private/receipt.json \
+  --previous-files /private/previous-export --inventory /private/live-inventory.json \
+  --approval /private/incremental-review.json
+```
+
+Sostituire `--check-release` con `--export-release --out /private/new-export`
+per soli byte locali, in directory nuova; dopo deploy separatamente autorizzato,
+`--check-release-receipt --receipt /private/new-receipt.json` controlla la
+coerenza della ricevuta contro tutti i file. Il risultato è sempre un piano
+locale, senza attivazione Firebase. `--publish` è permanentemente bloccato.
+
+Prima del deploy Gate 5a: ricontrollare da fonti effettive inventario completo del
+sito e release corrente, proprietà/configurazione Spark, termini, esatto export
+e autorizzazione al deploy, rollback alla release precedente. Un cambiamento
+inatteso o impossibilità di verificare tutto blocca il deploy; la CLI confronta
+input e digest e non garantisce assenza di concorrenza sul server. L'export
+include l'intero sito: vecchie policy, CSS e robots conservati byte per byte,
+nuove pagine ammesse, indice rigenerato. La sostituzione di policy esistenti non
+è supportata in questa corsia. Prima del deploy approvare l'esatto manifest
+completo; nessuna prova privata viene copiata nei file pubblici. Gate 5b:
+verificare HTTP anonimo 200/TLS/no redirect/MIME/digest per ogni file e registrare
+riferimento release effettivo. Solo allora una nuova informativa può essere
+dichiarata pubblicata. Firma commerciale, collaudo, link in-app, dichiarazioni
+e pubblicazione Store restano gate distinti. Nessun aggiornamento automatico:
+non esiste workflow di deploy aggiunto.
