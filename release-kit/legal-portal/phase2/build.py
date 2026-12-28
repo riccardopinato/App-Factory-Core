@@ -38,20 +38,20 @@ APPROVAL_FIELDS = {
     "review_reference", "publication_url", "gate_reviews", "approval_sha256",
 }
 
-# Verified INTERNAL candidates: Rotate 2026-12-24 and Tabletop 2026-12-25.
+# Verified INTERNAL candidates: Rotate 2026-12-24 and Tabletop 2026-12-27.
 # These pins identify the reviewed bytes only; they do not certify legal/Store
 # approval, backup/physical QA, or an eventual Play-signed artifact.
 CANDIDATES = {
     "tabletop-motion-alarm": {
         "name": "Tabletop Motion Alarm",
         "repository": "riccardopinato/Tabletop-Motion-Alarm",
-        "source_sha": "23bf4c1457cae89de6f8b46e5755a3d6506ace53",
-        "apk_sha256": "db73cd45c9c30b31a9dd52f8152d5025cc4017e73eaaa1a14068068cbd1fd964",
-        "aab_sha256": "7a10826bc44b5fbd6aed7b7041a51da3d62d280c10bbb884bc718eff2768a79f",
+        "source_sha": "476d5973cf37647e5f38a780b1b4fa582c47dc4a",
+        "apk_sha256": "635119e972a923fa0edc09784e5343e0639177a6c8b9e988c2fae95f84929965",
+        "aab_sha256": "6e36bc5725d7b7227054a93aa6471690f4c8772dd323e670f81bb934dd1a75f7",
         "package_id": "com.riccardopinato.tabletopalarm",
         "version_name": "1.0.0",
-        "version_code": 7,
-        "candidate_evidence_url": "https://github.com/riccardopinato/Tabletop-Motion-Alarm/actions/runs/51722096834",
+        "version_code": 8,
+        "candidate_evidence_url": "https://github.com/riccardopinato/Tabletop-Motion-Alarm/actions/runs/52117039691",
         "signing_scope": "INTERNAL",
     },
     "rotate-180": {
