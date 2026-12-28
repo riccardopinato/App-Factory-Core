@@ -718,8 +718,8 @@
     },
     {
       "repository": "riccardopinato/FrameLab-Google-AI-Studio",
-      "package_id": "com.framelab.framelab",
-      "source_sha": "f4914042821b35b478feb622f6cc6387140366b3",
+      "package_id": "com.riccardopinato.framelab",
+      "source_sha": "48938cf9e2b30e423e74547e65694985a59a991b",
       "scope": "SOURCE_ONLY",
       "manifest_path": "android/app/src/main/AndroidManifest.xml",
       "declarations": {
@@ -745,7 +745,7 @@
         },
         "ads": {
           "state": "DRAFT_SOURCE",
-          "answer": "No direct ads/billing declarations in inspected source; final commercial variant pending.",
+          "answer": "No direct ads/billing declarations in inspected source; final commercial variant pending. Current host package com.riccardopinato.framelab; direct dependency list unchanged from historical source.",
           "evidence": [
             {
               "path": "android/app/build.gradle.kts",
@@ -754,6 +754,18 @@
             {
               "path": "release-kit/manifest.json",
               "sha": "f4914042821b35b478feb622f6cc6387140366b3"
+            },
+            {
+              "path": "android/app/build.gradle.kts",
+              "sha": "48938cf9e2b30e423e74547e65694985a59a991b"
+            },
+            {
+              "path": "release-kit/manifest.json",
+              "sha": "48938cf9e2b30e423e74547e65694985a59a991b"
+            },
+            {
+              "path": "pubspec.yaml",
+              "sha": "48938cf9e2b30e423e74547e65694985a59a991b"
             }
           ]
         },
@@ -764,7 +776,7 @@
         },
         "data_safety": {
           "state": "DRAFT_SOURCE",
-          "answer": "User profile/preferences (level/attrezzatura, language, goals), local Drift/SQLite app documents, content notes, saved items/collections/progress; no direct ads, billing, account or network SDK in pubspec. No direct app network flow in cited MVP source; no photo upload/account/AI service declared. Lockfile crypto 3.0.7 transitive; neither evidence of encrypted DB nor proof of absence of network/telemetry. Main manifest omits allowBackup, fullBackupContent, dataExtractionRules: OS defaults/transfer possible. Existing DATA_SAFETY_SOURCE_MATRIX exact older QA confirms same; do not disable backup without migration/recovery. Final variant review pending.",
+          "answer": "User profile/preferences (level/attrezzatura, language, goals), local Drift/SQLite app documents, content notes, saved items/collections/progress; no direct ads, billing, account or network SDK in pubspec. No direct app network flow in cited MVP source; no photo upload/account/AI service declared. Lockfile crypto 3.0.7 transitive; neither evidence of encrypted DB nor proof of absence of network/telemetry. Main manifest omits allowBackup, fullBackupContent, dataExtractionRules: OS defaults/transfer possible. Existing DATA_SAFETY_SOURCE_MATRIX exact older QA confirms same; do not disable backup without migration/recovery. Final variant review pending. Current host package com.riccardopinato.framelab; historical offline SQLite QA was com.framelab.framelab (source 3d671dc00a9662e454c31e05592a18464280a88e), so its sandbox, restore and continuity evidence do not transfer. New-package CI metadata only, run 52341224315; physical QA and migration not established. Separate Studio Luce integration is not present at this source SHA.",
           "evidence": [
             {
               "path": "android/app/src/main/AndroidManifest.xml",
@@ -777,6 +789,26 @@
             {
               "path": "release-kit/manifest.json",
               "sha": "f4914042821b35b478feb622f6cc6387140366b3"
+            },
+            {
+              "path": "android/app/src/main/AndroidManifest.xml",
+              "sha": "48938cf9e2b30e423e74547e65694985a59a991b"
+            },
+            {
+              "path": "release-kit/DATA_SAFETY_SOURCE_MATRIX.md",
+              "sha": "48938cf9e2b30e423e74547e65694985a59a991b"
+            },
+            {
+              "path": "release-kit/manifest.json",
+              "sha": "48938cf9e2b30e423e74547e65694985a59a991b"
+            },
+            {
+              "path": "pubspec.yaml",
+              "sha": "48938cf9e2b30e423e74547e65694985a59a991b"
+            },
+            {
+              "path": "pubspec.lock",
+              "sha": "48938cf9e2b30e423e74547e65694985a59a991b"
             }
           ]
         },
@@ -792,7 +824,7 @@
         },
         "permission_disclosures": {
           "state": "DRAFT_SOURCE",
-          "answer": "Main manifest has no declared uses-permission. Debug/profile manifests separate; verify merged release. ACTION_PROCESS_TEXT query not a permission. Final commercial merged manifest/SDK/traffic; disclose backup default and local file encryption not verified; owner editorial rights/provenance; privacy draft HTML explicitly noindex, no live URL/in-app link.",
+          "answer": "Main manifest has no declared uses-permission. Debug/profile manifests separate; verify merged release. ACTION_PROCESS_TEXT query not a permission. Final commercial merged manifest/SDK/traffic; disclose backup default and local file encryption not verified; owner editorial rights/provenance; privacy draft HTML explicitly noindex, no live URL/in-app link. New-package internal CI metadata (run 52341224315) reports target 36, one package-local DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION and no INTERNET permission; no retained APK, no physical QA or commercial merged AAB.",
           "evidence": [
             {
               "path": "android/app/src/main/AndroidManifest.xml",
@@ -801,12 +833,20 @@
             {
               "path": "release-kit/DATA_SAFETY_SOURCE_MATRIX.md",
               "sha": "f4914042821b35b478feb622f6cc6387140366b3"
+            },
+            {
+              "path": "android/app/src/main/AndroidManifest.xml",
+              "sha": "48938cf9e2b30e423e74547e65694985a59a991b"
+            },
+            {
+              "path": "release-kit/DATA_SAFETY_SOURCE_MATRIX.md",
+              "sha": "48938cf9e2b30e423e74547e65694985a59a991b"
             }
           ]
         },
         "export_cryptography": {
           "state": "DRAFT_SOURCE",
-          "answer": "Transitive Dart crypto 3.0.7 is present, not proof of data encryption. Local Drift/SQLite storage; final dependency use and legal export classification NOT VERIFIED.",
+          "answer": "Transitive Dart crypto 3.0.7 is present, not proof of data encryption. Local Drift/SQLite storage; final dependency use and legal export classification NOT VERIFIED. Current lockfile crypto entry remains 3.0.7; previous evidence remains historical old package. Separate Studio Luce/Godot integration is not part of this source; re-review exact commercial engine and dependency inventory if included.",
           "evidence": [
             {
               "path": "android/app/build.gradle.kts",
@@ -823,6 +863,22 @@
             {
               "path": "lib/core/database/app_database.dart",
               "sha": "f4914042821b35b478feb622f6cc6387140366b3"
+            },
+            {
+              "path": "android/app/build.gradle.kts",
+              "sha": "48938cf9e2b30e423e74547e65694985a59a991b"
+            },
+            {
+              "path": "android/app/src/main/AndroidManifest.xml",
+              "sha": "48938cf9e2b30e423e74547e65694985a59a991b"
+            },
+            {
+              "path": "pubspec.lock",
+              "sha": "48938cf9e2b30e423e74547e65694985a59a991b"
+            },
+            {
+              "path": "lib/core/database/app_database.dart",
+              "sha": "48938cf9e2b30e423e74547e65694985a59a991b"
             }
           ]
         }

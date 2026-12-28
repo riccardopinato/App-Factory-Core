@@ -318,13 +318,14 @@
       "slug": "framelab",
       "name": "FrameLab",
       "repository": "riccardopinato/FrameLab-Google-AI-Studio",
-      "commit": "081ac96f6b2a06888c7a5022e4174f940970e133",
+      "commit": "48938cf9e2b30e423e74547e65694985a59a991b",
       "source": "release-kit/DATA_SAFETY_SOURCE_MATRIX.md",
-      "package_id": "com.framelab.framelab",
+      "package_id": "com.riccardopinato.framelab",
       "sections": [
         {
           "heading": "Apprendimento fotografico e uso locale",
           "paragraphs": [
+            "Identità Android commerciale scelta dal titolare e presente nel nuovo sorgente: com.riccardopinato.framelab. Il precedente record 081ac96f6b2a06888c7a5022e4174f940970e133 e il candidato QA storico 3d671dc00a9662e454c31e05592a18464280a88e riguardavano com.framelab.framelab. La CI 52341224315 ha osservato il nuovo package nell'APK interno, senza consegna binaria o test fisico; nessuna migrazione di dati, firma commerciale o prova Play del nuovo ID. L'integrazione Studio Luce separata non fa parte di questo SHA.",
             "La matrice sorgente descrive preferenze fotografiche, livello e attrezzatura, contenuti salvati, raccolte, note e stati di completamento. La prova QA storica ha riaperto profilo, nota e raccolta nello stesso archivio SQLite privato su emulatore offline; non dimostra backup, restore cloud o trasferimento tra telefoni."
           ]
         },
