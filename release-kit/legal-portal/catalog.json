@@ -73,7 +73,8 @@
         {
           "heading": "Dati memorizzati",
           "paragraphs": [
-            "La documentazione elenca cronologia dei trasferimenti, preferenze e informazioni sui PC fidati, con controlli per eliminare cronologia e revocare dispositivi fidati."
+            "La documentazione elenca cronologia dei trasferimenti, preferenze e informazioni sui PC fidati, con controlli per eliminare cronologia e revocare dispositivi fidati.",
+            "Osservazione sorgente integrativa al commit 079fd09d2c9b16f84aac6ef9bfbd53575531027e (ResumableUploadStore.kt): il caricamento riprendibile conserva localmente metadati della sessione e, in caso di tentativo di pubblicazione, anche le impronte di verifica del file e del blocco finale, quando disponibili. La pulizia ordinaria considera i record dopo 24 ore dall’ultimo aggiornamento, ma non costituisce una scadenza garantita: se lo stato del file presso il provider di archiviazione Android è incerto o un tentativo di pubblicazione resta in sospeso, metadati e file parziali possono essere conservati oltre tale intervallo per consentire una successiva riconciliazione o ripetizione verificabile del blocco finale, senza un ulteriore termine garantito. La pulizia dei record scaduti e l’annullamento tardivo non eliminano i file già pubblicati. Conservazione e cancellazione effettive restano da verificare sul candidato."
           ]
         },
         {
@@ -154,7 +155,8 @@
         {
           "heading": "Analisi dei file sul dispositivo",
           "paragraphs": [
-            "La bozza sorgente descrive l'analisi locale di percorsi, dimensioni, date, hash di duplicati, metadata MediaStore ed EXIF. La pulizia richiede revisione dell'utente e non deve essere descritta come rimozione automatica garantita."
+            "La bozza sorgente descrive l'analisi locale di percorsi, dimensioni, date, hash di duplicati, metadata MediaStore ed EXIF. La pulizia richiede revisione dell'utente e non deve essere descritta come rimozione automatica garantita.",
+            "Osservazione sorgente integrativa al commit 4b5321d03671f6ab68da89458afc73e3b2631cee (BackgroundIndexWorker.kt, BackgroundIndexStore.kt, PersistentStorageIndex.kt): l’indice di sola lettura in background è attivo per impostazione iniziale e disattivabile dalle impostazioni. Quando è attivo, WorkManager pianifica controlli periodici (intervallo richiesto di 6 ore) e, secondo necessità, controlli all’apertura dell’app, subordinati ai vincoli Android di batteria non scarica e spazio di archiviazione non insufficiente; gli intervalli non sono garantiti. Il worker verifica la capacità Deep Cleaning e non esegue la scansione se non è disponibile. L’indice conserva localmente metadati di file e cartelle, revisioni, riepiloghi di quantità e dimensione e tempi di aggiornamento; non autorizza cancellazioni. Disattivare l’opzione fa richiedere a WorkManager l’annullamento dei lavori pianificati, senza garantire una terminazione immediata e senza cancellare automaticamente l’indice conservato. Permessi, scheduling, cache e cancellazione effettiva restano da verificare sul candidato."
           ]
         },
         {
@@ -410,7 +412,8 @@
         {
           "heading": "Rimozione dei dati e backup",
           "paragraphs": [
-            "L’utente può rimuovere preferiti e voci della spesa e reimpostare la scelta locale sugli annunci. La cancellazione dei dati dell’app dalle impostazioni Android rimuove la copia locale e può essere irreversibile; non certifica la cancellazione di eventuali copie di backup o dati presso provider. Il backup e il ripristino dipendono dalla configurazione effettiva del pacchetto e del dispositivo e non sono ancora verificati."
+            "L’utente può rimuovere preferiti e voci della spesa e reimpostare la scelta locale sugli annunci. La cancellazione dei dati dell’app dalle impostazioni Android rimuove la copia locale e può essere irreversibile; non certifica la cancellazione di eventuali copie di backup o dati presso provider. Il backup e il ripristino dipendono dalla configurazione effettiva del pacchetto e del dispositivo e non sono ancora verificati.",
+            "Osservazione sorgente integrativa al commit 8a1b03f66b749bfd67765592e4c948ac1d57ab06 (shared_preferences_shopping_repository.dart): se una voce della spesa già memorizzata non è leggibile, il sorgente attuale la esclude dall’elenco visualizzato ma può conservarne il record originale in locale durante le modifiche ordinarie, per un eventuale recupero. Rimuovere le voci visibili non elimina necessariamente questi record non visualizzati. La cancellazione dell’archiviazione dell’app rimuove la copia locale; comportamento del backup e cancellazione sul candidato finale richiedono verifica distinta."
           ]
         },
         {
@@ -674,7 +677,8 @@
         {
           "heading": "Accessi e permessi Android",
           "paragraphs": [
-            "Il manifest principale comprende listener notifiche con autorizzazione speciale, overlay, fotocamera/flash, wake lock, notifiche e permessi media/storage. Il manifest release esaminato rimuove READ_MEDIA_IMAGES, READ_MEDIA_VISUAL_USER_SELECTED e READ_EXTERNAL_STORAGE; non equiparare le varianti QA e release. Il solo permesso Camera non prova la cattura di fotografie; verificare flusso SAF e accesso media effettivo."
+            "Il manifest principale comprende listener notifiche con autorizzazione speciale, overlay, fotocamera/flash, wake lock, notifiche e permessi media/storage. Il manifest release esaminato rimuove READ_MEDIA_IMAGES, READ_MEDIA_VISUAL_USER_SELECTED e READ_EXTERNAL_STORAGE; non equiparare le varianti QA e release. Il solo permesso Camera non prova la cattura di fotografie; verificare flusso SAF e accesso media effettivo.",
+            "Evidenza storica integrativa, non attestazione del candidato corrente: la verifica dell’APK RC1 firmato, versione 1.0.0-rc1, codice 1000001, sorgente 3ff070fc3bb2b2122a2982c0eb449e3bd0eb7cb2 (docs/STEP_27E_SIGNING_VERIFICATION.md, run GitHub Actions 38057014909) conferma l’assenza di READ_MEDIA_IMAGES, READ_MEDIA_VISUAL_USER_SELECTED e READ_EXTERNAL_STORAGE nel manifest unificato, nonché allowBackup e fullBackupContent impostati a false. Dal confronto sorgente esatto con il commit di riferimento 379d521ebef59b2a83d03abd232885037dc74e9f, l’unica modifica al codice applicativo riguarda le semantiche di accessibilità di due pulsanti disabilitati in RulesScreen.kt, con predicati e callback invariati; manifest, configurazione applicativa e regole di estrazione dati risultano identici. Ciò consente il riuso circoscritto delle osservazioni storiche, non l’attestazione di un nuovo artefatto. Restano da verificare variante firmata corrente, elaborazione effettiva presso provider, traffico, account, backup/ripristino su dispositivo e cancellazione dei dati."
           ]
         },
         {
