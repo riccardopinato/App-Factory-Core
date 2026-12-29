@@ -261,7 +261,7 @@
         {
           "heading": "Pubblicità, consenso e servizi",
           "paragraphs": [
-            "Il sorgente integra Google Mobile Ads con identificativi di test e richieste di banner; non risulta dimostrato un flusso UMP. Inventariare SDK e traffico della variante esatta, inclusi ML Kit e dipendenze Firebase, senza dedurre invio dei PDF o assenza di raccolta dal solo esame dei pacchetti."
+            "Il sorgente del riferimento storico integra Google Mobile Ads con identificativi di test e richieste di banner; il flusso UMP non era dimostrato in quel riferimento. Nel successivo sorgente 38321c8885f45ffc3e93563ea6ad7665be8428a6 il codice prevede aggiornamento del consenso UMP, eventuale modulo, opzioni privacy e blocco delle richieste quando non consentite; il consenso reale e il traffico non sono ancora verificati. L’elaborazione locale dei PDF non equivale a un’app interamente offline: inventariare SDK e traffico della variante esatta, inclusi ML Kit e Firebase AI/App Check, senza dedurre invio dei PDF o assenza di raccolta dal solo esame dei pacchetti. Il testo informativo deve rimanere coerente in tutte le risorse e nelle superfici effettivamente utilizzate."
           ]
         },
         {
@@ -630,7 +630,7 @@
         {
           "heading": "Permessi, servizio e notifiche",
           "paragraphs": [
-            "Il manifest sorgente dichiara Internet, microfono, notifiche, servizio in primo piano e tipo microfono, wake lock e vibrazione; il servizio FocusSessionService è non esportato. Sensori e microfono sono hardware facoltativo. La concessione/revoca contestuale e il funzionamento a sessione attiva richiedono riscontro."
+            "Il manifest sorgente dichiara Internet, microfono, notifiche, servizio in primo piano e tipo microfono, wake lock e vibrazione; il servizio FocusSessionService è non esportato. Sensori e microfono sono hardware facoltativo. La dichiarazione hardware facoltativa non rende però facoltativo il permesso per avviare una sessione: nel sorgente d626e3af795e3e45853c277ee73665f81306ccc6, PermissionGate.kt (blob a10a2947d02a3dbbf2646162d879f713f38ba2ef) richiede RECORD_AUDIO concesso, mentre il consenso alle notifiche non è requisito di ammissione alla sessione. La concessione/revoca contestuale e il funzionamento a sessione attiva richiedono riscontro sul candidato effettivo."
           ]
         },
         {
