@@ -73,7 +73,9 @@
         {
           "heading": "Dati memorizzati",
           "paragraphs": [
-            "La documentazione elenca cronologia dei trasferimenti, preferenze e informazioni sui PC fidati, con controlli per eliminare cronologia e revocare dispositivi fidati."
+            "La documentazione elenca cronologia dei trasferimenti, preferenze e informazioni sui PC fidati, con controlli per eliminare cronologia e revocare dispositivi fidati.",
+            "Osservazione sorgente integrativa al commit 079fd09d2c9b16f84aac6ef9bfbd53575531027e (ResumableUploadStore.kt): il caricamento riprendibile conserva localmente metadati della sessione e, in caso di tentativo di pubblicazione, anche le impronte di verifica del file e del blocco finale, quando disponibili. La pulizia ordinaria considera i record dopo 24 ore dall’ultimo aggiornamento, ma non costituisce una scadenza garantita: se lo stato del file presso il provider di archiviazione Android è incerto o un tentativo di pubblicazione resta in sospeso, metadati e file parziali possono essere conservati oltre tale intervallo per consentire una successiva riconciliazione o ripetizione verificabile del blocco finale, senza un ulteriore termine garantito. La pulizia dei record scaduti e l’annullamento tardivo non eliminano i file già pubblicati. Conservazione e cancellazione effettive restano da verificare sul candidato.",
+            "Osservazione sorgente integrativa al commit b43000275ac503ad14acecfb3119c5399b9f3629 (StartupCrashGuard.kt, MainActivity.kt, InviaAlPcApplication.kt): durante l’avvio l’app mantiene nelle preferenze private un indicatore di completamento e la fase più recente. In caso di eccezione non gestita prima del completamento dell’avvio registra la traccia dell’eccezione (fino a 32.000 caratteri) e l’ora. Al successivo avvio il percorso di recupero può mostrare il rapporto, la versione dell’app e la fase registrata; l’utente può copiarlo negli appunti di sistema oppure azzerare il rapporto e chiudere. Il percorso di recupero esaminato non implementa direttamente l’invio automatico del rapporto a un server; l’eventuale trattamento da altri gestori di eccezioni, SDK o copie volontarie resta distinto e non verificato. Non è documentata una scadenza automatica del rapporto; azzerarlo non elimina eventuali copie negli appunti o altrove. Conservazione, contenuto, backup e comportamento effettivo restano da verificare sul candidato."
           ]
         },
         {
@@ -154,7 +156,8 @@
         {
           "heading": "Analisi dei file sul dispositivo",
           "paragraphs": [
-            "La bozza sorgente descrive l'analisi locale di percorsi, dimensioni, date, hash di duplicati, metadata MediaStore ed EXIF. La pulizia richiede revisione dell'utente e non deve essere descritta come rimozione automatica garantita."
+            "La bozza sorgente descrive l'analisi locale di percorsi, dimensioni, date, hash di duplicati, metadata MediaStore ed EXIF. La pulizia richiede revisione dell'utente e non deve essere descritta come rimozione automatica garantita.",
+            "Osservazione sorgente integrativa al commit 4b5321d03671f6ab68da89458afc73e3b2631cee (BackgroundIndexWorker.kt, BackgroundIndexStore.kt, PersistentStorageIndex.kt): l’indice di sola lettura in background è attivo per impostazione iniziale e disattivabile dalle impostazioni. Quando è attivo, WorkManager pianifica controlli periodici (intervallo richiesto di 6 ore) e, secondo necessità, controlli all’apertura dell’app, subordinati ai vincoli Android di batteria non scarica e spazio di archiviazione non insufficiente; gli intervalli non sono garantiti. Il worker verifica la capacità Deep Cleaning e non esegue la scansione se non è disponibile. L’indice conserva localmente metadati di file e cartelle, revisioni, riepiloghi di quantità e dimensione e tempi di aggiornamento; non autorizza cancellazioni. Disattivare l’opzione fa richiedere a WorkManager l’annullamento dei lavori pianificati, senza garantire una terminazione immediata e senza cancellare automaticamente l’indice conservato. Permessi, scheduling, cache e cancellazione effettiva restano da verificare sul candidato."
           ]
         },
         {
@@ -218,7 +221,8 @@
         {
           "heading": "Dati, cancellazione e supporto",
           "paragraphs": [
-            "Prima della pubblicazione occorre chiarire il ruolo di Google Sign-In rispetto agli account dell'app, documentare dati e trattamenti degli SDK, modalità di eliminazione dei backup remoti e recapiti privacy effettivi."
+            "Prima della pubblicazione occorre chiarire il ruolo di Google Sign-In rispetto agli account dell'app, documentare dati e trattamenti degli SDK, modalità di eliminazione dei backup remoti e recapiti privacy effettivi.",
+            "Osservazione sorgente integrativa al commit 65a41ccfbc8df0bc248dab5e42f872aa689b13db: la disconnessione Google esegue il sign-out e rimuove il profilo dalla sessione dell’app, ma il percorso esaminato non richiede la cancellazione del backup remoto né implementa un’azione esplicita di revoca dell’autorizzazione Drive. Il backup facoltativo interroga i file omonimi non cestinati nell’area appDataFolder e, se presente, aggiorna soltanto il più recente; altrimenti ne crea uno. Il servizio esaminato consente backup e ripristino ma non espone un’operazione di eliminazione dei file remoti. Non è documentata una scadenza automatica o l’eliminazione di eventuali copie precedenti. Disconnessione, cancellazione locale, cancellazione dei backup remoti e revoca delle autorizzazioni non sono equivalenti. Prima della pubblicazione occorre definire e verificare il percorso effettivo di richiesta/cancellazione e conservazione presso il provider, inclusa l’applicabilità delle domande Play sugli account."
           ]
         }
       ],
@@ -259,7 +263,7 @@
         {
           "heading": "Pubblicità, consenso e servizi",
           "paragraphs": [
-            "Il sorgente integra Google Mobile Ads con identificativi di test e richieste di banner; non risulta dimostrato un flusso UMP. Inventariare SDK e traffico della variante esatta, inclusi ML Kit e dipendenze Firebase, senza dedurre invio dei PDF o assenza di raccolta dal solo esame dei pacchetti."
+            "Il sorgente del riferimento storico integra Google Mobile Ads con identificativi di test e richieste di banner; il flusso UMP non era dimostrato in quel riferimento. Nel successivo sorgente 38321c8885f45ffc3e93563ea6ad7665be8428a6 il codice prevede aggiornamento del consenso UMP, eventuale modulo, opzioni privacy e blocco delle richieste quando non consentite; il consenso reale e il traffico non sono ancora verificati. L’elaborazione locale dei PDF non equivale a un’app interamente offline: inventariare SDK e traffico della variante esatta, inclusi ML Kit e Firebase AI/App Check, senza dedurre invio dei PDF o assenza di raccolta dal solo esame dei pacchetti. Il testo informativo deve rimanere coerente in tutte le risorse e nelle superfici effettivamente utilizzate."
           ]
         },
         {
@@ -410,7 +414,8 @@
         {
           "heading": "Rimozione dei dati e backup",
           "paragraphs": [
-            "L’utente può rimuovere preferiti e voci della spesa e reimpostare la scelta locale sugli annunci. La cancellazione dei dati dell’app dalle impostazioni Android rimuove la copia locale e può essere irreversibile; non certifica la cancellazione di eventuali copie di backup o dati presso provider. Il backup e il ripristino dipendono dalla configurazione effettiva del pacchetto e del dispositivo e non sono ancora verificati."
+            "L’utente può rimuovere preferiti e voci della spesa e reimpostare la scelta locale sugli annunci. La cancellazione dei dati dell’app dalle impostazioni Android rimuove la copia locale e può essere irreversibile; non certifica la cancellazione di eventuali copie di backup o dati presso provider. Il backup e il ripristino dipendono dalla configurazione effettiva del pacchetto e del dispositivo e non sono ancora verificati.",
+            "Osservazione sorgente integrativa al commit 8a1b03f66b749bfd67765592e4c948ac1d57ab06 (shared_preferences_shopping_repository.dart): se una voce della spesa già memorizzata non è leggibile, il sorgente attuale la esclude dall’elenco visualizzato ma può conservarne il record originale in locale durante le modifiche ordinarie, per un eventuale recupero. Rimuovere le voci visibili non elimina necessariamente questi record non visualizzati. La cancellazione dell’archiviazione dell’app rimuove la copia locale; comportamento del backup e cancellazione sul candidato finale richiedono verifica distinta."
           ]
         },
         {
@@ -621,13 +626,14 @@
         {
           "heading": "Finalità, sessioni e sensori",
           "paragraphs": [
-            "Il monitor audio sorgente usa AudioRecord e campioni PCM transitori per calcolare il livello numerico RMS/dBFS; non è stato identificato un percorso di registrazione audio nel componente esaminato. Il prodotto elabora anche luce, movimento, valutazioni e dati delle sessioni, con tempi, note e tag memorizzati tramite Room/DataStore. Verificare campioni, conservazione e trasferimenti nella variante effettiva."
+            "Il monitor audio sorgente usa AudioRecord e campioni PCM transitori per calcolare il livello numerico RMS/dBFS; non è stato identificato un percorso di registrazione audio nel componente esaminato. Il prodotto elabora anche luce, movimento, valutazioni e dati delle sessioni, con tempi, note e tag memorizzati tramite Room/DataStore. Verificare campioni, conservazione e trasferimenti nella variante effettiva.",
+            "Osservazione sorgente integrativa al commit 401b88079a2d25df3551d5b4e85cffdb4a8f31eb: l’app offre un promemoria ergonomico micro-break facoltativo, disattivato inizialmente, con intervallo configurabile. Durante la sessione il servizio può suggerire di rilassare spalle e sguardo; il contatore dei promemoria è incluso nei dati della sessione e le preferenze di attivazione e intervallo sono conservate in DataStore. Il profilo lo distingue espressamente dalla misurazione corporea. Il modello storico contiene anche un campo nullable di valutazione posturale, senza dedurre che la UI corrente lo valorizzi o che i dati pregressi ne siano privi. Non è attestata una misurazione clinica o una diagnosi; la classificazione Health, la conservazione e i dati effettivi della variante rimangono da verificare e confermare."
           ]
         },
         {
           "heading": "Permessi, servizio e notifiche",
           "paragraphs": [
-            "Il manifest sorgente dichiara Internet, microfono, notifiche, servizio in primo piano e tipo microfono, wake lock e vibrazione; il servizio FocusSessionService è non esportato. Sensori e microfono sono hardware facoltativo. La concessione/revoca contestuale e il funzionamento a sessione attiva richiedono riscontro."
+            "Il manifest sorgente dichiara Internet, microfono, notifiche, servizio in primo piano e tipo microfono, wake lock e vibrazione; il servizio FocusSessionService è non esportato. Sensori e microfono sono hardware facoltativo. La dichiarazione hardware facoltativa non rende però facoltativo il permesso per avviare una sessione: nel sorgente d626e3af795e3e45853c277ee73665f81306ccc6, PermissionGate.kt (blob a10a2947d02a3dbbf2646162d879f713f38ba2ef) richiede RECORD_AUDIO concesso, mentre il consenso alle notifiche non è requisito di ammissione alla sessione. La concessione/revoca contestuale e il funzionamento a sessione attiva richiedono riscontro sul candidato effettivo."
           ]
         },
         {
@@ -674,7 +680,8 @@
         {
           "heading": "Accessi e permessi Android",
           "paragraphs": [
-            "Il manifest principale comprende listener notifiche con autorizzazione speciale, overlay, fotocamera/flash, wake lock, notifiche e permessi media/storage. Il manifest release esaminato rimuove READ_MEDIA_IMAGES, READ_MEDIA_VISUAL_USER_SELECTED e READ_EXTERNAL_STORAGE; non equiparare le varianti QA e release. Il solo permesso Camera non prova la cattura di fotografie; verificare flusso SAF e accesso media effettivo."
+            "Il manifest principale comprende listener notifiche con autorizzazione speciale, overlay, fotocamera/flash, wake lock, notifiche e permessi media/storage. Il manifest release esaminato rimuove READ_MEDIA_IMAGES, READ_MEDIA_VISUAL_USER_SELECTED e READ_EXTERNAL_STORAGE; non equiparare le varianti QA e release. Il solo permesso Camera non prova la cattura di fotografie; verificare flusso SAF e accesso media effettivo.",
+            "Evidenza storica integrativa, non attestazione del candidato corrente: la verifica dell’APK RC1 firmato, versione 1.0.0-rc1, codice 1000001, sorgente 3ff070fc3bb2b2122a2982c0eb449e3bd0eb7cb2 (docs/STEP_27E_SIGNING_VERIFICATION.md, run GitHub Actions 38057014909) conferma l’assenza di READ_MEDIA_IMAGES, READ_MEDIA_VISUAL_USER_SELECTED e READ_EXTERNAL_STORAGE nel manifest unificato, nonché allowBackup e fullBackupContent impostati a false. Dal confronto sorgente esatto con il commit di riferimento 379d521ebef59b2a83d03abd232885037dc74e9f, l’unica modifica al codice applicativo riguarda le semantiche di accessibilità di due pulsanti disabilitati in RulesScreen.kt, con predicati e callback invariati; manifest, configurazione applicativa e regole di estrazione dati risultano identici. Ciò consente il riuso circoscritto delle osservazioni storiche, non l’attestazione di un nuovo artefatto. Restano da verificare variante firmata corrente, elaborazione effettiva presso provider, traffico, account, backup/ripristino su dispositivo e cancellazione dei dati."
           ]
         },
         {
@@ -686,7 +693,8 @@
         {
           "heading": "Profilo e servizi esterni",
           "paragraphs": [
-            "Sono documentati profilo Google opzionale con Credential Manager/Google ID, separato dal Vault, e Play Billing per Premium. Non risultano SDK pubblicitari nelle dipendenze esaminate. Verificare dati account e acquisti, configurazione reale, eventuali flussi esterni e revoca/ripristino. Nessuna asserzione di zero raccolta o attività pubblicitaria esclusa dal candidato finale."
+            "Sono documentati profilo Google opzionale con Credential Manager/Google ID, separato dal Vault, e Play Billing per Premium. Non risultano SDK pubblicitari nelle dipendenze esaminate. Verificare dati account e acquisti, configurazione reale, eventuali flussi esterni e revoca/ripristino. Nessuna asserzione di zero raccolta o attività pubblicitaria esclusa dal candidato finale.",
+            "Osservazione sorgente integrativa al commit 379d521ebef59b2a83d03abd232885037dc74e9f (GoogleAccountManager.kt): su accesso Google esplicito, quando configurato, Credential Manager ottiene il token ID e il gestore legge i claim per creare il profilo. Conserva nelle preferenze private l’identificativo univoco (con fallback all’ID restituito da Google), l’email, il nome visualizzato e l’URI della foto profilo, quando disponibili. Il token ID è trattato nel percorso di accesso; nel gestore esaminato non è scritto in preferenze né inviato direttamente a un backend applicativo. L’uscita cancella la cache del profilo e tenta di cancellare lo stato delle credenziali tramite Credential Manager: non dimostra cancellazione dell’account Google, dei dati detenuti dal fornitore o del Vault. Configurazione, comportamento SDK, retention e cancellazione effettiva restano da verificare."
           ]
         }
       ],

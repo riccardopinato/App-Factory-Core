@@ -79,6 +79,16 @@ decisione/attestazione ancora necessaria. Nessuno stato equivale a una
 dichiarazione accettata in Play Console. Il validatore controlla struttura
 e riferimenti, non verifica autenticità, completezza del codice o diritto.
 
+### Completamento dossier sorgente senza build dedicate
+
+Preparare e aggiornare tutti i 25 dossier testuali con SHA sorgente immutabili,
+fonti puntuali e revisione indipendente, senza compilare APK/AAB solo per il
+dossier. Per ogni campo distinguere il fatto documentato, l'evidenza ancora
+mancante e la decisione del titolare; non inventare dichiarazioni o confondere
+la chiusura della precompilazione con un'informativa definitiva o una
+certificazione. L'ammissione alle informative pubbliche resta disciplinata
+dalla Fase 2, inclusa la regola di riuso dei candidati già qualificati.
+
 Riconciliare le evidenze con la variante commerciale esatta, il merged
 manifest, dipendenze/SDK, traffico, backup, consenso e prove fisiche quando
 applicabili. Differenziare: firma/integrità, autenticazione/PIN e

@@ -11,7 +11,9 @@ sono incorporati approvazioni per-app, data di efficacia o URL pubblico.
 I gate aperti restano tali.
 L'assenza di SDK rilevati nell'AAB non dimostra l'assenza di ogni trattamento fuori
 dall'app: hosting, supporto ed eventuali backup richiedono ancora evidenza.
-Un candidato successivo richiede aggiornamento delle evidenze e nuova revisione.
+Un candidato binario successivo richiede aggiornamento delle evidenze e nuova
+revisione. Un aggiornamento del solo sorgente non è un nuovo candidato binario:
+si applica la regola di riuso documentata nella sezione incrementale.
 Tabletop riconciliato al code 8: run [52117039691](https://github.com/riccardopinato/Tabletop-Motion-Alarm/actions/runs/52117039691), source `476d5973cf37647e5f38a780b1b4fa582c47dc4a`. APK e AAB firmati INTERNAL, hash verificati direttamente dal pacchetto in custodia privata e coerenti con il receipt della pipeline:
 - ZIP: `9b7662873c64f8430f93d4944abc62d35790ab0b7402335331fa754f6e58bf74`.
 - APK: `635119e972a923fa0edc09784e5343e0639177a6c8b9e988c2fae95f84929965`.
@@ -221,6 +223,40 @@ I riferimenti di approvazione devono essere verificati realmente da un operatore
 autorizzato. Il supporto e hosting comuni già approvati non richiedono
 una nuova conferma se invariati nel medesimo perimetro; il testo app-specifico,
 le basi giuridiche e i dati effettivi richiedono comunque review.
+
+### Riuso di candidati qualificati senza build dedicate alla policy
+
+Per una modifica successiva del sorgente che non incide sui fatti di privacy
+si può riutilizzare un candidato INTERNAL/PRODUCTION già qualificato, senza
+ricompilare APK/AAB per la sola informativa, a condizione di dimostrare
+l'equivalenza privacy-materiale con revisione indipendente. L'evidenza di
+ammissione conserva esattamente lo SHA di origine del candidato, gli hash dei
+due artefatti reali, package, versione, firma e run corrispondenti. Lo SHA
+sorgente successivo non sostituisce alcun pin del candidato e non è attestata
+l'esistenza, compilazione o verifica di un nuovo binario.
+
+La revisione, conservata privatamente e richiamata nei riferimenti già
+previsti per scope e ammissione, collega entrambi gli SHA, il diff integrale e
+le evidenze binarie del candidato: variante e configurazione build, input
+del merged manifest e manifest osservato, SDK/dipendenze e lockfile, permessi
+e componenti, backup/estrazione, flussi dati, account/consenso, rete e provider,
+conservazione, esportazioni e diagnostica. Per ogni superficie pertinente
+dimostrare invarianza oppure spiegare perché una modifica esclusivamente
+presentazionale non altera il trattamento; in presenza di dipendenze
+transitive, input generati, varianti o fatti non verificabili l'equivalenza
+rimane non dimostrata. Se necessario, usare verifiche incrementali di manifest
+e dipendenze senza produrre un nuovo pacchetto, nei limiti autorizzati.
+
+Il testo pubblico rimane riferito al candidato realmente qualificato e
+alla propria approvazione specifica; nessuna ammissione di fonte senza
+artefatti qualificati e nessuna promozione dei dossier sorgente.
+Alla successiva build ordinaria del prodotto riconciliare il merged manifest,
+le dipendenze e il comportamento effettivamente verificato del nuovo binario.
+Un cambiamento materiale richiede aggiornamento delle evidenze e del testo
+interessato, nuova approvazione specifica e nuova revisione del candidato.
+Restano invariati schema, validatori, pin, HOLD, custodia, approvazioni
+per-app, data effettiva, inventario/rollback e Gate 5a/5b di hosting. La
+regola non autorizza deploy, chiavi, firma o pubblicazione Store.
 
 Il record precedente in registry contiene release/versione Firebase osservate,
 nomi/slug già pubblicati, hash esatti di tutti i file e digest del manifest/
