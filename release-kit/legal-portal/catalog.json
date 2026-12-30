@@ -221,7 +221,8 @@
         {
           "heading": "Dati, cancellazione e supporto",
           "paragraphs": [
-            "Prima della pubblicazione occorre chiarire il ruolo di Google Sign-In rispetto agli account dell'app, documentare dati e trattamenti degli SDK, modalità di eliminazione dei backup remoti e recapiti privacy effettivi."
+            "Prima della pubblicazione occorre chiarire il ruolo di Google Sign-In rispetto agli account dell'app, documentare dati e trattamenti degli SDK, modalità di eliminazione dei backup remoti e recapiti privacy effettivi.",
+            "Osservazione sorgente integrativa al commit 65a41ccfbc8df0bc248dab5e42f872aa689b13db: la disconnessione Google esegue il sign-out e rimuove il profilo dalla sessione dell’app, ma il percorso esaminato non richiede la cancellazione del backup remoto né implementa un’azione esplicita di revoca dell’autorizzazione Drive. Il backup facoltativo interroga i file omonimi non cestinati nell’area appDataFolder e, se presente, aggiorna soltanto il più recente; altrimenti ne crea uno. Il servizio esaminato consente backup e ripristino ma non espone un’operazione di eliminazione dei file remoti. Non è documentata una scadenza automatica o l’eliminazione di eventuali copie precedenti. Disconnessione, cancellazione locale, cancellazione dei backup remoti e revoca delle autorizzazioni non sono equivalenti. Prima della pubblicazione occorre definire e verificare il percorso effettivo di richiesta/cancellazione e conservazione presso il provider, inclusa l’applicabilità delle domande Play sugli account."
           ]
         }
       ],
@@ -625,7 +626,8 @@
         {
           "heading": "Finalità, sessioni e sensori",
           "paragraphs": [
-            "Il monitor audio sorgente usa AudioRecord e campioni PCM transitori per calcolare il livello numerico RMS/dBFS; non è stato identificato un percorso di registrazione audio nel componente esaminato. Il prodotto elabora anche luce, movimento, valutazioni e dati delle sessioni, con tempi, note e tag memorizzati tramite Room/DataStore. Verificare campioni, conservazione e trasferimenti nella variante effettiva."
+            "Il monitor audio sorgente usa AudioRecord e campioni PCM transitori per calcolare il livello numerico RMS/dBFS; non è stato identificato un percorso di registrazione audio nel componente esaminato. Il prodotto elabora anche luce, movimento, valutazioni e dati delle sessioni, con tempi, note e tag memorizzati tramite Room/DataStore. Verificare campioni, conservazione e trasferimenti nella variante effettiva.",
+            "Osservazione sorgente integrativa al commit 401b88079a2d25df3551d5b4e85cffdb4a8f31eb: l’app offre un promemoria ergonomico micro-break facoltativo, disattivato inizialmente, con intervallo configurabile. Durante la sessione il servizio può suggerire di rilassare spalle e sguardo; il contatore dei promemoria è incluso nei dati della sessione e le preferenze di attivazione e intervallo sono conservate in DataStore. Il profilo lo distingue espressamente dalla misurazione corporea. Il modello storico contiene anche un campo nullable di valutazione posturale, senza dedurre che la UI corrente lo valorizzi o che i dati pregressi ne siano privi. Non è attestata una misurazione clinica o una diagnosi; la classificazione Health, la conservazione e i dati effettivi della variante rimangono da verificare e confermare."
           ]
         },
         {
@@ -691,7 +693,8 @@
         {
           "heading": "Profilo e servizi esterni",
           "paragraphs": [
-            "Sono documentati profilo Google opzionale con Credential Manager/Google ID, separato dal Vault, e Play Billing per Premium. Non risultano SDK pubblicitari nelle dipendenze esaminate. Verificare dati account e acquisti, configurazione reale, eventuali flussi esterni e revoca/ripristino. Nessuna asserzione di zero raccolta o attività pubblicitaria esclusa dal candidato finale."
+            "Sono documentati profilo Google opzionale con Credential Manager/Google ID, separato dal Vault, e Play Billing per Premium. Non risultano SDK pubblicitari nelle dipendenze esaminate. Verificare dati account e acquisti, configurazione reale, eventuali flussi esterni e revoca/ripristino. Nessuna asserzione di zero raccolta o attività pubblicitaria esclusa dal candidato finale.",
+            "Osservazione sorgente integrativa al commit 379d521ebef59b2a83d03abd232885037dc74e9f (GoogleAccountManager.kt): su accesso Google esplicito, quando configurato, Credential Manager ottiene il token ID e il gestore legge i claim per creare il profilo. Conserva nelle preferenze private l’identificativo univoco (con fallback all’ID restituito da Google), l’email, il nome visualizzato e l’URI della foto profilo, quando disponibili. Il token ID è trattato nel percorso di accesso; nel gestore esaminato non è scritto in preferenze né inviato direttamente a un backend applicativo. L’uscita cancella la cache del profilo e tenta di cancellare lo stato delle credenziali tramite Credential Manager: non dimostra cancellazione dell’account Google, dei dati detenuti dal fornitore o del Vault. Configurazione, comportamento SDK, retention e cancellazione effettiva restano da verificare."
           ]
         }
       ],

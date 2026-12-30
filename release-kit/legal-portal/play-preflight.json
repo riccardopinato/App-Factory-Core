@@ -1174,7 +1174,7 @@
         },
         "data_safety": {
           "state": "DRAFT_SOURCE",
-          "answer": "AudioRecord reads transient PCM into buffer computes numeric RMS/dBFS; source no audio storage path inspected; numeric noise/light/motion/ratings, time/sessions/notes/tags, Room/DataStore. User profile fields Google unique ID/email/name/photo URI in DataStore; visible sign-in/sign-out UI. Current string is placeholder and manager rejects REPLACE_WITH; cannot claim actual Google account active or remove code from scope. Google credentials/Google ID SDK, AdMob25.5.0/UMP4.0.0/Play Billing9.1.0 direct deps, monetization manager actively connects billing, refresh consent and fail-closed ads config; no ads in focus. Distinguish debug/test vs production, SDK IDs/diagnostics, consent, purchase/restore, account state. accounts=false preliminary is not sufficient with credential code and prior profile persistence. allowBackup=true and both rules include database, sharedpref and file datastore/ in cloud and D2D; includes profile preferences if present. No source evidence of SQLCipher/encrypted DataStore, do not claim at-rest encryption or no external transfer. Source crypto and TLS actual not established; SDK documentation + traffic required. Final variant review pending.",
+          "answer": "AudioRecord reads transient PCM into buffer computes numeric RMS/dBFS; source no audio storage path inspected; numeric noise/light/motion/ratings, time/sessions/notes/tags, Room/DataStore. User profile fields Google unique ID/email/name/photo URI in DataStore; visible sign-in/sign-out UI. Current string is placeholder and manager rejects REPLACE_WITH; cannot claim actual Google account active or remove code from scope. Google credentials/Google ID SDK, AdMob25.5.0/UMP4.0.0/Play Billing9.1.0 direct deps, monetization manager actively connects billing, refresh consent and fail-closed ads config; no ads in focus. Distinguish debug/test vs production, SDK IDs/diagnostics, consent, purchase/restore, account state. accounts=false preliminary is not sufficient with credential code and prior profile persistence. allowBackup=true and both rules include database, sharedpref and file datastore/ in cloud and D2D; includes profile preferences if present. No source evidence of SQLCipher/encrypted DataStore, do not claim at-rest encryption or no external transfer. Source crypto and TLS actual not established; SDK documentation + traffic required. Final variant review pending. Additional source observation at 401b88079a2d25df3551d5b4e85cffdb4a8f31eb: an optional ergonomic micro-break reminder is enabled only by user choice (default off) and has a configurable interval, stored in DataStore. During an active session the service may suggest relaxing shoulders and gaze; the reminder counter forms part of session data. The profile expressly disclaims bodily measurement. A nullable legacy posture-rating field exists in the session model; do not infer current UI writes it or historical data lacks it. No clinical measurement/diagnosis attested; Health category and actual data/retention remain owner/candidate decisions.",
           "evidence": [
             {
               "path": "app/src/main/AndroidManifest.xml",
@@ -1187,6 +1187,22 @@
             {
               "path": "release-kit/manifest.json",
               "sha": "c5a8896d07447b62b9ec13a47bc86e50aa8e68cf"
+            },
+            {
+              "path": "app/src/main/java/com/utilitylab/focussense/ui/screens/ProfileScreen.kt",
+              "sha": "401b88079a2d25df3551d5b4e85cffdb4a8f31eb"
+            },
+            {
+              "path": "app/src/main/java/com/utilitylab/focussense/service/FocusSessionService.kt",
+              "sha": "401b88079a2d25df3551d5b4e85cffdb4a8f31eb"
+            },
+            {
+              "path": "app/src/main/java/com/utilitylab/focussense/data/UserPreferences.kt",
+              "sha": "401b88079a2d25df3551d5b4e85cffdb4a8f31eb"
+            },
+            {
+              "path": "app/src/main/java/com/utilitylab/focussense/data/local/Entities.kt",
+              "sha": "401b88079a2d25df3551d5b4e85cffdb4a8f31eb"
             }
           ]
         },
@@ -1450,7 +1466,7 @@
         },
         "account_deletion": {
           "state": "DRAFT_SOURCE",
-          "answer": "Google identity/optional backup: identify deletion of remote backup and account data, OAuth revocation, retention and deletion URL. No Console applicability decision.",
+          "answer": "Google identity/optional backup: identify deletion of remote backup and account data, OAuth revocation, retention and deletion URL. No Console applicability decision. Exact source at 65a41ccfbc8df0bc248dab5e42f872aa689b13db: signOut invokes Google sign-out and clears the in-app session profile; the inspected path does not request deletion of remote backup files or explicitly revoke Drive authorization. Optional backup lists one latest non-trashed matching file in appDataFolder, updates that file or creates it if none exists; the inspected backup service/controller expose upload and restore, not remote file deletion or cleanup of older copies. No automatic expiry is established. Sign-out, local data deletion, remote backup deletion and authorization revocation are distinct; establish actual provider retention/deletion route and current Console account-deletion applicability on the final candidate.",
           "evidence": [
             {
               "path": "lib/domain/account/google_account_controller.dart",
@@ -1462,6 +1478,10 @@
             },
             {
               "path": "release-kit/PRIVACY_DATA_SAFETY_GAPS.md",
+              "sha": "65a41ccfbc8df0bc248dab5e42f872aa689b13db"
+            },
+            {
+              "path": "lib/data/sync/profile_sync_controller.dart",
               "sha": "65a41ccfbc8df0bc248dab5e42f872aa689b13db"
             }
           ]
@@ -1691,7 +1711,7 @@
         },
         "data_safety": {
           "state": "DRAFT_SOURCE",
-          "answer": "Third-party notification texts, app identities, timestamps and media in local Vault; optional Google profile/Billing. Source platform backup disabled, cloud/D2D excluded. Recovery point metadata encryption distinct from private media sidecar and plaintext readable export; verify final SDK and retention/access.",
+          "answer": "Third-party notification texts, app identities, timestamps and media in local Vault; optional Google profile/Billing. Source platform backup disabled, cloud/D2D excluded. Recovery point metadata encryption distinct from private media sidecar and plaintext readable export; verify final SDK and retention/access. Additional source observation at 379d521ebef59b2a83d03abd232885037dc74e9f: configured optional Google sign-in invokes Credential Manager, parses the ID token and keeps unique ID (Google ID fallback), email, display name and profile-picture URI in private preferences as available. The inspected manager does not persist the token or directly send it to an app backend. Sign-out clears its local profile cache and attempts credential-state clearance, not proof of Google account deletion, provider-side deletion or Vault removal. Actual configuration, SDK behavior and retention/deletion remain to be verified.",
           "evidence": [
             {
               "path": "app/src/main/java/com/riccardopinato/notificationcontrol/capture/NotificationCaptureService.kt",
@@ -1707,6 +1727,10 @@
             },
             {
               "path": "release-kit/DATA_SAFETY_SOURCE_MATRIX.md",
+              "sha": "379d521ebef59b2a83d03abd232885037dc74e9f"
+            },
+            {
+              "path": "app/src/main/java/com/riccardopinato/notificationcontrol/account/GoogleAccountManager.kt",
               "sha": "379d521ebef59b2a83d03abd232885037dc74e9f"
             }
           ]
