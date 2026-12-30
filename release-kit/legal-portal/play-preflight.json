@@ -782,9 +782,26 @@
           ]
         },
         "app_access": {
-          "state": "NOT_VERIFIED",
-          "answer": null,
-          "evidence": []
+          "state": "DRAFT_SOURCE",
+          "answer": "No mandatory app account, login credential or paid entitlement declared in the inspected Flutter host MVP. Reviewer can create a synthetic local profile, browse and save a lesson, create a collection/note and mark completion. Exact Android candidate, actual reviewer access and indirect SDK behavior remain unverified. Separate Studio Luce is not part of this source.",
+          "evidence": [
+            {
+              "path": "release-kit/manifest.json",
+              "sha": "48938cf9e2b30e423e74547e65694985a59a991b"
+            },
+            {
+              "path": "pubspec.yaml",
+              "sha": "48938cf9e2b30e423e74547e65694985a59a991b"
+            },
+            {
+              "path": "release-kit/manifest.json",
+              "sha": "1db8e3d99d5c833ce6f8d51cfb70727ec4abcdd7"
+            },
+            {
+              "path": "pubspec.yaml",
+              "sha": "1db8e3d99d5c833ce6f8d51cfb70727ec4abcdd7"
+            }
+          ]
         },
         "data_safety": {
           "state": "DRAFT_SOURCE",
@@ -825,9 +842,26 @@
           ]
         },
         "account_deletion": {
-          "state": "NOT_VERIFIED",
-          "answer": null,
-          "evidence": []
+          "state": "DRAFT_SOURCE",
+          "answer": "No account creation documented in the inspected Flutter host source. Local profile, saved items, notes and progress are distinct from provider/cloud account deletion. Final candidate, OS backup/restore and deletion controls require verification; no N/A legal attestation.",
+          "evidence": [
+            {
+              "path": "release-kit/manifest.json",
+              "sha": "48938cf9e2b30e423e74547e65694985a59a991b"
+            },
+            {
+              "path": "pubspec.yaml",
+              "sha": "48938cf9e2b30e423e74547e65694985a59a991b"
+            },
+            {
+              "path": "release-kit/manifest.json",
+              "sha": "1db8e3d99d5c833ce6f8d51cfb70727ec4abcdd7"
+            },
+            {
+              "path": "pubspec.yaml",
+              "sha": "1db8e3d99d5c833ce6f8d51cfb70727ec4abcdd7"
+            }
+          ]
         },
         "fgs": {
           "state": "NOT_VERIFIED",
@@ -938,9 +972,26 @@
           ]
         },
         "app_access": {
-          "state": "NOT_VERIFIED",
-          "answer": null,
-          "evidence": []
+          "state": "DRAFT_SOURCE",
+          "answer": "No mandatory app login or paid entitlement declared in inspected core. Reviewer can inspect saved routes, planner and synthetic GPX, grant optional location permission for GPS functionality. External map/routing/geocoding/elevation provider availability and exact physical candidate remain unverified.",
+          "evidence": [
+            {
+              "path": "release-kit/manifest.json",
+              "sha": "a1b16ecb86b3a17ce1dd7cf755c7f25398cacaa9"
+            },
+            {
+              "path": "docs/PLAY_DATA_SAFETY_INPUTS.md",
+              "sha": "a1b16ecb86b3a17ce1dd7cf755c7f25398cacaa9"
+            },
+            {
+              "path": "release-kit/manifest.json",
+              "sha": "a7577313d700b686afe974dd5d5bbc6a15afeb7c"
+            },
+            {
+              "path": "docs/PLAY_DATA_SAFETY_INPUTS.md",
+              "sha": "a7577313d700b686afe974dd5d5bbc6a15afeb7c"
+            }
+          ]
         },
         "data_safety": {
           "state": "DRAFT_SOURCE",
@@ -961,9 +1012,26 @@
           ]
         },
         "account_deletion": {
-          "state": "NOT_VERIFIED",
-          "answer": null,
-          "evidence": []
+          "state": "DRAFT_SOURCE",
+          "answer": "No app account creation documented in inspected core. Activities and unfinished recording drafts have separate local deletion/recovery paths. Device backup/provider copies and final release retention remain unverified; no legal N/A attestation.",
+          "evidence": [
+            {
+              "path": "release-kit/manifest.json",
+              "sha": "a1b16ecb86b3a17ce1dd7cf755c7f25398cacaa9"
+            },
+            {
+              "path": "docs/PLAY_DATA_SAFETY_INPUTS.md",
+              "sha": "a1b16ecb86b3a17ce1dd7cf755c7f25398cacaa9"
+            },
+            {
+              "path": "release-kit/manifest.json",
+              "sha": "a7577313d700b686afe974dd5d5bbc6a15afeb7c"
+            },
+            {
+              "path": "docs/PLAY_DATA_SAFETY_INPUTS.md",
+              "sha": "a7577313d700b686afe974dd5d5bbc6a15afeb7c"
+            }
+          ]
         },
         "fgs": {
           "state": "DRAFT_SOURCE",
@@ -1059,9 +1127,26 @@
           ]
         },
         "app_access": {
-          "state": "NOT_VERIFIED",
-          "answer": null,
-          "evidence": []
+          "state": "DRAFT_SOURCE",
+          "answer": "No app account or paid entitlement declared in inspected source. Ordinary photo access requires appropriate Android media permission and synthetic photos/albums. Reviewer can grant access, select an album, browse photos, test favorites/search and optional visual index. Actual partial/revoked access and exact candidate remain unverified.",
+          "evidence": [
+            {
+              "path": "release-kit/manifest.json",
+              "sha": "c508fa032aee44cfef28bc81d127d79d1e8237b5"
+            },
+            {
+              "path": "pubspec.yaml",
+              "sha": "c508fa032aee44cfef28bc81d127d79d1e8237b5"
+            },
+            {
+              "path": "release-kit/manifest.json",
+              "sha": "d5e464976ff7a3bb718bded26a2eaca4ced7a9c5"
+            },
+            {
+              "path": "pubspec.yaml",
+              "sha": "d5e464976ff7a3bb718bded26a2eaca4ced7a9c5"
+            }
+          ]
         },
         "data_safety": {
           "state": "DRAFT_SOURCE",
@@ -1082,9 +1167,26 @@
           ]
         },
         "account_deletion": {
-          "state": "NOT_VERIFIED",
-          "answer": null,
-          "evidence": []
+          "state": "DRAFT_SOURCE",
+          "answer": "No app account creation documented in inspected source. Local favorites/settings/index removal and system Trash actions differ from account deletion. Do not imply permanent deletion/restore, external copies or backup erasure; final candidate required.",
+          "evidence": [
+            {
+              "path": "release-kit/manifest.json",
+              "sha": "c508fa032aee44cfef28bc81d127d79d1e8237b5"
+            },
+            {
+              "path": "pubspec.yaml",
+              "sha": "c508fa032aee44cfef28bc81d127d79d1e8237b5"
+            },
+            {
+              "path": "release-kit/manifest.json",
+              "sha": "d5e464976ff7a3bb718bded26a2eaca4ced7a9c5"
+            },
+            {
+              "path": "pubspec.yaml",
+              "sha": "d5e464976ff7a3bb718bded26a2eaca4ced7a9c5"
+            }
+          ]
         },
         "fgs": {
           "state": "NOT_VERIFIED",
@@ -3097,7 +3199,7 @@
         },
         "app_access": {
           "state": "DRAFT_SOURCE",
-          "answer": "No required account or proprietary server declared; local PIN and optional biometric to authenticate/disarm. Reviewer access procedure and exact candidate device QA pending.",
+          "answer": "No required external account or proprietary server declared. On a fresh local profile, the first arm request asks the reviewer to create a personal PIN of 4 to 6 digits; the reviewer can return to arm and use the same local PIN to authenticate/disarm. Biometric is optional. No pre-existing external credentials are supplied. Reviewer access procedure and exact candidate device QA remain pending.",
           "evidence": [
             {
               "path": "app/src/main/AndroidManifest.xml",
@@ -3110,6 +3212,14 @@
             {
               "path": "app/src/main/java/com/riccardopinato/phoneguard/auth/BiometricAuthManager.kt",
               "sha": "46d3b339e116e223eb6236f961286143c0f9c17b"
+            },
+            {
+              "path": "app/src/main/java/com/riccardopinato/phoneguard/ui/screens/AlarmScreen.kt",
+              "sha": "46093e36c92ca314f7cd48750b1f59fdbd6e5755"
+            },
+            {
+              "path": "app/src/main/java/com/riccardopinato/phoneguard/data/SecurityRepository.kt",
+              "sha": "46093e36c92ca314f7cd48750b1f59fdbd6e5755"
             }
           ]
         },
