@@ -390,7 +390,7 @@
         },
         "data_safety": {
           "state": "DRAFT_SOURCE",
-          "answer": "File/text/photo/link transfers on LAN TLS; ads and consent are separate SDK flows. Backup disabled in source. Verify signed Store AAB, traffic, consent and policy; don't infer no collection. Local resume checkpoint stores upload ID, filename/MIME, size/offset, local MediaStore URI, hashes when available, state and timestamps. #90 durably records the publication attempt and final-chunk SHA-256 before publication; final-chunk checking is not full-file verification. Ordinary checkpoint cleanup threshold is 24 hours; ambiguous pending and unknown provider states may remain beyond it. Published files are not removed by checkpoint cleanup or late cancellation. No new external SDK or permission; verify local retention, cancel/resume and the Redmi/Windows flow physically on the signed Store candidate.",
+          "answer": "File/text/photo/link transfers on LAN TLS; ads and consent are separate SDK flows. Backup disabled in source. Verify signed Store AAB, traffic, consent and policy; don't infer no collection. Local resume checkpoint stores upload ID, filename/MIME, size/offset, local MediaStore URI, hashes when available, state and timestamps. #90 durably records the publication attempt and final-chunk SHA-256 before publication; final-chunk checking is not full-file verification. Ordinary checkpoint cleanup threshold is 24 hours; ambiguous pending and unknown provider states may remain beyond it. Published files are not removed by checkpoint cleanup or late cancellation. No new external SDK or permission; verify local retention, cancel/resume and the Redmi/Windows flow physically on the signed Store candidate. Additional source observation at b43000275ac503ad14acecfb3119c5399b9f3629: StartupCrashGuard keeps a startup-completion flag and most recent stage in private preferences; an uncaught exception before startup completes stores a stack trace truncated to 32,000 characters and crash timestamp. Recovery UI can display the report, app version and recorded stage, and offers explicit clipboard copy and report reset/exit. This inspected recovery UI does not itself implement automatic upload; other exception handlers, SDKs and voluntary copies are separate, unverified paths. No automatic report expiry established; resetting does not erase copied data. Verify report contents, retention, actual backup and runtime on the exact candidate.",
           "evidence": [
             {
               "path": "app/src/main/AndroidManifest.xml",
@@ -411,6 +411,18 @@
             {
               "path": "app/src/main/java/com/riccardopinato/inviaalpc/transfer/ReceivedFileStore.kt",
               "sha": "d1522cdbb3504b2afa834c93ada9b540fa82353c"
+            },
+            {
+              "path": "app/src/main/java/com/riccardopinato/inviaalpc/StartupCrashGuard.kt",
+              "sha": "b43000275ac503ad14acecfb3119c5399b9f3629"
+            },
+            {
+              "path": "app/src/main/java/com/riccardopinato/inviaalpc/MainActivity.kt",
+              "sha": "b43000275ac503ad14acecfb3119c5399b9f3629"
+            },
+            {
+              "path": "app/src/main/java/com/riccardopinato/inviaalpc/InviaAlPcApplication.kt",
+              "sha": "b43000275ac503ad14acecfb3119c5399b9f3629"
             }
           ]
         },
