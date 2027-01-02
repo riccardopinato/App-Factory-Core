@@ -19,5 +19,10 @@
     }
   },
   "admitted": [],
-  "recovery_anchor": null
+  "recovery_anchor": {
+    "type": "RECOVERY_EVIDENCE_ANCHOR_V1",
+    "manifest_recovery": "NOT_RECOVERED",
+    "evidence_sha256": "cf51498ad1c592224f0c4c6a78f739d5dace0072ff3f93fc2bf69ede5bb0d87b",
+    "receipt_sha256": "53a201a381f3bee4eb22c5c4c3bae411af2b04240530ec5e7ef9e69a5af1d41a"
+  }
 }
