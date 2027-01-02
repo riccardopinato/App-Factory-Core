@@ -461,6 +461,207 @@ class IncrementalTests(unittest.TestCase):
                 self.assertEqual(M["main"](["--check-release",*common,"--previous-manifest","/private/old.json"]),2)
                 self.assertEqual(M["main"](["--publish"]),3)
 
+    def local_pair_fixture(self):
+        # Synthetic only; never a real owner dossier, signature, CI or approval.
+        d = self.admission
+        source_run = d["candidate_evidence_url"]
+        dossier = "https://drive.google.com/file/d/synthetic_fixture_123/view"
+        attestation = "https://github.com/"+d["repository"]+"/issues/987"
+        d.update(candidate_evidence_type=M["LOCAL_TYPE"], candidate_evidence_url=attestation,
+                 source_ci_run_url=source_run, upload_cert_sha256="7"*64,
+                 signer_role=M["LOCAL_ROLE"],
+                 candidate_scope_review_reference=attestation+"#candidate-scope",
+                 hold_scope_review_reference=attestation+"#hold-scope",
+                 admission_review_reference=attestation+"#admission-review")
+        receipt = {f: d[f] for f in M["LOCAL_RECEIPT_IDENTITY"]}
+        receipt["private_dossier_url"] = dossier
+        receipt.update({f: dossier+"#"+f for f in M["LOCAL_RECEIPT_REFS"]
+                        if f not in ("candidate_evidence_url", "private_dossier_url")})
+        receipt.update(schema_version=1, type=M["LOCAL_TYPE"],
+                       state="OWNER_LOCAL_SIGNED_PAIR_INDEPENDENTLY_REVIEWED",
+                       private_custody_visibility="OWNER_ONLY_PRIVATE",
+                       build_environment="OWNER_CONTROLLED_LOCAL_WORKSTATION",
+                       source_tree_sha="8"*40, build_inputs_sha256="9"*64,
+                       build_variant="release", local_build_timestamp_utc="2027-01-01T10:00:00Z",
+                       unsigned_apk_sha256="d"*64, unsigned_aab_sha256="e"*64,
+                       unsigned_apk_bytes=100, unsigned_aab_bytes=200, apk_bytes=110, aab_bytes=210,
+                       google_app_signing_cert_sha256="6"*64, source_ci_source_sha=d["source_sha"],
+                       source_ci_result="SUCCESS", source_ci_role=M["SOURCE_CI_ROLE"],
+                       verification_checks={f: True for f in M["LOCAL_REQUIRED_CHECKS"]},
+                       r8_check="VERIFIED", native_alignment_check="NOT_APPLICABLE_REVIEWED")
+        d["local_receipt_sha256"] = digest(receipt)
+        self.record.update({f: d[f] for f in M["IDENTITIES"] | M["LOCAL_PROFILE_FIELDS"]})
+        self.record["admission_sha256"] = digest(d)
+        self.record["draft_sha256"] = digest({f: d[f] for f in L["DRAFT_FIELDS"]})
+        self.reseal()
+        return d, receipt, {"schema_version": 1, "receipts": [receipt]}
+
+    def test_local_signed_pair_requires_private_receipt_and_keeps_public_export_clean(self):
+        d, receipt, bundle = self.local_pair_fixture()
+        anchor, admitted = M["strict_registry"](self.registry, CATALOG)
+        previous = M["validate_previous"](anchor, self.manifest, self.receipt, self.inventory)
+        with self.assertRaises(M["Invalid"]):
+            M["validate_packet"](self.packet, anchor, admitted, self.inventory)
+        approved = M["validate_packet"](self.packet, anchor, admitted, self.inventory,
+                                        local_evidence=bundle)
+        files, manifest = M["make_plan"](self.packet, anchor, previous, self.old, approved)
+        self.assertEqual(set(files), set(self.old)|{"cooking-anime.html"})
+        for name, value in self.old.items():
+            if name != "index.html":
+                self.assertEqual(files[name], value)
+        rendered = "\n".join(files.values())
+        for value in (d["candidate_evidence_url"], receipt["private_dossier_url"],
+                      d["local_receipt_sha256"], d["source_ci_run_url"], d["upload_cert_sha256"],
+                      receipt["owner_authorization_reference"], receipt["local_build_reference"],
+                      "OWNER_LOCAL_SIGNED_PAIR_V1"):
+            self.assertNotIn(value, rendered)
+        record = next(r for r in manifest["records"] if r["slug"] == d["slug"])
+        self.assertEqual(record["local_receipt_sha256"], d["local_receipt_sha256"])
+        self.assertEqual(record["candidate_evidence_type"], M["LOCAL_TYPE"])
+        self.assertNotIn(receipt["private_dossier_url"], json.dumps(d, ensure_ascii=False))
+        self.assertNotIn(receipt["private_dossier_url"], json.dumps(manifest, ensure_ascii=False))
+        self.assertFalse(manifest["deployment_performed"])
+        self.assertFalse(manifest["approval_authenticity_verified"])
+        L["validate_public_receipt"](self.receipt_for(manifest), manifest)
+
+    def test_local_profile_and_receipt_fail_closed(self):
+        d, receipt, bundle = self.local_pair_fixture()
+        original = copy.deepcopy(d)
+        for field, value in (
+            ("candidate_evidence_type", "UNKNOWN"),
+            ("candidate_evidence_url", d["source_ci_run_url"]),
+            ("candidate_evidence_url", receipt["private_dossier_url"]),
+            ("candidate_evidence_url", "https://github.com/example/other/issues/123"),
+            ("candidate_evidence_url", d["candidate_evidence_url"]+"?token=fake"),
+            ("candidate_scope_review_reference", receipt["private_dossier_url"]+"#scope"),
+            ("hold_scope_review_reference", "https://github.com/example/other/issues/12"),
+            ("admission_review_reference", receipt["private_dossier_url"]),
+            ("name", receipt["private_dossier_url"]),
+            ("source_ci_run_url", "https://github.com/example/other/actions/runs/123"),
+            ("local_receipt_sha256", "0"*64),
+            ("signer_role", "QA"),
+            ("signing_scope", "QA"),
+        ):
+            with self.subTest(field=field, value=value):
+                d.clear(); d.update(copy.deepcopy(original)); d[field] = value
+                with self.assertRaises(M["Invalid"]):
+                    M["strict_registry"](self.registry, CATALOG)
+        for field in M["LOCAL_PROFILE_FIELDS"]:
+            d.clear(); d.update(copy.deepcopy(original)); del d[field]
+            with self.subTest(missing=field), self.assertRaises(M["Invalid"]):
+                M["strict_registry"](self.registry, CATALOG)
+        d.clear(); d.update(copy.deepcopy(original))
+        d["final_policy"]["it"]["sections"][0]["paragraphs"].append(receipt["private_dossier_url"])
+        with self.assertRaises(M["Invalid"]):
+            M["strict_registry"](self.registry, CATALOG)
+        d.clear(); d.update(copy.deepcopy(original))
+        self.assertRaises(M["Invalid"], M["validate_local_receipt"], dict(receipt, apk_bytes=999), d)
+        changes = {
+            "source_sha": "f"*40, "source_ci_source_sha": "f"*40,
+            "source_ci_result": "FAILURE", "source_ci_role": "ARTIFACT_PRODUCER",
+            "source_tree_sha": "0"*40, "build_inputs_sha256": "0"*64,
+            "apk_sha256": "f"*64, "aab_sha256": "f"*64, "package_id": "com.example.qa",
+            "version_code": True, "signing_scope": "QA", "upload_cert_sha256": "f"*64,
+            "google_app_signing_cert_sha256": d["upload_cert_sha256"],
+            "unsigned_apk_sha256": receipt["apk_sha256"], "unsigned_apk_bytes": 0,
+            "apk_bytes": True, "local_build_timestamp_utc": "2027-02-30T00:00:00Z",
+            "build_variant": "debugRelease", "build_environment": "UNKNOWN",
+            "private_custody_visibility": "PUBLIC",
+            "private_dossier_url": d["candidate_evidence_url"],
+            "local_build_reference": d["source_ci_run_url"],
+            "candidate_evidence_url": receipt["private_dossier_url"],
+            "owner_authorization_reference": receipt["independent_binary_review_reference"],
+            "r8_check": "UNVERIFIED", "native_alignment_check": "UNVERIFIED",
+        }
+        for field, value in changes.items():
+            with self.subTest(field=field):
+                bad = dict(receipt, **{field: value})
+                resealed = dict(d, local_receipt_sha256=digest(bad))
+                with self.assertRaises(M["Invalid"]):
+                    M["validate_local_receipt"](bad, resealed)
+        for check in M["LOCAL_REQUIRED_CHECKS"]:
+            bad = copy.deepcopy(receipt); bad["verification_checks"][check] = False
+            with self.subTest(check=check), self.assertRaises(M["Invalid"]):
+                M["validate_local_receipt"](bad, dict(d, local_receipt_sha256=digest(bad)))
+        for mutation in ("missing", "extra"):
+            bad = copy.deepcopy(receipt)
+            if mutation == "missing":
+                del bad["owner_authorization_reference"]
+            else:
+                bad["private_key"] = "synthetic forbidden field"
+            with self.subTest(mutation=mutation), self.assertRaises(M["Invalid"]):
+                M["validate_local_receipt"](bad, dict(d, local_receipt_sha256=digest(bad)))
+
+    def test_local_review_profile_bundle_and_legacy_mixing_rejected(self):
+        legacy_packet = copy.deepcopy(self.packet)
+        legacy_registry = copy.deepcopy(self.registry)
+        d, receipt, bundle = self.local_pair_fixture()
+        anchor, admitted = M["strict_registry"](self.registry, CATALOG)
+        for bad in (None, {"schema_version": 1, "receipts": []},
+                    {"schema_version": 1, "receipts": [receipt, receipt]},
+                    {"schema_version": 1, "receipts": [dict(receipt, slug="phone-guard")]}):
+            with self.assertRaises(M["Invalid"]):
+                M["validate_packet"](self.packet, anchor, admitted, self.inventory, local_evidence=bad)
+        original = copy.deepcopy(self.record)
+        for field in M["LOCAL_PROFILE_FIELDS"]:
+            self.record.clear(); self.record.update(original); self.record[field] = "changed"
+            self.reseal()
+            with self.subTest(field=field), self.assertRaises(M["Invalid"]):
+                M["validate_packet"](self.packet, anchor, admitted, self.inventory, local_evidence=bundle)
+        self.record.clear(); self.record.update(original); self.reseal()
+        legacy_anchor, legacy_admitted = M["strict_registry"](legacy_registry, CATALOG)
+        M["validate_packet"](legacy_packet, legacy_anchor, legacy_admitted, self.inventory)
+        with self.assertRaises(M["Invalid"]):
+            M["validate_packet"](legacy_packet, legacy_anchor, legacy_admitted, self.inventory,
+                                 local_evidence=bundle)
+        with self.assertRaises(M["Invalid"]):
+            M["validate_packet"](self.packet, legacy_anchor, legacy_admitted, self.inventory,
+                                 local_evidence=bundle)
+
+    def test_local_signed_pair_with_historical_recovery(self):
+        pin, evidence, historical_receipt, raw, inventory, drafts = self.recovery_fixture()
+        d, receipt, bundle = self.local_pair_fixture()
+        anchor, admitted = M["strict_registry"](self.registry, CATALOG)
+        records = M["validate_recovery"](pin, anchor, evidence, historical_receipt, raw, inventory, drafts)
+        packet = copy.deepcopy(self.packet)
+        for k in ("previous_manifest_sha256", "previous_receipt_sha256"):
+            del packet[k]
+        packet.update(schema_version=3, state=M["RECOVERY_STATE"],
+                      previous_inventory_sha256=digest(inventory),
+                      recovery_evidence_sha256=pin["evidence_sha256"],
+                      recovery_receipt_sha256=pin["receipt_sha256"])
+        packet["release_packet_sha256"] = digest({k:v for k,v in packet.items() if k!="release_packet_sha256"})
+        approved = M["validate_packet"](packet, anchor, admitted, inventory, pin, bundle)
+        files, manifest = M["make_plan"](packet, anchor, records, self.old, approved, pin)
+        self.assertEqual(manifest["historical_recovery"]["manifest_recovery"], "NOT_RECOVERED")
+        self.assertIsNone(manifest["previous_manifest_sha256"])
+        self.assertNotIn(d["candidate_evidence_url"], "\n".join(files.values()))
+        self.assertNotIn(receipt["private_dossier_url"], "\n".join(files.values()))
+        self.assertNotIn(receipt["private_dossier_url"], json.dumps(manifest, ensure_ascii=False))
+        with self.assertRaises(M["Invalid"]):
+            M["validate_packet"](packet, anchor, admitted, inventory, pin)
+        bad = copy.deepcopy(inventory); bad["rollback_hosting_version"] = "other"
+        with self.assertRaises(M["Invalid"]):
+            M["validate_recovery_inventory"](bad, anchor)
+
+    def test_local_cli_requires_external_selected_receipt(self):
+        _, _, bundle = self.local_pair_fixture()
+        paths = {name: Path("/private")/name for name in
+                 ("manifest", "receipt", "prior", "inventory", "approval", "local")}
+        args = ["--check-release", "--previous-manifest", str(paths["manifest"]),
+                "--previous-receipt", str(paths["receipt"]), "--previous-files", str(paths["prior"]),
+                "--inventory", str(paths["inventory"]), "--approval", str(paths["approval"])]
+        fixtures = {paths["manifest"]: self.manifest, paths["receipt"]: self.receipt,
+                    paths["inventory"]: self.inventory, paths["approval"]: self.packet,
+                    paths["local"]: bundle}
+        with patch.dict(L, {"read_json": lambda p: self.registry if p.name == "admitted_candidates.json" else CATALOG}):
+            with patch.dict(M, {"json_external": lambda p: fixtures[p], "previous_files": lambda *_: self.old}):
+                self.assertEqual(M["main"](args), 2)
+                self.assertEqual(M["main"](args+["--local-evidence", str(paths["local"])]), 0)
+                self.assertEqual(M["main"](["--check-admissions", "--local-evidence", str(paths["local"])]), 2)
+                self.assertEqual(M["main"](["--publish"]), 3)
+
+
     def test_external_files_and_atomic_no_overwrite(self):
         with tempfile.TemporaryDirectory() as root:
             directory=Path(root)/"prior"; directory.mkdir()
