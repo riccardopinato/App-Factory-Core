@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+from datetime import datetime
 import hashlib
 import json
 import os
@@ -41,6 +42,28 @@ ADMISSION_FIELDS = LEGACY["DRAFT_FIELDS"] | {
 RECORD_FIELDS = {"slug", "draft_sha256", "final_policy_sha256", "effective_date",
                  "publication_url", "release_review_sha256", "admission_sha256"} | IDENTITIES | APP_REFS
 
+# Explicit additive profile; legacy records retain exact CI producer contract.
+LOCAL_TYPE = "OWNER_LOCAL_SIGNED_PAIR_V1"
+LOCAL_PROFILE_FIELDS = {"candidate_evidence_type", "local_receipt_sha256",
+                        "source_ci_run_url", "upload_cert_sha256", "signer_role"}
+LOCAL_ROLE = "PLAY_UPLOAD_KEY"
+SOURCE_CI_ROLE = "SOURCE_CORROBORATION_NOT_ARTIFACT_PRODUCER"
+LOCAL_RECEIPT_REFS = {"candidate_evidence_url", "private_dossier_url", "local_build_reference",
+                      "build_input_review_reference", "toolchain_review_reference",
+                      "owner_authorization_reference", "key_custody_review_reference",
+                      "independent_binary_review_reference", "source_ci_review_reference",
+                      "private_custody_review_reference"}
+LOCAL_RECEIPT_IDENTITY = {"slug", "repository", "package_id", "version_name", "version_code",
+                         "source_sha", "apk_sha256", "aab_sha256", "signing_scope",
+                         "candidate_evidence_url", "source_ci_run_url",
+                         "upload_cert_sha256", "signer_role"}
+LOCAL_REQUIRED_CHECKS = {"source_tree_clean", "unsigned_pair_verified",
+                         "signed_payload_matches_unsigned", "apk_signature_verified",
+                         "aab_signature_verified", "single_signer_matches_upload_cert",
+                         "merged_manifest_identity_verified", "release_not_debuggable",
+                         "primary_key_and_backup_readable_matching",
+                         "independent_binary_review_completed", "public_attestation_summary_reviewed"}
+
 
 def sha(value, pattern=HEX64):
     require(isinstance(value, str) and pattern.fullmatch(value) and set(value) != {"0"},
@@ -59,6 +82,122 @@ def seal(value, field):
 
 def references(value, names):
     LEGACY["require_refs"](value, names)
+
+
+def is_local_candidate(d):
+    return isinstance(d, dict) and "candidate_evidence_type" in d
+
+
+def validate_local_profile(d):
+    require(d["candidate_evidence_type"] == LOCAL_TYPE, "unknown candidate evidence type")
+    sha(d["local_receipt_sha256"])
+    sha(d["upload_cert_sha256"])
+    require(d["signer_role"] == LOCAL_ROLE, "local signer role must be Play upload key")
+    # The canonical repository is public. Commit only a non-sensitive same-app
+    # issue/PR attestation anchor, never the owner-only dossier identifier.
+    attestation_pattern = r"https://github\.com/" + re.escape(d["repository"]) + r"/(?:issues|pull)/[1-9][0-9]*"
+    require(isinstance(d["candidate_evidence_url"], str)
+            and re.fullmatch(attestation_pattern, d["candidate_evidence_url"]),
+            "local candidate requires exact same-repository public issue/PR attestation")
+    for f in ("candidate_scope_review_reference", "hold_scope_review_reference", "admission_review_reference"):
+        require(isinstance(d[f], str)
+                and re.fullmatch(attestation_pattern + r"(?:#[a-zA-Z0-9._-]+)?", d[f]),
+                "local registry review reference must be a public same-app issue/PR")
+    require("drive.google.com/file/d/" not in json.dumps(d, ensure_ascii=False).lower(),
+            "private Drive dossier reference forbidden in public admission registry")
+    require(isinstance(d["source_ci_run_url"], str)
+            and re.fullmatch(r"https://github\.com/" + re.escape(d["repository"])
+                             + r"/actions/runs/[1-9][0-9]*", d["source_ci_run_url"]),
+            "local candidate requires exact same-repository corroborating source CI run")
+    references(d, {"candidate_evidence_url", "source_ci_run_url"})
+
+
+def validate_local_receipt(receipt, d):
+    require(is_local_candidate(d), "local receipt cannot substitute for legacy CI producer")
+    validate_local_profile(d)
+    require(digest(receipt) == d["local_receipt_sha256"], "local receipt custody digest mismatch")
+    keys(receipt, LOCAL_RECEIPT_IDENTITY | LOCAL_RECEIPT_REFS | {
+        "schema_version", "type", "state", "source_tree_sha", "build_inputs_sha256",
+        "build_variant", "local_build_timestamp_utc", "build_environment", "private_custody_visibility",
+        "unsigned_apk_sha256", "unsigned_aab_sha256", "unsigned_apk_bytes",
+        "unsigned_aab_bytes", "apk_bytes", "aab_bytes", "google_app_signing_cert_sha256",
+        "source_ci_source_sha", "source_ci_result", "source_ci_role",
+        "verification_checks", "r8_check", "native_alignment_check",
+    }, "private owner-local signed-pair receipt")
+    require(type(receipt["schema_version"]) is int and receipt["schema_version"] == 1
+            and receipt["type"] == LOCAL_TYPE
+            and receipt["state"] == "OWNER_LOCAL_SIGNED_PAIR_INDEPENDENTLY_REVIEWED"
+            and receipt["build_environment"] == "OWNER_CONTROLLED_LOCAL_WORKSTATION"
+            and receipt["private_custody_visibility"] == "OWNER_ONLY_PRIVATE",
+            "wrong local receipt type/state/private custody")
+    require(all(receipt[f] == d[f] for f in LOCAL_RECEIPT_IDENTITY)
+            and type(receipt["version_code"]) is int
+            and receipt["signing_scope"] in ("INTERNAL", "PRODUCTION"),
+            "local signed pair candidate identity/scope mismatch")
+    sha(receipt["source_tree_sha"], HEX40)
+    sha(receipt["build_inputs_sha256"])
+    require(isinstance(receipt["build_variant"], str)
+            and re.fullmatch(r"[A-Za-z0-9_]*[Rr]elease", receipt["build_variant"])
+            and "debug" not in receipt["build_variant"].lower(),
+            "local release build variant required")
+    timestamp = plain(receipt["local_build_timestamp_utc"], "local build timestamp", 20)
+    require(re.fullmatch(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z", timestamp),
+            "exact UTC local build timestamp required")
+    try:
+        datetime.strptime(timestamp, "%Y-%m-%dT%H:%M:%SZ")
+    except ValueError as exc:
+        raise Invalid("invalid UTC local build timestamp") from exc
+    pair_hashes = [sha(receipt[f]) for f in
+                   ("unsigned_apk_sha256", "unsigned_aab_sha256", "apk_sha256", "aab_sha256")]
+    require(len(set(pair_hashes)) == 4, "distinct actual unsigned and signed APK/AAB required")
+    for f in ("unsigned_apk_bytes", "unsigned_aab_bytes", "apk_bytes", "aab_bytes"):
+        require(type(receipt[f]) is int and receipt[f] > 0, "positive exact artifact size required")
+    require(sha(receipt["google_app_signing_cert_sha256"]) != d["upload_cert_sha256"],
+            "upload and Google Play app-signing certificates must be distinct")
+    require(receipt["source_ci_source_sha"] == d["source_sha"]
+            and receipt["source_ci_result"] == "SUCCESS"
+            and receipt["source_ci_role"] == SOURCE_CI_ROLE,
+            "source CI must corroborate exact source, not claim local artifact production")
+    checks = receipt["verification_checks"]
+    keys(checks, LOCAL_REQUIRED_CHECKS, "independent local binary/custody checks")
+    require(all(checks[f] is True for f in LOCAL_REQUIRED_CHECKS),
+            "local signed pair or custody check not verified")
+    for f in ("r8_check", "native_alignment_check"):
+        require(receipt[f] in ("VERIFIED", "NOT_APPLICABLE_REVIEWED"),
+                "unreviewed applicable local artifact check")
+    references(receipt, LOCAL_RECEIPT_REFS | {"source_ci_run_url"})
+    dossier = receipt["private_dossier_url"]
+    require(isinstance(dossier, str)
+            and re.fullmatch(r"https://drive\.google\.com/file/d/[A-Za-z0-9_-]{10,}/view", dossier),
+            "exact owner-only private dossier reference required in external receipt")
+    require(dossier not in json.dumps(d, ensure_ascii=False),
+            "private dossier URL forbidden in public admission")
+    for f in LOCAL_RECEIPT_REFS - {"candidate_evidence_url", "private_dossier_url"}:
+        require(receipt[f].startswith(dossier + "#"),
+                "local evidence reference must identify a section of the restricted dossier")
+    require(receipt["owner_authorization_reference"] != receipt["independent_binary_review_reference"],
+            "owner authorization and independent review references must be distinct")
+
+
+def validate_local_receipt_bundle(bundle, selected):
+    local = {d["slug"]: d for d in selected if is_local_candidate(d)}
+    if not local:
+        require(bundle is None, "unexpected local receipt bundle for legacy-only review")
+        return
+    keys(bundle, {"schema_version", "receipts"}, "private local receipt bundle")
+    require(type(bundle["schema_version"]) is int and bundle["schema_version"] == 1,
+            "wrong private local receipt bundle schema")
+    receipts = bundle["receipts"]
+    require(isinstance(receipts, list) and len(receipts) == len(local),
+            "exact selected local receipt roster required")
+    seen = set()
+    for receipt in receipts:
+        require(isinstance(receipt, dict) and "slug" in receipt, "missing local receipt slug")
+        k = slug(receipt["slug"])
+        require(k in local and k not in seen, "unselected/duplicate local receipt")
+        validate_local_receipt(receipt, local[k])
+        seen.add(k)
+    require(seen == set(local), "missing selected local receipt")
 
 
 def strict_registry(registry, catalog):
@@ -110,7 +249,8 @@ def strict_registry(registry, catalog):
                 and previous["receipt_sha256"] is not None),
                 "previous actual manifest/receipt or distinct recovery evidence pins required")
     for d in admitted:
-        keys(d, ADMISSION_FIELDS, "admitted app")
+        local = is_local_candidate(d)
+        keys(d, ADMISSION_FIELDS | (LOCAL_PROFILE_FIELDS if local else set()), "admitted app")
         k = slug(d["slug"])
         require(k in staged and k not in published and k not in result, "unadmitted/duplicate/published slug")
         require(all(d[f] == staged[k][f] for f in ("name", "repository", "package_id")),
@@ -124,8 +264,11 @@ def strict_registry(registry, catalog):
                 "invalid version_code")
         require(d["signing_scope"] in ("INTERNAL", "PRODUCTION"), "QA/unqualified signer forbidden")
         plain(d["candidate_evidence_url"], "candidate_evidence_url", 512)
-        require(re.fullmatch(r"https://github\.com/" + re.escape(d["repository"]) + r"/actions/runs/[1-9][0-9]*",
-                             d["candidate_evidence_url"]), "exact candidate run reference required")
+        if local:
+            validate_local_profile(d)
+        else:
+            require(re.fullmatch(r"https://github\.com/" + re.escape(d["repository"]) + r"/actions/runs/[1-9][0-9]*",
+                                 d["candidate_evidence_url"]), "exact candidate run reference required")
         references(d, {"candidate_evidence_url", "candidate_scope_review_reference",
                        "hold_scope_review_reference", "admission_review_reference"})
         plain(d["legal_operator"], "legal_operator", 160)
@@ -352,7 +495,7 @@ def validate_previous(anchor, manifest, receipt, inventory):
     return records
 
 
-def validate_packet(packet, anchor, admitted, inventory, recovery=None):
+def validate_packet(packet, anchor, admitted, inventory, recovery=None, local_evidence=None):
     common = {"schema_version", "state", "site", "previous_inventory_sha256",
               "records", "release_packet_sha256"}
     if recovery is None:
@@ -387,11 +530,15 @@ def validate_packet(packet, anchor, admitted, inventory, recovery=None):
             "no admitted apps selected")
     seen, approved = set(), []
     for r in records:
-        keys(r, RECORD_FIELDS, "incremental review record")
+        require(isinstance(r, dict) and "slug" in r, "missing incremental review slug")
         k = slug(r["slug"])
         require(k in admitted and k not in seen and k not in anchor["published"],
                 "unknown/duplicate/published app")
         d = admitted[k]
+        local = is_local_candidate(d)
+        keys(r, RECORD_FIELDS | (LOCAL_PROFILE_FIELDS if local else set()), "incremental review record")
+        if local:
+            require(all(r[f] == d[f] for f in LOCAL_PROFILE_FIELDS), "local candidate profile changed")
         require(r["admission_sha256"] == digest(d), "admission changed")
         draft = {f: d[f] for f in LEGACY["DRAFT_FIELDS"]}
         require(r["draft_sha256"] == digest(draft) and r["final_policy_sha256"] == digest(d["final_policy"]),
@@ -404,6 +551,7 @@ def validate_packet(packet, anchor, admitted, inventory, recovery=None):
         seal(r, "release_review_sha256")
         seen.add(k)
         approved.append((d, r))
+    validate_local_receipt_bundle(local_evidence, [d for d, _ in approved])
     return sorted(approved, key=lambda x: x[0]["slug"])
 
 
@@ -489,6 +637,10 @@ def make_plan(packet, anchor, previous_records, old, approved, recovery=None):
                         "source_sha": d["source_sha"], "apk_sha256": d["apk_sha256"],
                         "aab_sha256": d["aab_sha256"], "effective_date": r["effective_date"],
                         "publication_url": r["publication_url"], "original_open_gates": d["open_gates"]})
+        if is_local_candidate(d):
+            # Private plan retains immutable provenance; no receipt or private
+            # dossier/reference is ever copied to the public HTML/file export.
+            records[-1].update({f: d[f] for f in LOCAL_PROFILE_FIELDS})
     esc = LEGACY["esc"]
     index = ['<h1>Informative sulla privacy / Privacy notices</h1>']
     index.extend(f'<section class="card"><h2><a href="{k}.html">{esc(labels[k])}</a></h2></section>'
@@ -527,7 +679,7 @@ def main(argv=None):
     for arg in ("check-admissions", "check-release", "export-release", "check-release-receipt", "publish"):
         mode.add_argument("--" + arg, action="store_true")
     for arg in ("previous-manifest", "previous-recovery", "previous-receipt", "recovery-receipt",
-                "previous-files", "inventory", "approval", "receipt", "out"):
+                "previous-files", "inventory", "approval", "receipt", "out", "local-evidence"):
         parser.add_argument("--" + arg, type=Path)
     args = parser.parse_args(argv)
     if args.publish:
@@ -541,8 +693,10 @@ def main(argv=None):
         inputs = (args.previous_receipt, args.previous_files, args.inventory, args.approval)
         if args.check_admissions:
             require(not any((*inputs, args.previous_manifest, args.previous_recovery,
-                             args.recovery_receipt, args.receipt, args.out)), "unexpected input for admission check")
-            print(f"PASS: {len(admitted)} admitted record(s); no deployment authority")
+                             args.recovery_receipt, args.receipt, args.out, args.local_evidence)), "unexpected input for admission check")
+            count_local = sum(is_local_candidate(d) for d in admitted.values())
+            print(f"PASS: {len(admitted)} admitted record(s); no deployment authority"
+                  + (f"; {count_local} local profile pin(s), private receipt not checked" if count_local else ""))
             return 0
         require(bool(admitted), "no admitted legal candidates")
         require(all(x is not None for x in inputs), "complete previous release and review inputs required")
@@ -564,7 +718,8 @@ def main(argv=None):
             records = validate_recovery(recovery, anchor, json_external(args.previous_recovery),
                                         json_external(args.recovery_receipt), raw, inventory, drafts)
         packet = json_external(args.approval)
-        approved = validate_packet(packet, anchor, admitted, inventory, recovery)
+        local_evidence = json_external(args.local_evidence) if args.local_evidence is not None else None
+        approved = validate_packet(packet, anchor, admitted, inventory, recovery, local_evidence)
         old = previous_files(args.previous_files, anchor["files"])
         files, manifest = make_plan(packet, anchor, records, old, approved, recovery)
         if args.check_release_receipt:

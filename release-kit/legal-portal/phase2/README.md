@@ -382,3 +382,106 @@ dichiara `historical_recovery` con i digest distinti e NOT_RECOVERED. Se una
 futura release incrementale viene separatamente autorizzata, esportata e
 osservata, il suo **reale** manifest/receipt diventa la prossima ancora normale
 solo dopo nuova review. Nessuna prova sintetica ammessa in produzione.
+
+
+## Provenienza alternativa: coppia firmata dall'owner in locale (solo ammissione legale)
+
+Il percorso **OWNER_LOCAL_SIGNED_PAIR_V1** è additivo e non cambia la regola per
+candidati prodotti da GitHub Actions: i record legacy non contengono i nuovi
+campi e richiedono ancora l'URL esatto del run che ha prodotto la coppia.
+Non si può dichiarare un run CI sorgente come produttore di APK/AAB locali.
+La regola di riuso privacy-materiale (#199), i pin storici e tutti gli altri
+gate di ammissione, approvazione, hosting, rollback e pubblicazione restano
+invariati. Nessuna autorizzazione a build, firma, promozione Store, modifica
+CI o deploy deriva da questo nuovo profilo.
+
+Un record locale usa tutti i normali campi di ammissione più esattamente:
+
+- `candidate_evidence_type: OWNER_LOCAL_SIGNED_PAIR_V1`;
+- `candidate_evidence_url` identifica esclusivamente una **attestazione
+  pubblica non sensibile** del repository dell'app, in forma HTTPS
+  `https://github.com/<repository>/issues/<numero>` oppure
+  `https://github.com/<repository>/pull/<numero>`, senza URL di dossier
+  privati, chiavi o riferimenti di download. Anche i riferimenti di review
+  dello scope, HOLD e ammissione versionati devono identificare issue/PR
+  pubbliche dello stesso repository (eventualmente commenti con frammento).
+  Non usare un run CI come attestazione di produzione locale;
+- `local_receipt_sha256`: digest SHA-256 canonico del receipt privato;
+- `source_ci_run_url`: URL esatto del run Actions dello stesso repository
+  che corrobora il sorgente, non produce i binari locali;
+- `upload_cert_sha256` e `signer_role: PLAY_UPLOAD_KEY` vincolano il
+  certificato della coppia firmata, distinto dalla chiave di firma di
+  Google Play e da chiavi QA. Lo scope resta INTERNAL o PRODUCTION
+  secondo evidenze reali e gate già applicabili.
+
+La registry è pubblica: è vietato inserirvi il riferimento Drive del dossier,
+anche all'interno del testo o di altri campi. Un revisore autorizzato deve
+verificare e pubblicare separatamente un'attestazione che non includa dati
+privati, segreti o URL di custodia. Il profilo e i pin precedenti sono
+verificati nella registry. La verifica
+`--check-admissions` non legge o autentica dossier privati e non dichiara
+verificato il receipt locale. I record misti, tipi ignoti o omissioni
+sono rifiutati. La successiva approvazione per-app (packet schema2 o schema3
+esistente) deve ripetere i cinque campi del profilo locale oltre ai normali
+campi; `admission_sha256`, `draft_sha256`, `final_policy_sha256`,
+`release_review_sha256` e digest integrale legano selezione, identità e testo.
+La separazione fra custodia normale e recovery non cambia.
+
+Ogni receipt privato schema1 ha `type: OWNER_LOCAL_SIGNED_PAIR_V1`,
+`state: OWNER_LOCAL_SIGNED_PAIR_INDEPENDENTLY_REVIEWED`,
+`private_custody_visibility: OWNER_ONLY_PRIVATE` e
+`build_environment: OWNER_CONTROLLED_LOCAL_WORKSTATION`. Deve ripetere
+`slug`, `repository`, `package_id`, `version_name`, `version_code`,
+`source_sha`, `apk_sha256`, `aab_sha256`, `signing_scope`,
+`candidate_evidence_url`, `source_ci_run_url`, `upload_cert_sha256`,
+`signer_role`. Include:
+
+- `source_tree_sha` (Git tree SHA-1) e `build_inputs_sha256` del
+  dossier degli input effettivamente verificati, variante release in
+  `build_variant`, `local_build_timestamp_utc` ISO UTC al secondo;
+- `unsigned_apk_sha256`, `unsigned_aab_sha256`, `unsigned_apk_bytes`,
+  `unsigned_aab_bytes`, `apk_bytes`, `aab_bytes`: quattro artefatti
+  reali, distinti, dimensioni positive; nessun APK/AAB generato o ricostruito
+  per soddisfare questo schema;
+- `google_app_signing_cert_sha256` effettivamente osservato e distinto
+  dall'upload cert, `source_ci_source_sha` identico a `source_sha`,
+  `source_ci_result: SUCCESS`,
+  `source_ci_role: SOURCE_CORROBORATION_NOT_ARTIFACT_PRODUCER`;
+- `verification_checks`: esattamente i nomi di `LOCAL_REQUIRED_CHECKS`
+  del validatore, tutti veri esclusivamente su prove effettive; questi
+  comprendono pulizia sorgente, coppia unsigned, payload identico,
+  firma singola e identità manifest, release non debuggable, custodia
+  chiave primaria/backup leggibile e corrispondente e review indipendente.
+  `r8_check` e `native_alignment_check` sono `VERIFIED` oppure
+  `NOT_APPLICABLE_REVIEWED` solo se l'inapplicabilità è documentata;
+- `private_dossier_url`, **esclusivamente nel receipt esterno privato**, forma
+  `https://drive.google.com/file/d/<id>/view` senza token o parametri, del
+  dossier effettivamente owner-only. I riferimenti `LOCAL_RECEIPT_REFS`
+  (salvo l'attestazione pubblica `candidate_evidence_url` e questo URL base)
+  identificano sezioni specifiche dello stesso dossier mediante frammenti:
+  build locale, input, toolchain, decisione owner, custodia chiave/backup,
+  review binaria indipendente, review CI sorgente e visibilità privata.
+  Autorità owner e review indipendente sono riferimenti distinti; la
+  verifica `public_attestation_summary_reviewed` attesta anche la revisione
+  dell'attestazione pubblica non sensibile. Il receipt e il dossier non
+  vengono mai versionati o copiati nell'output.
+
+La CLI verifica forma, digest e coerenza, **non** autentica il dossier,
+autore, permessi, stato remoto del run, provenienza binaria, custodia
+critto­grafica, fisica o Play Console. Un responsabile autorizzato deve
+verificare questi fatti reali prima di ammettere il pin e conservarli
+privatamente. In assenza di prova effettiva, bloccare senza inventare
+valori. Non includere chiavi, password, segreti, artefatti, path macchina,
+contenuti privati o token nel repository.
+
+In `--check-release`, `--export-release` e `--check-release-receipt`
+per selezioni che includono candidati locali, fornire in aggiunta
+`--local-evidence /private/owner-local-receipts.json`. Il file esterno usa
+esattamente `{"schema_version": 1, "receipts": [...]}` e contiene solo
+i receipt dei candidati locali selezionati, nessun duplicato, extra o
+ricevuta legacy. La CLI richiede i digest e le identità effettive; input
+assente, presenza non richiesta o incoerente blocca l'operazione.
+L'output HTML e i file pubblici non contengono receipt, URL privati o profili
+di custodia; il manifest privato di piano conserva i pin immutabili del
+profilo locale per la provenienza. Il renderer resta locale, add-only e
+senza autorità di pubblicazione. `--publish` continua a essere bloccato.
