@@ -1,5 +1,7 @@
 """Synthetic evidence only: no admission, owner approval, network or deployment."""
+from contextlib import redirect_stderr
 import copy
+import io
 import hashlib
 import json
 from pathlib import Path
@@ -18,13 +20,34 @@ REF = "https://github.com/example/review/issues/1"
 digest = M["digest"]
 
 
+def first_registry_fixture():
+    # Historical first-release roster, independent of future real admissions
+    # or the active live custody mode. No synthetic evidence is published.
+    first = M["FIRST_RELEASE"]
+    return {
+        "schema_version": 1,
+        "state": L["DRAFT_STATE"],
+        "previous": {
+            "release_id": first["release_id"],
+            "hosting_version": first["hosting_version"],
+            "manifest_sha256": None,
+            "receipt_sha256": None,
+            "published": {k: v["name"] for k, v in L["CANDIDATES"].items()},
+            "files": {"index.html": first["index_sha256"], **M["FIRST_IMMUTABLE"]},
+        },
+        "admitted": [],
+        "recovery_anchor": None,
+    }
+
+
 class IncrementalTests(unittest.TestCase):
     def setUp(self):
         # Synthetic prior bytes, not a reconstruction of actual published pages.
         self.old = {"index.html": "old index", "style.css": "old CSS", "robots.txt": "old robots",
                     "tabletop-motion-alarm.html": "old tabletop", "rotate-180.html": "old rotate"}
         self.hashes = {k: hashlib.sha256(v.encode()).hexdigest() for k, v in self.old.items()}
-        self.registry = copy.deepcopy(REGISTRY)
+        self.first_registry = first_registry_fixture()
+        self.registry = copy.deepcopy(self.first_registry)
         self.anchor = self.registry["previous"]
         self.anchor["files"] = self.hashes
         self.patch = patch.dict(M, {"FIRST_IMMUTABLE": {k: v for k, v in self.hashes.items()
@@ -95,18 +118,46 @@ class IncrementalTests(unittest.TestCase):
 
     def test_initial_empty_registry(self):
         self.patch.stop()
-        anchor, admitted = M["strict_registry"](REGISTRY, CATALOG)
+        anchor, admitted = M["strict_registry"](self.first_registry, CATALOG)
         self.assertEqual(admitted, {})
         self.assertIsNone(anchor["manifest_sha256"])
+        self.assertIsNone(anchor["receipt_sha256"])
+        with patch.dict(L, {"read_json": lambda p: self.first_registry if p.name == "admitted_candidates.json" else CATALOG}):
+            self.assertEqual(M["main"](["--check-admissions"]), 0)
+            self.assertEqual(M["main"](["--publish"]), 3)
+            self.assertNotEqual(M["main"](["--export-release"]), 0)
+
+    def test_checked_in_registry_is_valid(self):
+        self.patch.stop()
+        original = copy.deepcopy(REGISTRY)
+        anchor, admitted = M["strict_registry"](REGISTRY, CATALOG)
+        self.assertEqual(anchor, original["previous"])
+        self.assertEqual(set(admitted), {d["slug"] for d in original["admitted"]})
         self.assertEqual(M["main"](["--check-admissions"]), 0)
-        self.assertEqual(M["main"](["--publish"]), 3)
-        self.assertNotEqual(M["main"](["--export-release"]), 0)
+        self.assertEqual(REGISTRY, original)
+
+    def test_versioned_recovery_anchor_cannot_mix_original_custody(self):
+        self.patch.stop()
+        original = copy.deepcopy(REGISTRY)
+        pin = original.get("recovery_anchor")
+        if pin is None:
+            self.assertIsNone(M["strict_recovery_pin"](pin, original["previous"]))
+            return
+        self.assertEqual(M["strict_recovery_pin"](pin, original["previous"]), pin)
+        self.assertEqual(pin["manifest_recovery"], "NOT_RECOVERED")
+        for field in ("manifest_sha256", "receipt_sha256"):
+            with self.subTest(field=field):
+                mixed = copy.deepcopy(original)
+                mixed["previous"][field] = "e" * 64
+                with self.assertRaises(M["Invalid"]):
+                    M["strict_registry"](mixed, CATALOG)
+        self.assertEqual(REGISTRY, original)
 
     def test_first_observed_release_anchor_immutable(self):
         self.patch.stop()
         for field in ("release_id", "hosting_version", "index.html"):
             with self.subTest(field=field):
-                altered=copy.deepcopy(REGISTRY)
+                altered=copy.deepcopy(self.first_registry)
                 if field=="index.html":
                     altered["previous"]["files"][field]="e"*64
                 else:
@@ -115,7 +166,7 @@ class IncrementalTests(unittest.TestCase):
                     M["strict_registry"](altered,CATALOG)
         # A reviewed later release can have a new index and Hosting version,
         # but not a changed original policy/static page.
-        later=copy.deepcopy(REGISTRY)
+        later=copy.deepcopy(self.first_registry)
         prev=later["previous"]
         prev["published"]["cooking-anime"]="Cooking Anime"
         prev["files"]["cooking-anime.html"]="f"*64
@@ -233,8 +284,12 @@ class IncrementalTests(unittest.TestCase):
             # bytes for this focused output boundary, never fabricate deployed evidence.
             with patch.dict(M,{"strict_registry":lambda *_:(anchor,{self.admission["slug"]:self.admission}),
                                "json_external":lambda p:fixtures[p],"previous_files":lambda *_:self.old}):
-                with patch.dict(L,{"write_preview":lambda *_:self.fail("legacy writer reached through symlink")}):
-                    self.assertEqual(M["main"](args),2)
+                with patch.dict(L,{"read_json": lambda p: self.registry if p.name == "admitted_candidates.json" else CATALOG,
+                                   "write_preview":lambda *_:self.fail("legacy writer reached through symlink")}):
+                    errors = io.StringIO()
+                    with redirect_stderr(errors):
+                        self.assertEqual(M["main"](args),2)
+                    self.assertIn("symlink in private input path", errors.getvalue())
             self.assertFalse((directory/"fresh").exists())
 
 
